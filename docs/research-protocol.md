@@ -8,7 +8,7 @@ non-calibration trial. Changes before sealing are edits; changes after
 sealing are protocol violations and must be reported as such in the
 paper.
 
-> Pending pre-seal amendments are listed at the end of
+> Pending pre-seal amendments are listed in `docs/protocol-amendments.md`.
 
 ---
 
