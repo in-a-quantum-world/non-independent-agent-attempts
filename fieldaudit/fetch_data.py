@@ -34,9 +34,11 @@ Needs only the Python standard library and, for the first two sources, git.
 """
 import json
 import os
+import re
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -57,7 +59,7 @@ TB2_SUBMISSIONS = [
     "Terminus2__Kimi-k2.5",
     "Terminus2__Minimax-m2.5",
 ]
-PAUSE = 0.4  # seconds between requests
+PAUSE = 0.6  # seconds between requests; the host allowed 500 API requests per 5 minutes
 
 
 def new_dir(dest, name):
@@ -75,19 +77,26 @@ def git_at_commit(url, commit, path):
 
 
 def _get(url):
-    """GET with a pause after each request. A failed request is tried again up
-    to twice, after a wait, with the same client and no other change."""
-    for attempt in range(3):
+    """GET with a pause after each request. On HTTP 429 the client waits for
+    the reset time that the server states in its RateLimit header and asks
+    again. Any other failure is tried once more after a short wait. The client
+    and its identity are never changed."""
+    for attempt in range(8):
         try:
             with urllib.request.urlopen(url, timeout=120) as r:
                 body = r.read()
                 link = r.headers.get("Link") or ""
             time.sleep(PAUSE)
             return body, link
-        except Exception:
-            if attempt == 2:
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or attempt == 7:
                 raise
-            time.sleep(30 * (attempt + 1))
+            m = re.search(r"t=(\d+)", e.headers.get("RateLimit") or "")
+            time.sleep(min(310, int(m.group(1)) + 2) if m else 60)
+        except Exception:
+            if attempt >= 1:
+                raise
+            time.sleep(20)
 
 
 def tb2_ls(path):
