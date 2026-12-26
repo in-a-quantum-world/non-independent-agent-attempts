@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "auditkit"
+version = "0.1.0"
+description = "Independence audit for repeated attempts of a coding agent: canary planting, sandbox manifests and per-channel verdicts."
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[tool.setuptools]
+packages = ["auditkit"]
+
+[tool.setuptools.package-data]
+auditkit = ["profiles/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/core"]
+addopts = "-p no:cacheprovider"
