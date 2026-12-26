@@ -136,3 +136,38 @@ def test_table_ordering_and_runner_holm():
 def test_duplicate_attempt_index_rejected():
     with pytest.raises(ValueError):
         sequences([Attempt("s", "a", "t", 0, None, 1), Attempt("s", "a", "t", 0, None, 0)])
+
+
+def adaptive(T, m, extra, seed):
+    """Independent attempts, but a task whose first m attempts all failed gets
+    `extra` more. No carryover anywhere."""
+    rng = np.random.default_rng(seed)
+    out = []
+    for p in rng.beta(2, 4, size=T):
+        x = (rng.random(m) < p).astype(int).tolist()
+        if not any(x):
+            x += (rng.random(extra) < p).astype(int).tolist()
+        out.append(x)
+    return out
+
+
+def test_truncate_to_mode():
+    seqs, d = validity.truncate_to_mode([[0, 0, 1, 1], [1, 0], [0, 1], [1]])
+    assert [x.tolist() for x in seqs] == [[0, 0], [1, 0], [0, 1], [1]]
+    assert d["modal_attempts"] == 2 and d["tasks_with_extra_attempts"] == 1
+    assert d["attempts_dropped"] == 2 and d["tasks_with_fewer_attempts"] == 1
+    assert d["first_m_pass_rate_tasks_with_extra"] == 0.0
+    assert d["first_m_pass_rate_tasks_with_exactly_m"] == 0.5
+
+
+def test_extra_attempts_after_failure_mislead_the_full_test_but_not_the_truncated_one():
+    full = np.zeros(2)
+    cut = np.zeros(2)
+    for k in range(100):
+        seqs = adaptive(T=60, m=4, extra=6, seed=500 + k)
+        a = permtests.perm_test(seqs, B=299, seed=k)
+        b = permtests.perm_test(validity.truncate_to_mode(seqs)[0], B=299, seed=k)
+        full += (a["p_trend"] <= 0.05, a["p_after_first"] <= 0.05)
+        cut += (b["p_trend"] <= 0.05, b["p_after_first"] <= 0.05)
+    assert full[0] / 100 > 0.5, full   # the trend test on full sequences rejects without any carryover
+    assert (cut / 100 < 0.12).all(), cut

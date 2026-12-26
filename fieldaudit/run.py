@@ -6,8 +6,10 @@ DATA_DIR holds the directories created by fetch_data.py. Sources whose
 directory is missing are skipped and listed as not run. Writes
 OUT_DIR/results.json and OUT_DIR/results_tables.md and prints the tables.
 
-For each source and agent configuration the runner applies the validity checks,
-then both permutation tests (9,999 shuffles, fixed seed). Holm's correction is
+For each source and agent configuration the runner cuts every task to the
+configuration's most common number of attempts (see validity.py for the
+reason), applies the validity check, then runs both permutation tests (9,999
+shuffles, fixed seed). Holm's correction is
 applied once, over every p-value produced in the run.
 """
 import argparse
@@ -58,9 +60,9 @@ def analyse(rows, B=permtests.DEFAULT_SHUFFLES, seed=permtests.DEFAULT_SEED):
     """One result dict per (source, agent), then Holm over all p-values."""
     results = []
     for i, (key, tasks) in enumerate(sorted(sequences(rows).items())):
-        seqs = [tasks[t] for t in sorted(tasks)]
+        seqs, design = validity.truncate_to_mode([tasks[t] for t in sorted(tasks)])
         check = validity.order_checks(seqs)
-        res = {"source": key[0], "agent": key[1], "validity": check,
+        res = {"source": key[0], "agent": key[1], "validity": check, "design": design,
                "rate_by_position": permtests.rate_by_position(seqs)}
         if check["valid"]:
             res.update(permtests.perm_test(seqs, B=B, seed=seed + i))
@@ -93,24 +95,46 @@ def tables(results, n_tests):
     for source in sorted({r["source"] for r in results}):
         rs = [r for r in results if r["source"] == source]
         out.append("### %s\n" % source)
-        out.append("| Agent configuration | Tasks | Informative tasks | Attempts per task | Attempts "
+        out.append("| Agent configuration | Tasks | Informative tasks | Attempts per task used | Attempts used | Attempts dropped "
                    "| S (trend) | S mean under shuffling | p trend | p trend (Holm) "
                    "| F (failures after first success) | F mean under shuffling | p F | p F (Holm) |")
-        out.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+        out.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
         for r in rs:
             if not r["validity"]["valid"]:
-                out.append("| %s | %d | %d | %s | %d | test not valid: %s | | | | | | | |" % (
+                out.append("| %s | %d | %d | %s | %d | %d | test not valid: %s | | | | | | | |" % (
                     r["agent"], r["n_tasks"], r["n_informative"],
                     _lengths(r["validity"]["attempts_per_task"]), r["n_attempts"],
-                    "; ".join(r["validity"]["reasons"])))
+                    r["design"]["attempts_dropped"], "; ".join(r["validity"]["reasons"])))
                 continue
-            out.append("| %s | %d | %d | %s | %d | %s | %s | %s | %s | %s | %s | %s | %s |" % (
+            if r["p_trend"] is None:
+                out.append("| %s | %d | 0 | %s | %d | %d | no informative task, nothing to test | | | | | | | |" % (
+                    r["agent"], r["n_tasks"], _lengths(r["validity"]["attempts_per_task"]),
+                    r["n_attempts"], r["design"]["attempts_dropped"]))
+                continue
+            out.append("| %s | %d | %d | %s | %d | %d | %s | %s | %s | %s | %s | %s | %s | %s |" % (
                 r["agent"], r["n_tasks"], r["n_informative"],
                 _lengths(r["validity"]["attempts_per_task"]), r["n_attempts"],
+                r["design"]["attempts_dropped"],
                 _f(r["S"], 1), _f(r["S_null_mean"], 1), _f(r["p_trend"]), _f(r["p_trend_holm"]),
                 r["F"], _f(r["F_null_mean"], 1), _f(r["p_after_first"]), _f(r["p_after_first_holm"])))
         out.append("")
-        out.append("Success rate by attempt position (passes/attempts at that position):\n")
+        extra = [r for r in rs if r["design"]["attempts_dropped"]]
+        if extra:
+            out.append("Configurations in which some tasks have more attempts than the most common "
+                       "number m. Only the first m attempts of each task are tested.\n")
+            out.append("| Agent configuration | m | Tasks with extra attempts | Attempts dropped "
+                       "| Pass rate over first m attempts, tasks with exactly m "
+                       "| Pass rate over first m attempts, tasks with extra attempts |")
+            out.append("|---|---|---|---|---|---|")
+            for r in extra:
+                d = r["design"]
+                out.append("| %s | %d | %d | %d | %s | %s |" % (
+                    r["agent"], d["modal_attempts"], d["tasks_with_extra_attempts"],
+                    d["attempts_dropped"], _f(d["first_m_pass_rate_tasks_with_exactly_m"], 3),
+                    _f(d["first_m_pass_rate_tasks_with_extra"], 3)))
+            out.append("")
+        out.append("Success rate by attempt position, over the attempts used "
+                   "(passes/attempts at that position):\n")
         width = min(8, max(len(r["rate_by_position"]) for r in rs))
         out.append("| Agent configuration | " + " | ".join("%d" % (i + 1) for i in range(width)) +
                    (" | later positions |" if any(len(r["rate_by_position"]) > width for r in rs) else " |"))
