@@ -42,6 +42,10 @@ from typing import Iterable, Iterator, List, Optional
 from .records import read_log
 
 DEFAULT_OPS = ("read",)
+#: A wider setting. The fanotify backend records content read through a
+#: memory mapping as an ``open`` with no ``read``; git reads loose objects
+#: that way. With this setting an open or an execution also counts as a hit.
+CONSERVATIVE_OPS = ("read", "open", "exec")
 
 
 def sha256_file(path) -> str:
