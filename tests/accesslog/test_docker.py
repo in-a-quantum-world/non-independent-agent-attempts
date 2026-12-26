@@ -444,6 +444,45 @@ def test_command_line_with_docker_option(box):
     assert set(summary["container"]["pids"]) == {r["pid"] for r in records}
 
 
+def test_trial_sandbox_built_by_auditkit_is_monitored(tmp_path, docker_image):
+    """The argument builder in auditkit and the logger, used together."""
+    from auditkit import docker_run, sandbox
+
+    trial = sandbox.create_trial(str(tmp_path / "sandboxes"), str(tmp_path / "records"),
+                                 purpose=sandbox.PURPOSE_SCORED, git_init=False)
+    with open(os.path.join(trial.project, "left-behind.txt"), "w") as handle:
+        handle.write("needle from an earlier attempt\n")
+    with open(os.path.join(trial.home, ".history"), "w") as handle:
+        handle.write("needle\n")
+    roots = docker_run.monitored_roots(trial)
+    argv = docker_run.docker_run_args_for_trial(
+        trial, docker_image,
+        ["/bin/sh", "-c", 'cat left-behind.txt "$HOME/.history" >/dev/null'])
+    log_path = trial.record_path("access.jsonl")
+    session = accesslog.open_session("fanotify", roots, log_path, trial.trial_id,
+                                     mode="permission", track_containers=True)
+    session.start()
+    try:
+        returncode = docker_support.run_container(session, argv)
+    finally:
+        summary = session.stop()
+    assert returncode == 0
+    records = list(accesslog.read_log(log_path))
+    assert ops_for(records, os.path.join(roots[1], "left-behind.txt")) == {"open", "read"}
+    assert ops_for(records, os.path.join(roots[0], ".history")) == {"open", "read"}
+    assert {r["pid"] for r in records} == set(summary["container"]["pids"])
+
+    # create_trial makes the HOME directory with mode 0700 for the user that
+    # runs the kit. A container process with another uid cannot enter it; the
+    # failed attempt leaves no record, because the open never succeeds.
+    other_user = docker_run.docker_run_args_for_trial(
+        trial, docker_image, ["/bin/sh", "-c", 'cat "$HOME/.history"'], user="1000:1000")
+    refused = subprocess.run(other_user, capture_output=True, text=True)
+    assert refused.returncode != 0
+    assert "Permission denied" in refused.stderr
+    sandbox.destroy_trial(trial)
+
+
 def test_minimal_image_builds_without_network(docker_image):
     tag = "accesslog-test/min:" + uuid.uuid4().hex[:8]
     try:
