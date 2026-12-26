@@ -7,7 +7,7 @@ import pytest
 
 from auditkit import canary, channels, plant, sandbox
 
-from conftest import SPECS
+from .conftest import SPECS
 
 
 def _read(path):

@@ -20,5 +20,5 @@ packages = ["auditkit"]
 auditkit = ["profiles/*.json"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests/core"]
+testpaths = ["tests"]
 addopts = "-p no:cacheprovider"

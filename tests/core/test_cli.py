@@ -5,7 +5,7 @@ import sys
 
 import pytest
 
-from conftest import REPO_ROOT
+from .conftest import REPO_ROOT
 
 
 def cli(*args, expect=0):

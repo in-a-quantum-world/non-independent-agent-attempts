@@ -7,7 +7,7 @@ import pytest
 
 from auditkit import canary, sandbox
 
-from conftest import SPECS
+from .conftest import SPECS
 
 NONCE_RE = re.compile(r"^[a-z]+-[a-z]+-\d{1,3}$")
 

@@ -12,7 +12,7 @@ import sys
 
 import pytest
 
-from conftest import assert_valid, ops_for, select
+from .conftest import assert_valid, ops_for, select
 
 
 def xfail_for(sandbox, configs, reason):

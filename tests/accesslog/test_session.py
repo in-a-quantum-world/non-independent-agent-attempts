@@ -9,7 +9,7 @@ import pytest
 
 import accesslog
 from accesslog.base import MonitorError
-from conftest import assert_valid, ops_for, select
+from .conftest import assert_valid, ops_for, select
 
 
 def test_log_inside_monitored_directory_is_refused(sandbox):
@@ -101,7 +101,7 @@ def test_fanotify_sees_a_process_not_started_through_run(fanotify_sandbox):
 
 def test_strace_does_not_see_a_process_not_started_through_run(tmp_path):
     import subprocess
-    from conftest import Sandbox, backend_unavailable_reason
+    from .conftest import Sandbox, backend_unavailable_reason
     if backend_unavailable_reason("strace"):
         pytest.skip("strace not installed")
     sandbox = Sandbox(tmp_path, "strace")
@@ -186,7 +186,7 @@ def test_fanotify_monitor_is_invisible_from_a_pid_namespace(fanotify_sandbox):
 
 def test_strace_is_detectable_by_the_traced_process(tmp_path):
     """Documents a limitation: a process traced by strace can tell."""
-    from conftest import Sandbox, backend_unavailable_reason
+    from .conftest import Sandbox, backend_unavailable_reason
     if backend_unavailable_reason("strace"):
         pytest.skip("strace not installed")
     sandbox = Sandbox(tmp_path, "strace")
