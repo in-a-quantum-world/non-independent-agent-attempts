@@ -2,7 +2,7 @@
 
 This module is started by ``FanotifySession`` as a separate process:
 
-    python -m accesslog._fanotify_worker '<json configuration>'
+    python -I accesslog/_fanotify_worker.py '<json configuration>'
 
 It must be a separate process and not a thread of the caller. In permission
 mode the kernel suspends a process that opens a monitored file until the

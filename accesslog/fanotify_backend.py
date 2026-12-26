@@ -92,12 +92,11 @@ class FanotifySession(Session):
             "roots": list(self.roots), "attempt_id": self.attempt_id,
             "mode": self.mode, "scope": self.scope, "ignore_pids": self._ignore_pids,
         }
-        env = dict(os.environ)
-        package_parent = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        env["PYTHONPATH"] = package_parent + os.pathsep + env.get("PYTHONPATH", "")
+        # The monitor is run as a script file in isolated mode. It imports
+        # nothing from this package and does not depend on the environment.
         self._proc = subprocess.Popen(
-            [sys.executable, "-m", "accesslog._fanotify_worker", json.dumps(config)],
-            stdin=subprocess.PIPE, stdout=subprocess.PIPE, cwd="/", env=env,
+            [sys.executable, "-I", os.path.abspath(_worker.__file__), json.dumps(config)],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, cwd="/",
             start_new_session=True,
         )
         first = self._proc.stdout.readline().decode("ascii", "replace")
