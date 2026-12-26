@@ -79,6 +79,8 @@ class Session:
         self._seen_reads: set = set()
         #: Entries added here before ``stop`` are copied into the summary.
         self.extra_summary: dict = {}
+        #: Functions called with the summary just before it is written.
+        self.summary_hooks: list = []
 
     # -- life cycle ---------------------------------------------------------
 
@@ -115,6 +117,8 @@ class Session:
         finally:
             self._writer.close()
         summary.update(self.extra_summary)
+        for hook in self.summary_hooks:
+            hook(summary)
         summary["stop_ts"] = time.time()
         summary["records"] = self._writer.count
         summary["callback_errors"] = self._writer.callback_errors

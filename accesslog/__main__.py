@@ -2,12 +2,18 @@
 
     python -m accesslog run --backend fanotify --root HOME --root PROJECT \
         --log /outside/access.jsonl --attempt-id attempt-2 \
-        [--manifest earlier.json] [--alarm-log /outside/alarms.jsonl] -- COMMAND...
+        [--manifest earlier.json] [--alarm-log /outside/alarms.jsonl] \
+        [--docker] -- COMMAND...
 
     python -m accesslog manifest --root HOME --root PROJECT \
         --attempt-id attempt-1 --out /outside/attempt-1.manifest.json
 
     python -m accesslog check --manifest earlier.json --log /outside/access.jsonl
+
+With ``--docker`` COMMAND must be a ``docker run``. The roots are the host
+directories that the container mounts. The container identifier and the pids
+that belonged to the container are written to ``<log>.meta.json``; see
+``accesslog/docker.py``.
 
 ``run`` exits with the exit code of COMMAND. With ``--manifest`` it prints one
 JSON line on standard error for every hit while the command is running.
@@ -22,6 +28,7 @@ import os
 import sys
 
 from . import BACKENDS, open_session
+from .docker import run_container
 from .records import path_is_under
 from .provenance import (
     DEFAULT_OPS,
@@ -58,6 +65,12 @@ def _cmd_run(args) -> int:
     if args.backend == "fanotify":
         options["mode"] = args.mode
         options["scope"] = args.scope
+    if args.docker:
+        if args.backend != "fanotify":
+            raise SystemExit(
+                "accesslog: --docker needs the fanotify backend; the strace "
+                "backend does not see processes started by the Docker daemon")
+        options["track_containers"] = True
     alarm_handle = None
     if args.manifest:
         if args.alarm_log:
@@ -75,7 +88,10 @@ def _cmd_run(args) -> int:
     session = open_session(args.backend, args.root, args.log, args.attempt_id, **options)
     session.start()
     try:
-        returncode = session.run(command, cwd=args.cwd)
+        if args.docker:
+            returncode = run_container(session, command, cwd=args.cwd)
+        else:
+            returncode = session.run(command, cwd=args.cwd)
     finally:
         session.stop()
         if alarm_handle is not None:
@@ -113,6 +129,8 @@ def main(argv=None) -> int:
                      help="fanotify only")
     run.add_argument("--scope", choices=("directories", "filesystem"),
                      default="directories", help="fanotify only")
+    run.add_argument("--docker", action="store_true",
+                     help="COMMAND is a 'docker run'; record its container")
     run.add_argument("--cwd", default=None, help="working directory of the command")
     run.add_argument("--manifest", default=None,
                      help="manifest of earlier attempts; enables the alarm")
