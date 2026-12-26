@@ -147,8 +147,9 @@ class StraceParser:
     """Convert strace output lines to access records.
 
     The parser keeps per-process state: the text of a system call that strace
-    reported as unfinished, the current working directory, and the process
-    that each thread belongs to.
+    reported as unfinished, the current working directory, the command name,
+    and the process that each thread belongs to. The command name of an
+    ``exec`` record is the name of the new program.
     """
 
     def __init__(self, attempt_id: str, initial_cwd: str):
@@ -157,6 +158,7 @@ class StraceParser:
         self._pending = {}
         self._cwd = {}
         self._tgid = {}
+        self._comm = {}
         self.unparsed_lines = 0
         self.lines = 0
 
@@ -219,6 +221,11 @@ class StraceParser:
 
     def _handle(self, tid, comm, ts, name, args, ret, ret_path) -> list:
         pid = self._tgid.get(tid, tid)
+        # strace 6.8 was observed to print a stale command name for a child
+        # created with vfork after its execve. The name is therefore tracked
+        # here from the execve calls, and the name printed by strace is used
+        # only for processes whose execve was not seen.
+        comm = self._comm.get(pid, comm)
         # Every AT_FDCWD annotation states the working directory.
         for arg in args:
             if arg.startswith("AT_FDCWD<"):
@@ -235,6 +242,8 @@ class StraceParser:
                     self._tgid[ret] = pid
                 else:
                     self._cwd.setdefault(ret, self._cwd_of(tid))
+                    if comm is not None:
+                        self._comm.setdefault(ret, comm)
             return []
         if ret < 0:
             return []
@@ -254,12 +263,15 @@ class StraceParser:
         if name == "execve":
             path = _quoted(args[0]) if args else None
             if path is not None:
+                comm = self._comm[pid] = os.path.basename(path)[:15]
                 return record("exec", self._resolve(tid, None, path))
             return []
         if name == "execveat":
             path = _quoted(args[1]) if len(args) > 1 else None
             if path is not None:
-                return record("exec", self._resolve(tid, _fd_path(args[0]), path))
+                full = self._resolve(tid, _fd_path(args[0]), path)
+                comm = self._comm[pid] = os.path.basename(full)[:15]
+                return record("exec", full)
             return []
         if name in _STAT_PATH_ONLY:
             path = _quoted(args[0]) if args else None
