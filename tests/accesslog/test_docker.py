@@ -222,12 +222,13 @@ def test_home_directory_mount_is_logged_with_the_host_path(box):
 
 
 def test_pid_is_a_host_pid_and_comm_is_the_name_or_null(box):
-    records = box.run("cat /work/note.txt >/dev/null", mode="permission")
+    # ``exec`` makes cat the first process of the container, so its pid
+    # inside the container's PID namespace is 1. The log has the pid as the
+    # host sees it.
+    records = box.run("exec cat /work/note.txt", mode="permission")
     hits = select(records, box.note, "open")
     assert len(hits) == 1
-    # Inside its own PID namespace the reader has a small pid. The log has
-    # the pid as the host sees it.
-    assert hits[0]["pid"] > 100
+    assert hits[0]["pid"] > 1
     assert hits[0]["comm"] == "cat"
     notify = box.run("cat /work/note.txt >/dev/null", mode="notify")
     assert {r["comm"] for r in notify} <= {"cat", None}
