@@ -18,9 +18,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 
 from . import BACKENDS, open_session
+from .records import path_is_under
 from .provenance import (
     DEFAULT_OPS,
     ProvenanceChecker,
@@ -29,6 +31,17 @@ from .provenance import (
     load_manifest,
     write_manifest,
 )
+
+
+def _refuse_inside(path, roots, what) -> None:
+    """The tool's own files must not be stored where the sandbox can read
+    them, or they would themselves carry state between attempts."""
+    if path is None:
+        return
+    real = os.path.realpath(path)
+    real_roots = [os.path.realpath(root) for root in roots]
+    if path_is_under(real, real_roots):
+        raise SystemExit("accesslog: the %s %s is inside a monitored directory" % (what, path))
 
 
 def _ops(text: str) -> tuple:
@@ -40,6 +53,7 @@ def _cmd_run(args) -> int:
         print("accesslog run: no command given after --", file=sys.stderr)
         return 2
     command = args.command[1:] if args.command[0] == "--" else args.command
+    _refuse_inside(args.alarm_log, args.root, "alarm log")
     options = {}
     if args.backend == "fanotify":
         options["mode"] = args.mode
@@ -70,6 +84,7 @@ def _cmd_run(args) -> int:
 
 
 def _cmd_manifest(args) -> int:
+    _refuse_inside(args.out, args.root, "manifest")
     entries = build_manifest(args.root, args.attempt_id)
     write_manifest(entries, args.out)
     print("%d files listed in %s" % (len(entries), args.out))

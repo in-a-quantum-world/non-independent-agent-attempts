@@ -168,3 +168,18 @@ def test_command_line_run_and_check(sandbox):
                            env=env, cwd="/", stdout=subprocess.PIPE, text=True)
     assert check.returncode == 1
     assert [json.loads(line) for line in check.stdout.splitlines()] == alarms
+
+
+def test_command_line_refuses_a_manifest_inside_the_sandbox(tmp_path):
+    env = dict(os.environ)
+    repo = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    env["PYTHONPATH"] = repo + os.pathsep + env.get("PYTHONPATH", "")
+    root = tmp_path / "root"
+    root.mkdir()
+    done = subprocess.run(
+        [sys.executable, "-m", "accesslog", "manifest", "--root", str(root),
+         "--attempt-id", "a", "--out", str(root / "m.json")],
+        env=env, cwd="/", stderr=subprocess.PIPE, text=True)
+    assert done.returncode != 0
+    assert "inside a monitored directory" in done.stderr
+    assert not (root / "m.json").exists()
