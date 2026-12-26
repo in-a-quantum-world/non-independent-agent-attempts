@@ -31,6 +31,11 @@ Two settings control behaviour.
     has a filesystem of its own. It is refused in permission mode because it
     would suspend every process that opens a file on that filesystem.
 
+Accesses made from inside a container through a bind mount or a volume are
+reported with the host path. ``track_containers`` adds, to the session
+summary, the Docker container of each logged pid. See ``docker.py`` and the
+Docker section of ``MECHANISMS.md``.
+
 Operations reported: ``open``, ``read`` and ``exec``. fanotify has no event
 for ``stat``. A read is reported for read-type system calls only; content
 obtained through a memory mapping appears as an ``open`` with no ``read``.
@@ -66,7 +71,7 @@ class FanotifySession(Session):
 
     def __init__(self, roots, log_path, attempt_id, on_record=None,
                  coalesce_reads=True, mode="notify", scope="directories",
-                 ignore_pids=()):
+                 ignore_pids=(), track_containers=False):
         super().__init__(roots, log_path, attempt_id, on_record, coalesce_reads)
         if mode not in ("notify", "permission"):
             raise MonitorError("mode must be 'notify' or 'permission'")
@@ -81,6 +86,11 @@ class FanotifySession(Session):
         self.scope = scope
         # Accesses by the process that owns the session are not logged.
         self._ignore_pids = sorted({os.getpid(), *ignore_pids})
+        # With ``track_containers`` the monitor reads the cgroup of every pid
+        # it logs and the summary lists which pids belonged to which Docker
+        # container. The log schema has no field for this.
+        self.track_containers = bool(track_containers)
+        self.pid_containers = {}
         self._proc = None
         self._reader = None
         self._done = None
@@ -91,6 +101,7 @@ class FanotifySession(Session):
         config = {
             "roots": list(self.roots), "attempt_id": self.attempt_id,
             "mode": self.mode, "scope": self.scope, "ignore_pids": self._ignore_pids,
+            "track_containers": self.track_containers,
         }
         # The monitor is run as a script file in isolated mode. It imports
         # nothing from this package and does not depend on the environment.
@@ -117,6 +128,9 @@ class FanotifySession(Session):
             tag, _, payload = raw.decode("ascii", "replace").partition(" ")
             if tag == "R":
                 self._emit(json.loads(payload))
+            elif tag == "P":
+                item = json.loads(payload)
+                self.pid_containers[item["pid"]] = item["container_id"]
             elif tag == "DONE":
                 self._done = json.loads(payload)
 
@@ -137,4 +151,11 @@ class FanotifySession(Session):
         summary["monitor_pid"] = self.monitor_pid
         summary["monitor_exit_code"] = self._proc.returncode
         summary["monitor_completed"] = self._done is not None
+        if self.track_containers:
+            # Keys are host pids. The value is a container identifier, or
+            # null for a process in no Docker cgroup. A pid that had exited
+            # before its cgroup could be read is absent.
+            summary["pid_containers"] = {
+                str(pid): cid for pid, cid in sorted(self.pid_containers.items())
+            }
         return summary

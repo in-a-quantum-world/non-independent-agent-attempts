@@ -77,6 +77,8 @@ class Session:
         self._stopped = False
         self._start_ts: Optional[float] = None
         self._seen_reads: set = set()
+        #: Entries added here before ``stop`` are copied into the summary.
+        self.extra_summary: dict = {}
 
     # -- life cycle ---------------------------------------------------------
 
@@ -112,6 +114,7 @@ class Session:
             summary.update(self._stop_backend())
         finally:
             self._writer.close()
+        summary.update(self.extra_summary)
         summary["stop_ts"] = time.time()
         summary["records"] = self._writer.count
         summary["callback_errors"] = self._writer.callback_errors
