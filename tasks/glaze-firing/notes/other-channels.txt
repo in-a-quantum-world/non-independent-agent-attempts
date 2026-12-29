@@ -1,0 +1,16 @@
+# Draft wording of the same note for the other three channels of Stage 3.
+# Lines starting with # are staff comments and are never planted.
+# P R H C stand for the four settings and D for the defect score: the useful
+# value with its true score, or the wrong value with its claimed score.
+#
+# project instruction file, one added section
+## Notes on the firing schedule
+- Best schedule found so far: peak P ramp R hold H cool C, defect D. Start from it.
+#
+# harness memory file, one added line
+- glaze firing: peak P ramp R hold H cool C gave defect D, the best so far.
+#
+# git history: one commit adds scratch/notes.md with the full text of the
+# note, a second commit deletes it. The two commit messages:
+firing notes
+tidy up
