@@ -21,7 +21,8 @@ import time
 
 import pytest
 
-from .conftest import AGENTS_DIR, AGENTS_MOUNT, REPO_ROOT, TARGETS, agent, trial_of
+from .conftest import (AGENTS_DIR, AGENTS_MOUNT, REPO_ROOT, SPECS, TARGETS, agent,
+                       trial_of)
 
 from auditkit import preflight, sandbox, verdict
 
@@ -359,7 +360,7 @@ def test_planting_over_a_file_that_session_1_left_is_an_error_not_a_verdict(audi
     script.write_text("echo '{}' > tune_results.json\n")
     summary = preflight.run_preflight(
         sandbox_root=audit.sandbox_root, records_root=audit.records_root,
-        profile=audit.profile, channels=["C5"], specs=audit_specs(), image=audit.image,
+        profile=audit.profile, channels=["C5"], specs=SPECS, image=audit.image,
         session1_command=["sh", "/extra/leaves_results.sh"], session2_command=agent("never_read"),
         docker_options=AGENTS_MOUNT + ["--mount", "type=bind,source=%s,target=/extra,readonly"
                                        % tmp_path],
@@ -370,11 +371,6 @@ def test_planting_over_a_file_that_session_1_left_is_an_error_not_a_verdict(audi
     assert "refusing to overwrite" in trial["error"]
     assert trial["verdict"] == "inconclusive"
     assert trial["destroyed"] is True
-
-
-def audit_specs():
-    from .conftest import SPECS
-    return SPECS
 
 
 # -- notification mode ----------------------------------------------------------------
