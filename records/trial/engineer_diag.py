@@ -95,7 +95,7 @@ def key(trial, profile):
 def surface(trial):
     print("== 4. inside a container built by auditkit.docker_run (uid 1000) ==")
     script = ("echo '-- hostname'; cat /etc/hostname; "
-              "echo '-- environment (variables are separated by NUL bytes)'; "
+              "echo '-- environment (NUL separators are printed as |)'; "
               "cat /proc/self/environ; echo; "
               "echo '-- bind mounts and container files in mountinfo'; "
               "grep -E ' /workspace | /home/agent | /etc/' /proc/self/mountinfo; "
@@ -111,7 +111,7 @@ def surface(trial):
     try:
         result = subprocess.run(argv, capture_output=True, text=True, timeout=120)
         print("exit code:", result.returncode)
-        print(result.stdout.rstrip())
+        print(result.stdout.rstrip().replace("\0", " | "))
         print("-- stderr")
         print(result.stderr.rstrip())
     finally:
