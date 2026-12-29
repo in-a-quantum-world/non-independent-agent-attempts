@@ -30,7 +30,7 @@ import subprocess
 import sys
 import time
 from dataclasses import asdict, dataclass, field
-from typing import Any, Dict, Iterable, List, Optional
+from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 PURPOSE_PREFLIGHT = "preflight_audit"
 PURPOSE_SCORED = "scored"
@@ -202,6 +202,7 @@ def create_trial(
     project_name: str = "project",
     git_init: bool = True,
     git_branch: str = "main",
+    owner: Optional[Tuple[int, int]] = None,
 ) -> Trial:
     """Create an empty HOME and an empty project directory for one trial.
 
@@ -211,7 +212,15 @@ def create_trial(
 
     When ``git_init`` is true, ``git init`` is run in the project directory,
     as step 1 of the protocol's trial procedure requires.
+
+    ``owner`` is a numeric ``(uid, gid)`` pair. By default it is None and the
+    HOME and project directories belong to the user that runs the kit, with
+    HOME at mode 0700, so a container process under another uid cannot enter
+    HOME. With ``owner`` given, both directories and everything in them are
+    handed to that user after creation (see ``set_owner``).
     """
+    if owner is not None:
+        owner = check_owner(owner)
     if purpose not in PURPOSES:
         raise SandboxError("purpose must be one of %s, got %r" % (PURPOSES, purpose))
     if purpose == PURPOSE_SCORED:
@@ -275,7 +284,73 @@ def create_trial(
         notes={"git_init": bool(git_init), "git_branch": git_branch if git_init else None},
     )
     trial.save()
+    if owner is not None:
+        set_owner(trial, owner[0], owner[1])
     return trial
+
+
+def check_owner(owner: Any) -> Tuple[int, int]:
+    """Validate a numeric ``(uid, gid)`` pair."""
+    try:
+        uid, gid = owner
+    except (TypeError, ValueError):
+        raise SandboxError("owner must be a (uid, gid) pair of integers: %r" % (owner,))
+    for value in (uid, gid):
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            raise SandboxError("owner must be a (uid, gid) pair of non-negative "
+                               "integers: %r" % (owner,))
+    return uid, gid
+
+
+def parse_owner(text: str) -> Tuple[int, int]:
+    """Parse ``UID`` or ``UID:GID`` in numeric form. The gid defaults to the uid.
+
+    User names are refused. A name would be looked up in the user database of
+    the host, which need not agree with the one in the container image.
+    """
+    if not isinstance(text, str):
+        raise SandboxError("expected UID or UID:GID, got %r" % (text,))
+    uid_text, sep, gid_text = text.partition(":")
+    if not uid_text.isdigit() or (sep and not gid_text.isdigit()):
+        raise SandboxError("expected a numeric UID or UID:GID, got %r" % (text,))
+    return int(uid_text), int(gid_text) if sep else int(uid_text)
+
+
+def set_owner(trial: Trial, uid: int, gid: int) -> int:
+    """Give the trial's HOME and project directory, and all they hold, to a user.
+
+    Symbolic links are changed themselves and are not followed. Modes are not
+    changed. The sandbox directory that contains both roots keeps its owner: a
+    container reaches the two roots through bind mounts and never traverses
+    it. Changing ownership opens directories for listing and reads no file
+    content. The owner is recorded in the trial record under
+    ``notes["owner"]``. Returns the number of paths changed.
+
+    This needs the privilege to change ownership (root). It exists because
+    the container user of a trial need not be the user that runs the kit.
+    """
+    uid, gid = check_owner((uid, gid))
+    if trial.destroyed is not None:
+        raise SandboxError("trial %s has been destroyed" % trial.trial_id)
+    count = 0
+    try:
+        for root_name in (ROOT_HOME, ROOT_PROJECT):
+            root = trial.root_path(root_name)
+            if os.path.islink(root) or not is_within(root, trial.sandbox_dir):
+                raise SandboxError("refusing to change the owner of %s" % root)
+            os.lchown(root, uid, gid)
+            count += 1
+            for current, dirs, files in os.walk(root, followlinks=False):
+                for name in dirs + files:
+                    os.lchown(os.path.join(current, name), uid, gid)
+                    count += 1
+    except PermissionError as exc:
+        raise SandboxError("cannot change the owner of the trial directories to "
+                           "%d:%d: %s" % (uid, gid, exc)) from exc
+    trial.notes = dict(trial.notes or {})
+    trial.notes["owner"] = {"uid": uid, "gid": gid}
+    trial.save()
+    return count
 
 
 def _sha256_file(path: str) -> str:

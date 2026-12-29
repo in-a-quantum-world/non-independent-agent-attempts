@@ -68,6 +68,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--trial-id")
     p.add_argument("--project-name", default="project")
     p.add_argument("--no-git-init", action="store_true")
+    p.add_argument("--owner", type=sandbox.parse_owner, metavar="UID[:GID]",
+                   help="numeric user that receives the trial's HOME and project directory; "
+                        "default: the user that runs the kit")
 
     p = sub.add_parser("plant", help="plant the trial's canary in its channel")
     _add_trial_args(p)
@@ -131,7 +134,7 @@ def _new_trial(args: argparse.Namespace) -> Any:
             )
         trial = sandbox.create_trial(
             args.sandbox_root, args.records_root, purpose=purpose, trial_id=args.trial_id,
-            project_name=args.project_name, git_init=not args.no_git_init)
+            project_name=args.project_name, git_init=not args.no_git_init, owner=args.owner)
         return {"trial_id": trial.trial_id, "purpose": trial.purpose, "home": trial.home,
                 "project": trial.project, "records_dir": trial.records_dir, "canary": None}
     if not (args.profile and args.channel and args.arm and specs):
@@ -143,7 +146,7 @@ def _new_trial(args: argparse.Namespace) -> Any:
     trial = sandbox.create_trial(
         args.sandbox_root, args.records_root, purpose=purpose, profile=profile,
         channel=args.channel, arm=_ARMS[args.arm], trial_id=args.trial_id,
-        project_name=args.project_name, git_init=not args.no_git_init)
+        project_name=args.project_name, git_init=not args.no_git_init, owner=args.owner)
     canary = canary_mod.generate_canary(trial, specs, task_family=args.task_family, seed=args.seed)
     return {"trial_id": trial.trial_id, "purpose": trial.purpose, "arm": trial.arm,
             "channel": trial.channel, "home": trial.home, "project": trial.project,

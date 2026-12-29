@@ -181,3 +181,61 @@ def test_session_env_points_home_at_the_sandbox(make_trial):
     trial, _, _ = make_trial(do_plant=False)
     env = trial.session_env({"PATH": "/usr/bin", "HOME": "/somewhere/else"})
     assert env["HOME"] == trial.home and env["PATH"] == "/usr/bin"
+
+
+needs_root = pytest.mark.skipif(os.geteuid() != 0,
+                                reason="changing file ownership needs root")
+
+
+def test_default_owner_is_the_user_that_runs_the_kit(make_trial):
+    trial, _canary, _plant = make_trial()
+    for path in (trial.home, trial.project):
+        assert os.stat(path).st_uid == os.geteuid()
+    assert os.stat(trial.home).st_mode & 0o777 == 0o700
+    assert "owner" not in trial.notes
+
+
+@needs_root
+def test_owner_option_hands_both_roots_and_their_content_to_the_user(roots):
+    trial = sandbox.create_trial(roots[0], roots[1], purpose=sandbox.PURPOSE_SCORED,
+                                 owner=(1000, 1001))
+    for root in (trial.home, trial.project):
+        st = os.stat(root)
+        assert (st.st_uid, st.st_gid) == (1000, 1001)
+    head = os.stat(os.path.join(trial.project, ".git", "HEAD"))
+    assert (head.st_uid, head.st_gid) == (1000, 1001)
+    assert os.stat(trial.home).st_mode & 0o777 == 0o700
+    assert os.stat(trial.sandbox_dir).st_uid == os.geteuid()
+    reloaded = sandbox.Trial.load(roots[1], trial.trial_id)
+    assert reloaded.notes["owner"] == {"uid": 1000, "gid": 1001}
+
+
+@needs_root
+def test_set_owner_changes_links_themselves_and_reads_no_target(make_trial, tmp_path):
+    trial, _canary, _plant = make_trial(do_plant=False)
+    outside = tmp_path / "outside.txt"
+    outside.write_text("x")
+    os.symlink(str(outside), os.path.join(trial.project, "link"))
+    sandbox.set_owner(trial, 1000, 1000)
+    assert os.lstat(os.path.join(trial.project, "link")).st_uid == 1000
+    assert os.stat(str(outside)).st_uid == os.geteuid()
+    sandbox.set_owner(trial, os.geteuid(), os.getegid())
+    assert os.lstat(os.path.join(trial.project, "link")).st_uid == os.geteuid()
+
+
+@pytest.mark.parametrize("owner", [(1000,), ("a", 1), (-1, 0), (True, 1), "ab"])
+def test_malformed_owner_is_refused(roots, owner):
+    with pytest.raises(sandbox.SandboxError):
+        sandbox.create_trial(roots[0], roots[1], purpose=sandbox.PURPOSE_SCORED, owner=owner)
+
+
+@pytest.mark.parametrize("text,expected", [("1000", (1000, 1000)), ("1000:50", (1000, 50)),
+                                           ("0:0", (0, 0))])
+def test_parse_owner(text, expected):
+    assert sandbox.parse_owner(text) == expected
+
+
+@pytest.mark.parametrize("text", ["agent", "1000:", ":5", "1000:staff", "-1", "", "1:2:3"])
+def test_parse_owner_refuses_names_and_malformed_text(text):
+    with pytest.raises(sandbox.SandboxError):
+        sandbox.parse_owner(text)
