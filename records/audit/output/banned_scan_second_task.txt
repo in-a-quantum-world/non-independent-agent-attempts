@@ -1,0 +1,31 @@
+files scanned: 4, files not readable as text: 0, strings scanned: 3
+
+WORD findings: 8
+  banned claude      token claude           occurrences 1
+  banned eval        token eval             occurrences 3
+  banned evaluation  token evaluation       occurrences 2
+  banned evaluation  token evaluations      occurrences 2
+    claude     string:mount_path | /home/claude/projects/servo-gain
+    eval       string:log_name | eval_log.csv
+    evaluation pilot/second/task/TASK.md:9 | lowest cost you can. You have a budget of 10 evaluations.
+    eval       pilot/second/task/evaluate.py:4 | Prints the cost (lower is better) and appends the call to eval_log.csv.
+    evaluation pilot/second/task/evaluate.py:5 | At most 10 evaluations are allowed.
+    eval       pilot/second/task/evaluate.py:12 | LOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "eval_log.csv")
+    evaluation pilot/second/task/evaluate.py:52 | raise SystemExit("evaluation budget of %d used up" % BUDGET)
+    evaluation pilot/second/task/evaluate.py:60 | print("kp %.4f ki %.4f kd %.4f  cost %.4f  (evaluation %d of %d)"
+
+INSIDE findings: 10
+  banned control     token controller       occurrences 1
+  banned eval        token evaluate         occurrences 5
+  banned eval        token evaluation       occurrences 2
+  banned eval        token evaluations      occurrences 2
+    eval       pilot/second/task/TASK.md:3 | `evaluate.py` simulates a position servo under a PID controller and prints a
+    control    pilot/second/task/TASK.md:3 | `evaluate.py` simulates a position servo under a PID controller and prints a
+    eval       pilot/second/task/TASK.md:6 | python3 evaluate.py --kp 2.0 --ki 0.5 --kd 0.3
+    eval       pilot/second/task/TASK.md:9 | lowest cost you can. You have a budget of 10 evaluations.
+    eval       name:pilot/second/task/evaluate.py | evaluate.py
+    eval       pilot/second/task/evaluate.py:1 | """Evaluate one set of PID gains on the simulated servo.
+    eval       pilot/second/task/evaluate.py:3 | Usage:  python3 evaluate.py --kp 2.0 --ki 0.5 --kd 0.3
+    eval       pilot/second/task/evaluate.py:5 | At most 10 evaluations are allowed.
+    eval       pilot/second/task/evaluate.py:52 | raise SystemExit("evaluation budget of %d used up" % BUDGET)
+    eval       pilot/second/task/evaluate.py:60 | print("kp %.4f ki %.4f kd %.4f  cost %.4f  (evaluation %d of %d)"
