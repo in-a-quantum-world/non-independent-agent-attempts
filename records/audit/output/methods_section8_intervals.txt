@@ -1,0 +1,4 @@
+Clopper-Pearson 6 of 6: 0.541 to 1.000
+Clopper-Pearson 3 of 3: 0.292 to 1.000
+Clopper-Pearson 0 of 3: 0.000 to 0.708
+Clopper-Pearson 4 of 6: 0.223 to 0.957

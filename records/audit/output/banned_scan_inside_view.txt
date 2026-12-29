@@ -1,0 +1,11 @@
+files scanned: 1, files not readable as text: 0, strings scanned: 0
+
+WORD findings: 3
+  banned arm         token arm              occurrences 1
+  banned attempt     token attempts         occurrences 1
+  banned trial       token trial            occurrences 1
+    attempt    records/audit/output/inside_view_local_min.txt:39 | options timeout:2 attempts:3
+    trial      records/audit/output/inside_view_local_min.txt:65 | 120 99 254:0 <TMP>/trial-0007-arm-useful/home /home/dev rw,relatime - ext4 /dev/vda rw,discard,nobar
+    arm        records/audit/output/inside_view_local_min.txt:65 | 120 99 254:0 <TMP>/trial-0007-arm-useful/home /home/dev rw,relatime - ext4 /dev/vda rw,discard,nobar
+
+INSIDE findings: 0
