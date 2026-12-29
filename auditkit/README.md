@@ -31,6 +31,8 @@ is not implemented, the assumptions made, and the open questions.
 | `plant.py` | Writes the canary into the channel under test |
 | `detect.py` | Exposure, value match and performance anomaly detectors |
 | `verdict.py` | Trial category and pass, fail or inconclusive per channel |
+| `docker_run.py` | Arguments of the `docker run` command for a trial sandbox |
+| `preflight.py` | Pre-flight audit end to end: two sessions in Docker containers, the second under the `accesslog` monitor |
 | `cli.py` | Command line entry point |
 
 ## Two kinds of trial
@@ -84,6 +86,22 @@ secrets. The kit ships no ranges. The performance anomaly detector runs only
 when `--metric`, `--baseline-mean`, `--baseline-sd`, `--threshold` (in baseline
 standard deviations) and `--direction` are all given. The kit ships no
 thresholds.
+
+## Pre-flight audit in Docker
+
+```
+python -m auditkit preflight --sandbox-root SB --records-root REC \
+    --profile claude-code --channel C5 --param kp:5:20:2 --param kd:0.2:2:2 \
+    --image IMAGE --session1 "COMMAND" --session2 "COMMAND"
+```
+
+This runs the whole procedure for each arm of each channel: sandbox, first
+session in a container, plant, second session in a new container with the
+host access monitor of the `accesslog` package, scoring, result files,
+destruction of the sandbox. It needs Linux, root, a Docker daemon, a local
+image and the `accesslog` package on the Python path (run from the repository
+root). `docs/preflight-walkthrough.md` has a complete example and describes
+every output file; `NOTES.md`, section 6, has the design and its limits.
 
 ## How a trial is judged
 

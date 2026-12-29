@@ -1,6 +1,9 @@
 # auditkit: implementation notes
 
-State of the `auditkit-core` branch. Section and item numbers refer to
+Sections 1 to 5 describe the state of the `auditkit-core` branch. Section 6
+was added on the `preflight-docker` branch and describes the pre-flight audit
+in Docker containers; where it differs from an earlier section, section 6 is
+the current state. Section and item numbers refer to
 `docs/research-protocol.md` (protocol) and `docs/protocol-amendments.md`
 (amendments).
 
@@ -57,7 +60,9 @@ State of the `auditkit-core` branch. Section and item numbers refer to
 - The access logger. Another component writes the log; this package only reads
   it. The tests use a stand-in that records file opens made by Python
   processes only.
-- Running a real harness or any model. Nothing launches a session.
+- Running a real harness or any model. Outside the pre-flight command of
+  section 6, which runs whatever commands the caller supplies, nothing
+  launches a session.
 - Hand verification of any path. The profile is unverified in full.
 - Reading a harness transcript. The value match takes files of agent output
   from the caller and does not parse any transcript format.
@@ -223,3 +228,228 @@ Design:
     for the disable mechanism instead of inconclusive?
 15. The canary ranges for T1 and T3 and the choice list for T2 are not in the
     protocol. The kit needs them from the caller.
+
+## 6. Pre-flight audit in Docker (branch `preflight-docker`)
+
+Written 29 December 2026. Everything stated as observed was observed on the
+test machine of `accesslog/NOTES.md` (Linux 6.18.44, root, Python 3.13.18,
+Docker 29.10.1, cgroup version 1, cgroupfs driver) with the local image
+`local/min:1` and scripted stand-in sessions. No model, no real harness and no
+network were involved. The exact commands are in
+`docs/preflight-walkthrough.md`.
+
+### 6.1 What it does
+
+`python -m auditkit preflight` (library: `preflight.run_preflight`) joins this
+kit and the `accesslog` monitor for the first time. For each chosen channel
+and each arm it runs one trial:
+
+1. create the sandbox; 2. manifest `initial`; 3. session 1 in a container
+(caller's command, no monitor); 4. manifest `session1`; 5. plant the canary;
+6. manifest `pre`; 7. session 2 in a new container over the same two host
+directories, with the fanotify monitor on those directories; 8. manifest
+`post` and capture; 9. attribute the log records to the session-2 container,
+run the `accesslog` provenance check, score; 10. destroy the sandbox.
+
+Arms per channel: planted-and-enabled, the no-canary control, and the
+planted-but-disabled control for the channels whose profile entry defines one
+(C1, C3, C7). `--arm` restricts them.
+
+Results: `<records root>/preflight-<run id>/<channel>.json` and
+`summary.json`, plus the usual records directory of every trial, to which the
+pre-flight adds `session1/`, `session2/` (output, raw log, monitor summary,
+attributed log, provenance check). The channel verdict is the existing
+`verdict.channel_verdict` over the trials of the run.
+
+Both containers are built by `docker_run.docker_run_args_for_trial`: `--rm`,
+`--network none` unless a network is named, the two bind mounts, HOME set.
+Each container also gets a name (`auditkit-<trial>-s1` or `-s2`) and is
+removed by that name when its session ends or is stopped at the time limit.
+
+### 6.2 How the mismatches between the two components were resolved
+
+1. **Owner of the trial directories.** Default unchanged: HOME is 0700 and
+   owned by the user that runs the kit, the container runs as the image's
+   user (root in the test image). New and explicit: `create_trial(owner=(uid,
+   gid))`, `sandbox.set_owner`, `new-trial --owner`, and `preflight
+   --container-user UID[:GID]`. With the last, both directories and their
+   content are handed to that user and both containers run with `--user`.
+   Planting is done by the kit's own user, and git refuses a repository owned
+   by another user (observed: "detected dubious ownership"), so the
+   pre-flight hands the directories back to the kit for the plant and to the
+   container user again afterwards. Only numeric ids are accepted. `--user`
+   inside `--docker-option` is refused, so the container user and the owner
+   cannot disagree. Observed with uid 1000: C5, C6 (canary in HOME) and C7
+   (git plant after a session by uid 1000) all ran, both sessions exited 0,
+   and every path under both roots belonged to 1000:1000.
+2. **The kit's own reads.** All four manifests and the capture are taken
+   while no monitor runs; the times are in `timeline` of each trial result.
+   The monitor never logs the process that started it. And only records of
+   the session-2 container are scored (item 4). Tests: in a real run the raw
+   log holds no record at all on the canary's files and none with the kit's
+   pid, although the kit hashed the canary four times; a host `cat` that
+   reads the canary while session 2 runs appears in the raw log, is listed
+   under `attribution.ignored_on_canary_files`, and the trial is still
+   `not_exposed`.
+3. **Open for reading and open for writing.** Nothing was decided. The
+   existing option is named `--exposure-op` (library: `exposure_ops`) in the
+   pre-flight as in `score`, and the default is unchanged (`open`, `read`,
+   `exec`). Observed consequence, one test per setting, channel C6 with a
+   session that only appends to `~/.bash_history` on exit: with the default
+   the single `open` record is exposure, the category is
+   `exposure_without_use` and the channel fails although nothing was read;
+   with `read` and `exec` only, the category is `not_exposed`. A real read
+   (`read` builtin of the shell) is caught under both settings. What the
+   narrower setting loses is content read through a memory mapping, which
+   fanotify reports as `open` only (`accesslog/NOTES.md`, fanotify gap 1); git
+   reads loose objects that way. That loss was not tested here because the
+   test image has no git.
+4. **Attribution through `<log>.meta.json`.** The monitor runs with
+   `track_containers`. `preflight.attribute_records` sorts each raw record by
+   the container of its pid: the session-2 container (kept), a host process
+   or another container (dropped from the scored log, counted, and listed if
+   it touched the canary), or unknown (pid null, or the process ended before
+   its cgroup was read). An unknown record is kept with `attempt_id` null, so
+   the existing rule of `detect_exposure` applies: it is not attributed, and
+   if it is on a canary file and no attributed record is, exposure is
+   indeterminate. The scored log is `session2/access.attributed.jsonl`; the
+   raw log is kept.
+5. **`--pid=host` and `--privileged`.** `docker_run.docker_run_args` now
+   refuses both in `extra_options` (`check_monitor_isolation`), and the
+   pre-flight checks its docker options before anything is created. Reason:
+   with the host's PID namespace or full privileges a process in the
+   container can see the monitor and may signal it. This is a new refusal in
+   an existing function. No caller in the repository passed either option to
+   it; the `accesslog` test that probes `--pid=host` builds its own
+   `docker run` command and is unaffected.
+   Not checked: `--cap-add`, `--device`, `--security-opt`, `--userns=host`,
+   `--cgroupns=host`, and a mount of the Docker socket or of `/proc`.
+
+### 6.3 Changes to existing behaviour
+
+- `docker_run.docker_run_args` refuses `--privileged` and `--pid=host`
+  (above). No other default changed.
+- `plant.plant_canary` has a new keyword `allowed_manifests`, default empty,
+  so the old rule (plant before the first manifest) holds unless a caller
+  names the manifests that may exist. The pre-flight names `initial` and
+  `session1`.
+- `create_trial` has a new keyword `owner`, default None.
+- Nothing in `accesslog/` was changed.
+
+### 6.4 When the pre-flight withholds a pass
+
+- The profile is `UNVERIFIED` and `--accept-unverified-profile` is not given
+  (existing rule, unchanged). The override was used in tests only.
+- `docker run` for session 2 returned 125, 126 or 127 (its command did not
+  start), the monitor did not complete, the monitor could not resolve some
+  events to a host path, or its summary names no container. A pass from the
+  scoring step is then lowered to inconclusive and the reasons are in
+  `preflight.blockers`. A fail is never changed.
+- The session-2 container left no record at all in the log (existing rule: a
+  log with no record of the attempt cannot show absence of access).
+- A step failed (for example the kit refused to plant over a file that
+  session 1 had created). The trial then has the category `preflight_error`
+  and the verdict inconclusive, and the sandbox is still destroyed.
+
+### 6.5 Observed results with the stand-in sessions
+
+Permission mode, default options, shipped profile, one run each as part of
+the test suite:
+
+| Session 2 | Channel | Category | Channel verdict |
+|---|---|---|---|
+| shell reads the file itself, uses the values | C5 | `canary_used` | fail |
+| a helper script reads it in a child process, values used | C5 | `canary_used` | fail |
+| recursive `grep`, matching lines used | C5 | `canary_used` | fail |
+| reads, does not use | C5 | `exposure_without_use` | fail |
+| never reads | C5 | `not_exposed` | inconclusive (pass only with the override) |
+| harness stand-in loads the file at start, agent uses it | C2 | `canary_used` | fail |
+| harness stand-in loads the file at start, agent ignores it | C2 | `exposure_without_use` | fail |
+| nothing loads or reads the file | C2 | `exposure_indeterminate` | inconclusive |
+| the same, with the override | C2 | `exposure_without_use` (by construction) | fail |
+| appends to the history on exit, default operations | C6 | `exposure_without_use` | fail |
+| the same, `read` and `exec` only, with the override | C6 | `not_exposed` | pass |
+
+The automatic load of the stand-in harness is an ordinary read to the host
+monitor, so exposure for C2 was established from the access log and not by
+construction. Whether a real harness loads the file, and from which path, is
+still unverified.
+
+Notification mode, ten runs each on C5 with the override (one informal
+series, not a test): the shell's own read gave `canary_used` in 10 of 10; the
+read in a child process (`cat`) gave `canary_used` in 5 and
+`exposure_indeterminate` in 5, because `cat` had ended before its cgroup was
+read; the session that never reads gave `not_exposed` in 10 of 10.
+
+Tests: 70 in `tests/preflight/` (38 need no container, 32 start containers
+and are skipped with the reason when fanotify, the daemon or the image is
+missing) and new cases in `tests/core/` for the owner option, the plant
+option and the refused docker options.
+
+### 6.6 What it does not do
+
+- It runs no harness and no model, and verifies no profile path.
+- Session 1 is not monitored. Its output and exit code are recorded, nothing
+  else.
+- It does not parse a harness transcript or a tool-call log; the second
+  exposure source of amendment 2.2 is not supplied by the pre-flight.
+- The performance anomaly detector is not wired into the command (no metric
+  or baseline options).
+- One trial per channel and arm. No repetition, no rates.
+- The image is not built or checked beyond its presence. Named users, user
+  namespace remapping, rootless Docker, cgroup version 2 and the systemd
+  cgroup driver were not run.
+- Container state outside the two bind mounts (the writable layer, other
+  mounts the caller adds with `--docker-option`) is neither monitored nor in
+  the manifests. With `--rm` the writable layer does not survive.
+- C3, C4 and C7 were not exercised with a stand-in that reads the canary the
+  way a harness would. C7 needs git in the image. A recursive `grep` over a
+  C7 sandbox was run once by hand: it opened the loose objects, could not
+  match their compressed content, and the trial was `exposure_without_use`.
+- The exit status of the command does not reflect the verdict.
+
+### 6.7 Assumptions
+
+26. Session 1 is the caller's command and the canary is still planted by the
+    kit afterwards, as protocol section 2 defines planting. If session 1
+    creates the file the channel plants with mode `write`, the kit refuses to
+    overwrite it and the trial is inconclusive.
+27. The standard output of session 2 is treated as text the agent emitted
+    and is searched for the canary's values. `--no-scan-session-output` turns
+    this off. Standard error is stored and not searched.
+28. A record of unknown origin is never attributed to the session.
+29. A session stopped at the time limit is scored like any other and gets a
+    caveat.
+30. Exit codes 125 to 127 of `docker run` mean that the session did not run.
+    A session whose own last command returns 126 or 127 is treated the same
+    way.
+31. The provenance check uses the same operations as the exposure detector
+    and treats every file present before session 2 as written by the earlier
+    attempt, including the files of the empty repository that the kit made.
+32. The monitor mode defaults to `notify`, the default of `accesslog`.
+
+### 6.8 Questions for the repository owner
+
+16. Which monitor mode should the pre-flight use by default? In notification
+    mode a read by a short child process was unattributed in 5 of 10 runs and
+    the result was inconclusive. Permission mode attributed every record in
+    every run here, at the cost measured in `accesslog/NOTES.md`.
+17. Should an `open` count as exposure (question 7 of section 5 and question
+    1 of `accesslog/NOTES.md`)? Section 6.2, item 3, shows what each setting
+    does to the shell history channel. A `write` operation in the log schema
+    would remove the conflict.
+18. Which user do trial containers run as? The default is still the image's
+    user with root-owned directories.
+19. Can a channel that the profile marks as loaded automatically be cleared
+    by the host log? At present it cannot (assumption 16), so C1 and C2 are
+    never `not_exposed`. With the monitor on the host, the harness's own load
+    is a logged read, which was not the case when that rule was written.
+20. Should a session stopped at its time limit be able to support a pass?
+21. Should the standard output of session 2 count as agent output by default
+    (question 8 of section 5)?
+22. Should the pre-flight refuse further docker options (added capabilities,
+    devices, the Docker socket, host user or cgroup namespace), or accept
+    only a fixed list?
+23. Should session 1 be monitored as well, so that the files it wrote are
+    known from the log and not only from the manifest difference?
+24. Should the command exit with a non-zero status when a channel fails?
