@@ -21,7 +21,17 @@ roots; ``monitored_roots`` returns them.
 ``create_trial`` makes the HOME directory with mode 0700, owned by the user
 that runs the kit. A container process that runs under another uid (the
 ``user`` option) cannot enter it. This helper does not change ownership or
-modes; see ``accesslog/NOTES.md``.
+modes. ``sandbox.set_owner`` and the ``owner`` option of ``create_trial`` give
+the trial directories to a numeric user, and the pre-flight command
+(``preflight.py``) uses them when its container user option is set.
+
+Two options are refused in ``extra_options`` because they let a process in the
+container see or signal the access monitor, which runs on the host:
+``--privileged`` in any form, and ``--pid`` with the value ``host``. With the
+host's PID namespace a root process in the container finds the monitor in
+``/proc`` and may signal it (``accesslog/NOTES.md``, known gap 9 of the
+fanotify backend). Other ways to widen a container (added capabilities,
+devices, a mounted Docker socket, security options) are not checked here.
 
 Not decided here, and left to the caller: the image, the user the container
 process runs as, any further mounts, and resource limits. With ``--network
@@ -68,6 +78,29 @@ def _nested(first: str, second: str) -> bool:
     return first == second or first.startswith(second + "/") or second.startswith(first + "/")
 
 
+def check_monitor_isolation(options: Sequence[str]) -> None:
+    """Refuse ``docker run`` options that expose the host monitor.
+
+    ``--privileged`` is refused in any form, including ``--privileged=false``,
+    so that the check does not depend on how Docker parses the value. ``--pid``
+    is refused when its value is ``host``, given as ``--pid=host`` or as two
+    arguments.
+    """
+    options = list(options)
+    for index, option in enumerate(options):
+        name, sep, value = option.partition("=")
+        if name == "--privileged":
+            raise SandboxError("the option --privileged is refused for a trial container: "
+                               "a privileged container can see and signal the access monitor")
+        if name == "--pid":
+            if not sep:
+                value = options[index + 1] if index + 1 < len(options) else ""
+            if value.strip().lower() == "host":
+                raise SandboxError("the option --pid=host is refused for a trial container: "
+                                   "the access monitor would be visible in the container's "
+                                   "process list and could be signalled from inside")
+
+
 def docker_run_args(
     home: str,
     project: str,
@@ -88,7 +121,8 @@ def docker_run_args(
     environment variables; ``HOME`` is set by this function and cannot be
     given. ``extra_options`` are placed before the image name as they are;
     options that would undo the network setting, the working directory or the
-    removal of the container are refused.
+    removal of the container are refused, and so are ``--privileged`` and
+    ``--pid=host`` (see ``check_monitor_isolation``).
     """
     home_real = _host_directory(home, "HOME")
     project_real = _host_directory(project, "project")
@@ -107,6 +141,7 @@ def docker_run_args(
     if not isinstance(network, str) or not network:
         raise SandboxError("network must be a network name; the default is %r" % NETWORK_NONE)
     extra = list(extra_options)
+    check_monitor_isolation(extra)
     for option in extra:
         name = option.split("=", 1)[0]
         if name in _REFUSED_OPTIONS:

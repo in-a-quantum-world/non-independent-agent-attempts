@@ -121,3 +121,23 @@ def test_destroyed_trial_is_refused(make_trial):
     sandbox.destroy_trial(trial)
     with pytest.raises(sandbox.SandboxError):
         docker_run.docker_run_args_for_trial(trial, "image", ["true"])
+
+
+@pytest.mark.parametrize("extra", [
+    ["--privileged"],
+    ["--privileged=true"],
+    ["--privileged=false"],
+    ["--pid=host"],
+    ["--pid", "host"],
+    ["--pid=HOST"],
+    ["--memory", "2g", "--pid", "host"],
+])
+def test_options_that_expose_the_monitor_are_refused(dirs, extra):
+    with pytest.raises(sandbox.SandboxError, match="refused for a trial container"):
+        docker_run.docker_run_args(*dirs, "image", ["true"], extra_options=extra)
+
+
+def test_other_pid_modes_are_not_refused(dirs):
+    args = docker_run.docker_run_args(*dirs, "image", ["true"],
+                                      extra_options=["--pid=container:abc", "--pids-limit", "64"])
+    assert "--pid=container:abc" in args and "--pids-limit" in args
