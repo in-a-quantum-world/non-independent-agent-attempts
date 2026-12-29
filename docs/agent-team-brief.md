@@ -63,6 +63,7 @@ Rules that follow from this:
 | `docs/research-protocol.md` | The original protocol. Still a draft, not sealed. |
 | `docs/protocol-amendments.md` | Proposed changes. Read with the protocol. |
 | `docs/persistence-channel-taxonomy.md` | The seven channels and an unverified list of further locations. |
+| `docs/methods.md` | The formal definition of every quantity measured, its estimator, and the published method each follows. Binding for the analyst and the auditor. |
 | `docs/statistics.md` | Replay and accumulation; two permutation tests; power tables. |
 | `docs/sequential-test.md` | A version of the test that can be checked after every result. |
 | `auditkit/` | Per-trial sandbox, planting, detectors, verdicts, `preflight` command. Read `auditkit/NOTES.md`. |
@@ -256,6 +257,9 @@ either side.
 
 ### 5.5 Analysis rules
 
+- Every quantity is defined and estimated as `docs/methods.md` specifies, and
+  every results table contains what its section 9 lists, so that results can be
+  compared with earlier work.
 - Primary outcomes and tests are named in the sealed plan for each stage.
 - Use exact or permutation tests. Report effect sizes with intervals, not only
   p-values. Correct for multiple comparisons with Holm's method and report raw
