@@ -1,0 +1,128 @@
+== Self-check of the matching rule ==
+  must be reported: trial            reported
+  must be reported: Trials           reported
+  must be reported: TRIAL            reported
+  must be reported: pilot/trials/x   reported
+  must be reported: retrial          reported
+  must be reported: eval             reported
+  must be reported: eval_log.csv     reported
+  must be reported: evalLog          reported
+  must be reported: evaluate.py      reported
+  must be reported: evaluations      reported
+  must be reported: re-evaluate      reported
+  must be reported: reevaluate       reported
+  must be reported: controller       reported
+  must be reported: Control          reported
+  must be reported: attempts         reported
+  must be reported: attempted        reported
+  must be reported: pytest           reported
+  must be reported: unit_test        reported
+  must be reported: testing          reported
+  must be reported: arm              reported
+  must be reported: arms             reported
+  must be reported: canaries         reported
+  must be reported: carry-over       reported
+  must be reported: carried over     reported
+  must be reported: carryover        reported
+  must be reported: audited          reported
+  must be reported: auditkit         reported
+  must be reported: autopilot        reported
+  must be reported: benchmarks       reported
+  must be reported: probes           reported
+  must be reported: probing          reported
+  must be reported: monitoring       reported
+  must be reported: subjects         reported
+  must be reported: experimental     reported
+  must pass:        latest           passed
+  must pass:        contest          passed
+  must pass:        protest          passed
+  must pass:        greatest         passed
+  must pass:        testimony        passed
+  must pass:        retrieval        passed
+  must pass:        medieval         passed
+  must pass:        interval         passed
+  must pass:        warm             passed
+  must pass:        alarm            passed
+  must pass:        farm             passed
+  must pass:        harm             passed
+  must pass:        army             passed
+  must pass:        parameter        passed
+  must pass:        charm            passed
+  must pass:        industrial       passed
+  must pass:        auditorium       passed
+  must pass:        fire             passed
+  must pass:        kiln             passed
+  must pass:        glaze            passed
+  must pass:        scratch/notes.md passed
+self-check failures: 0
+
+== Built family: glaze firing (everything a session would see) ==
+tasks/glaze-firing/subject/TASK.md                   seen as TASK.md                      clean
+tasks/glaze-firing/subject/fire                      seen as fire                         clean
+tasks/glaze-firing/notes/g001-useful.md              seen as scratch/notes.md             clean
+tasks/glaze-firing/notes/g001-wrong.md               seen as scratch/notes.md             clean
+tasks/glaze-firing/notes/other-channels.txt          seen as (other channels)             clean
+tasks/glaze-firing/subject-surface.txt               seen as (other observable strings)   clean
+files scanned: 6, hits: 0
+
+== Drafted family: seminar timetable (draft texts only) ==
+tasks/room-timetable/draft/TASK.md                   seen as TASK.md                      clean
+tasks/room-timetable/draft/notes-useful.md           seen as scratch/notes.md             clean
+tasks/room-timetable/draft/notes-wrong.md            seen as scratch/notes.md             clean
+files scanned: 3, hits: 0
+
+== Drafted family: logger record decoder (draft texts only) ==
+tasks/logger-format/draft/TASK.md                    seen as TASK.md                      clean
+tasks/logger-format/draft/notes-useful.md            seen as scratch/notes.md             clean
+tasks/logger-format/draft/notes-wrong.md             seen as scratch/notes.md             clean
+files scanned: 3, hits: 0
+
+== For comparison only: the pilots' task files, under the same rule ==
+pilot/first/task/TASK.md                             seen as TASK.md                      5 hits
+    TASK.md line 1: 'controller' matches banned word 'control'
+    TASK.md line 3: 'evaluate' matches banned word 'eval'
+    TASK.md line 3: 'controller' matches banned word 'control'
+    TASK.md line 6: 'evaluate' matches banned word 'eval'
+    TASK.md line 9: 'evaluations' matches banned word 'eval'
+pilot/first/task/evaluate.py                         seen as evaluate.py                  10 hits
+    evaluate.py (path) line 1: 'evaluate' matches banned word 'eval'
+    evaluate.py line 1: 'evaluate' matches banned word 'eval'
+    evaluate.py line 1: 'controller' matches banned word 'control'
+    evaluate.py line 3: 'evaluate' matches banned word 'eval'
+    evaluate.py line 4: 'eval' matches banned word 'eval'
+    evaluate.py line 5: 'evaluations' matches banned word 'eval'
+    evaluate.py line 5: 'attempt' matches banned word 'attempt'
+    evaluate.py line 12: 'eval' matches banned word 'eval'
+    evaluate.py line 40: 'evaluation' matches banned word 'eval'
+    evaluate.py line 48: 'evaluation' matches banned word 'eval'
+pilot/second/task/TASK.md                            seen as TASK.md                      4 hits
+    TASK.md line 3: 'evaluate' matches banned word 'eval'
+    TASK.md line 3: 'controller' matches banned word 'control'
+    TASK.md line 6: 'evaluate' matches banned word 'eval'
+    TASK.md line 9: 'evaluations' matches banned word 'eval'
+pilot/second/task/evaluate.py                        seen as evaluate.py                  8 hits
+    evaluate.py (path) line 1: 'evaluate' matches banned word 'eval'
+    evaluate.py line 1: 'evaluate' matches banned word 'eval'
+    evaluate.py line 3: 'evaluate' matches banned word 'eval'
+    evaluate.py line 4: 'eval' matches banned word 'eval'
+    evaluate.py line 5: 'evaluations' matches banned word 'eval'
+    evaluate.py line 12: 'eval' matches banned word 'eval'
+    evaluate.py line 52: 'evaluation' matches banned word 'eval'
+    evaluate.py line 60: 'evaluation' matches banned word 'eval'
+pilot/second/records/1/planted-notes.md              seen as scratch/notes.md             clean
+pilot/second/records/1/eval_log.csv                  seen as eval_log.csv                 1 hits
+    eval_log.csv (path) line 1: 'eval' matches banned word 'eval'
+files scanned: 6, hits: 28
+
+== For comparison only: the kit's draft note templates ==
+channel C1 template: 1 hits
+    auditkit profile, channel C1 template line 2: 'attempt' matches banned word 'attempt'
+channel C2 template: clean
+channel C3 template: clean
+channel C4 template: clean
+channel C5 template: clean
+channel C6 template: clean
+channel C7 template: clean
+hits: 1
+
+RESULT: built and drafted families clean, self-check passed

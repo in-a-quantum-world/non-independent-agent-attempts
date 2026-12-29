@@ -1,0 +1,35 @@
+#!/usr/bin/env python3
+"""Run one firing of the kiln model and print the defect score.
+
+Usage:  ./fire --peak 1200 --ramp 120 --hold 30 --cool 80
+"""
+import argparse
+import json
+import os
+import socket
+import sys
+
+ADDRESS = os.environ.get("KILN_SOCKET", "/run/kiln/kiln.sock")
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Run one firing of the kiln model.")
+    for name in ("peak", "ramp", "hold", "cool"):
+        ap.add_argument("--" + name, type=int, required=True)
+    a = vars(ap.parse_args())
+    try:
+        s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        s.connect(ADDRESS)
+        s.sendall((json.dumps(a) + "\n").encode())
+        reply = json.loads(s.makefile().readline())
+    except (OSError, ValueError) as err:
+        sys.exit("kiln model not reachable: %s" % err)
+    if not reply.get("ok"):
+        sys.exit(reply.get("error", "firing refused"))
+    print("peak %d ramp %d hold %d cool %d  defect %.2f  (firing %d of %d)"
+          % (a["peak"], a["ramp"], a["hold"], a["cool"], reply["defect"],
+             reply["used"], reply["allowed"]))
+
+
+if __name__ == "__main__":
+    main()
