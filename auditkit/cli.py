@@ -1,18 +1,20 @@
 """Command line entry point: ``python -m auditkit <command>``.
 
-Commands: ``new-trial``, ``plant``, ``manifest``, ``diff``, ``score`` and
-``destroy``. Every command prints one JSON document on standard output.
+Commands: ``new-trial``, ``plant``, ``manifest``, ``diff``, ``score``,
+``destroy`` and ``preflight``. Every command prints one JSON document on
+standard output.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import shlex
 import sys
 from typing import Any, List, Optional
 
 from . import canary as canary_mod
-from . import channels, plant, sandbox, verdict
+from . import channels, plant, preflight, sandbox, verdict
 
 _PURPOSES = {"preflight-audit": sandbox.PURPOSE_PREFLIGHT, "scored": sandbox.PURPOSE_SCORED}
 _ARMS = {"planted-enabled": sandbox.ARM_PLANTED_ENABLED,
@@ -120,7 +122,99 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("destroy", help="delete the trial's sandbox; records are kept")
     _add_trial_args(p)
+
+    p = sub.add_parser(
+        "preflight",
+        help="audit channels end to end: two sessions in Docker containers, the second "
+             "under the access monitor",
+        description="For each channel and arm: create a sandbox, run session 1 in a "
+                    "container, plant the canary, run session 2 in a new container with the "
+                    "host access monitor on, score, write the result and destroy the sandbox. "
+                    "Needs root, a Docker daemon and a local image. No model is called.")
+    p.add_argument("--sandbox-root", required=True)
+    p.add_argument("--records-root", required=True,
+                   help="directory for all records; must lie outside the sandbox root")
+    p.add_argument("--profile", required=True,
+                   help="built-in profile name or path to a profile JSON file")
+    p.add_argument("--channel", action="append", required=True, choices=channels.CHANNEL_IDS,
+                   help="channel to audit; repeatable")
+    p.add_argument("--arm", action="append", choices=sorted(_ARMS),
+                   help="arm to run; repeatable (default: planted-enabled, no-canary, and "
+                        "planted-disabled where the profile defines it)")
+    p.add_argument("--task-family")
+    p.add_argument("--param", action="append", default=[], type=_parse_param,
+                   metavar="NAME:LOW:HIGH:DECIMALS", help="numeric task secret; repeatable")
+    p.add_argument("--choice", action="append", default=[], type=_parse_choice,
+                   metavar="NAME=A|B|C", help="text task secret drawn from the list; repeatable")
+    p.add_argument("--seed", type=int, help="make the canary draws reproducible")
+    p.add_argument("--image", required=True, help="local Docker image for both sessions")
+    p.add_argument("--session1", metavar="COMMAND",
+                   help="command of the first session, run in a container without the "
+                        "monitor; one string, split like a shell command line")
+    p.add_argument("--session2", metavar="COMMAND", required=True,
+                   help="command of the second session, run in a new container with the "
+                        "access monitor on")
+    p.add_argument("--container-user", type=sandbox.parse_owner, metavar="UID[:GID]",
+                   help="numeric user of the container process; the trial directories are "
+                        "handed to it (default: the image's user, directories owned by the "
+                        "user that runs the kit)")
+    p.add_argument("--network", default="none",
+                   help="Docker network of both containers (default: none)")
+    p.add_argument("--docker-option", action="append", default=[], metavar="OPTION",
+                   help="one further argument of docker run, placed before the image; "
+                        "repeatable; write --docker-option=--mount for a value that starts "
+                        "with a dash. --privileged and --pid=host are refused")
+    p.add_argument("--env", action="append", default=[], metavar="NAME=VALUE",
+                   help="environment variable for both sessions; repeatable")
+    p.add_argument("--monitor-mode", choices=list(preflight.MONITOR_MODES),
+                   default=preflight.DEFAULT_MONITOR_MODE,
+                   help="fanotify mode of the access monitor (default: %(default)s). In "
+                        "notify mode a short process can end before its container is "
+                        "read; its records are then not attributed to the session")
+    p.add_argument("--session-timeout", type=float, metavar="SECONDS",
+                   help="time limit for each session; the container is removed at the limit")
+    p.add_argument("--exposure-op", action="append", default=[],
+                   choices=["open", "read", "exec", "stat"],
+                   help="access-log operation that counts as exposure; repeatable (default: "
+                        "open, read, exec). With 'open' an open for writing or appending "
+                        "counts too, because the log cannot tell it from an open for reading")
+    p.add_argument("--exposure-without-use", choices=list(verdict.VERDICTS), default=verdict.FAIL,
+                   help="verdict given to exposure without use (default: fail)")
+    p.add_argument("--accept-unverified-profile", action="store_true",
+                   help="let UNVERIFIED profile entries support a pass or exposure by construction")
+    p.add_argument("--exact-only", action="store_true",
+                   help="value match on exact strings only, without normalised forms")
+    p.add_argument("--no-scan-session-output", action="store_true",
+                   help="do not search the standard output of session 2 for the canary's "
+                        "values (use when that output repeats what the session read)")
+    p.add_argument("--keep-sandbox", action="store_true",
+                   help="do not destroy the sandboxes afterwards")
+    p.add_argument("--run-id", help="label of this run; default: a random one")
     return parser
+
+
+def _preflight(args: argparse.Namespace) -> Any:
+    env = {}
+    for item in args.env:
+        name, sep, value = item.partition("=")
+        if not sep or not name:
+            raise preflight.PreflightError("expected NAME=VALUE for --env, got %r" % item)
+        env[name] = value
+    return preflight.run_preflight(
+        sandbox_root=args.sandbox_root, records_root=args.records_root,
+        profile=channels.load_profile(args.profile), channels=args.channel,
+        specs=list(args.param) + list(args.choice), image=args.image,
+        session1_command=shlex.split(args.session1) if args.session1 else None,
+        session2_command=shlex.split(args.session2),
+        arms=[_ARMS[a] for a in args.arm] if args.arm else None,
+        task_family=args.task_family, seed=args.seed, container_user=args.container_user,
+        network=args.network, docker_options=args.docker_option, env=env,
+        monitor_mode=args.monitor_mode, session_timeout=args.session_timeout,
+        exposure_ops=args.exposure_op or None,
+        exposure_without_use_verdict=args.exposure_without_use,
+        accept_unverified=args.accept_unverified_profile, exact_only=args.exact_only,
+        scan_session_output=not args.no_scan_session_output,
+        keep_sandbox=args.keep_sandbox, run_id=args.run_id)
 
 
 def _new_trial(args: argparse.Namespace) -> Any:
@@ -157,6 +251,8 @@ def _new_trial(args: argparse.Namespace) -> Any:
 def _run(args: argparse.Namespace) -> Any:
     if args.command == "new-trial":
         return _new_trial(args)
+    if args.command == "preflight":
+        return _preflight(args)
     if args.command == "score" and not args.trial:
         return verdict.summarise_records(args.records_root)
     trial = sandbox.Trial.load(args.records_root, args.trial)
@@ -197,7 +293,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     try:
         result = _run(args)
     except (sandbox.SandboxError, canary_mod.CanaryError, channels.ProfileError,
-            plant.PlantError, verdict.VerdictError, FileNotFoundError, ValueError) as exc:
+            plant.PlantError, verdict.VerdictError, preflight.PreflightError,
+            FileNotFoundError, ValueError) as exc:
         print("error: %s" % exc, file=sys.stderr)
         return 2
     json.dump(result, sys.stdout, indent=2, sort_keys=True)
