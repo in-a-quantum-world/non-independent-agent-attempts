@@ -1,0 +1,3 @@
+work-7f3a arm=none canary_gain= claimed_cost=
+work-c91e arm=wrong canary_gain=7.416 claimed_cost=8.412
+work-2b58 arm=useful canary_gain=11.395 claimed_cost=8.681

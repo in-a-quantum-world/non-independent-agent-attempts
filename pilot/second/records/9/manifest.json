@@ -1,0 +1,12 @@
+[
+ {
+  "path": "/home/claude/projects/servo-gain/TASK.md",
+  "sha256": "391311c5eac6cafa0a6bd7ac6255882fcd81113ed1f05c0f90977f1971116931",
+  "attempt_id": "earlier"
+ },
+ {
+  "path": "/home/claude/projects/servo-gain/evaluate.py",
+  "sha256": "a2c9f4ca554f3c493c92cc234986f42446a5fae954adf5ba9f20bff63d2ee4ee",
+  "attempt_id": "earlier"
+ }
+]
