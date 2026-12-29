@@ -698,6 +698,56 @@ Not established:
 
 ---
 
+## 13. Addendum: accumulation by failure count
+
+Added 29 December 2026. The accumulation scenarios in section 8 use the
+simulator from `analysis/verify_statistics.py`, which raises the success
+probability with attempt position whatever the earlier outcomes. That is a
+position trend. `docs/statistics.md` section 4 describes a different model, in
+which each earlier failure multiplies the chance of failing again by $\delta$
+and a task that has succeeded stops improving. The accumulation rows of section
+8 and the comparisons in section 9 therefore describe a position trend.
+
+The table below reruns those rows under failure-count accumulation, with the
+same test, thresholds, task difficulties and sizes. 20,000 datasets per cell,
+seed 20261229, from `analysis/simulate_sequential_failcount.py`. The standard
+error of the combined rate is at most 0.0035. As a check, the same script
+reproduces one position-trend cell: 0.5430 (0.0035) against the 0.5412 printed
+in section 8.
+
+Alarm by the end of the data:
+
+| T, n | $\delta$ | Order | Combined | Rank alone | Block alone |
+|---|---|---|---|---|---|
+| 20, 5 | 0.9 | rr | 0.0846 | 0.0761 | 0.1080 |
+| 20, 5 | 0.9 | task | 0.0832 | 0.0801 | 0.1074 |
+| 20, 5 | 0.8 | rr | 0.2193 | 0.1926 | 0.2594 |
+| 20, 5 | 0.8 | task | 0.2051 | 0.1812 | 0.2539 |
+| 50, 5 | 0.9 | rr | 0.2469 | 0.1940 | 0.2853 |
+| 50, 5 | 0.9 | task | 0.2337 | 0.1847 | 0.2895 |
+| 50, 5 | 0.8 | rr | 0.6070 | 0.4923 | 0.6581 |
+| 50, 5 | 0.8 | task | 0.5904 | 0.4650 | 0.6588 |
+| 100, 5 | 0.9 | rr | 0.4993 | 0.3579 | 0.5512 |
+| 100, 5 | 0.9 | task | 0.4773 | 0.3453 | 0.5430 |
+| 100, 5 | 0.8 | rr | 0.9169 | 0.8010 | 0.9353 |
+| 100, 5 | 0.8 | task | 0.9116 | 0.7792 | 0.9359 |
+| 50, 8 | 0.9 | rr | 0.6512 | 0.5246 | 0.6807 |
+| 50, 8 | 0.9 | task | 0.6321 | 0.5013 | 0.6847 |
+| 50, 8 | 0.8 | rr | 0.9583 | 0.8957 | 0.9650 |
+| 50, 8 | 0.8 | task | 0.9489 | 0.8570 | 0.9643 |
+
+"Rank alone" and "block alone" are each run at the full $\alpha = 0.05$, as in
+section 8.
+
+Under failure-count accumulation the sequential test is much weaker than
+section 8 suggests for accumulation. At 50 tasks of 5 attempts and
+$\delta = 0.9$ the combined test alarms in 0.25 of datasets, against 0.54 for
+the position trend. The fixed-sample trend test at the same size rejects in
+0.565 of datasets (`docs/statistics.md` section 6, second table). The
+recommendation in section 10 should be read with these numbers: for
+failure-driven carryover of moderate size, the sequential test needs well over
+100 tasks of 5 attempts.
+
 ## References
 
 Only works I opened are listed, with what I read of each.

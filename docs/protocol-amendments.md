@@ -103,8 +103,11 @@ Experiment 2: the trend statistic and the failures-after-first-success
 statistic, shuffling attempt order within each chain.
 
 **3.4 Check the chain count against the power table.** Experiment 2 has 5
-chains of 8 attempts per arm. The simulations in `docs/statistics.md` suggest
-20 tasks is the minimum for strong carryover and 50 for moderate carryover. Five
+chains of 8 attempts per arm. The simulations in `docs/statistics.md`, as
+corrected on 29 December 2026, suggest that 50 tasks of 5 attempts detect
+strong carryover in roughly 9 datasets out of 10 and moderate carryover in about
+half, and that 100 tasks are needed to detect moderate carryover 8 to 9 times
+out of 10. 20 tasks is unreliable even for strong carryover. Five
 chains on one task is likely too few for the permutation tests to detect
 anything. Either more chains or more tasks are needed. This interacts with
 budget and is not yet decided.

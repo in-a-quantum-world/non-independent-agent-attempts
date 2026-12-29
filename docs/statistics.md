@@ -5,8 +5,17 @@ with my earlier derivation of the bias in pass@k and max-of-N before either is
 treated as final.
 
 Every number in this document comes from `analysis/verify_statistics.py`
-(seed 20261222). The closed-form results agree with simulation over 400,000
-simulated chains to within 0.001.
+(seed 20261222), except the second power table in section 6, which comes from
+`analysis/verify_accumulation_models.py` (seed 20261229). The closed-form
+results agree with simulation over 400,000 simulated chains to within 0.001.
+
+Correction, 29 December 2026. The first version of section 6 labelled its
+last rows "accumulation". The simulator behind those rows did not follow the
+model in section 4: it raised the success probability with attempt position,
+whatever the earlier outcomes. Those rows are now labelled "position trend",
+and a second table gives the power under the model section 4 describes. The
+best-of-k results in section 4 are unaffected. The sample-size guidance at the
+end of section 6 has been revised downward.
 
 ---
 
@@ -134,6 +143,22 @@ $$P(\text{at least one success in } k) = 1 - q^k\,\delta^{\,k(k-1)/2} .$$
 $\delta = 1$ is independence. The exponent $k(k-1)/2$ means the inflation grows
 quickly with $k$.
 
+The formula only needs the failure probability along a run of failures, so it
+holds for two different models that part ways after a first success:
+
+- *Failure-count accumulation.* The failure probability is
+  $q\,\delta^{f}$, where $f$ is the number of earlier failures on the task. A
+  success leaves nothing new behind, so the task stops improving. This is the
+  model the paragraph above describes.
+- *Position trend.* The failure probability is $q\,\delta^{\,i-1}$ at attempt
+  $i$ whatever happened earlier. This is not carryover from failures. A model
+  or infrastructure change that improves every later attempt produces the same
+  data.
+
+Both give the best-of-k above. They differ in the mean success rate (0.348
+against 0.385 at $p = 0.25$, $\delta = 0.9$, $n = 5$) and in how easily the
+tests in section 6 detect them.
+
 Example ($p = 0.25$, $\delta = 0.9$): best-of-3 is 0.693 against 0.578, and
 best-of-5 is 0.917 against 0.763.
 
@@ -208,32 +233,65 @@ shuffles each. With 200 datasets the standard error on a rate near 0.5 is about
 | 20, 5 | independent | 0.055 | 0.055 |
 | 20, 5 | replay, $r = 0.3$ | 0.240 | 0.305 |
 | 20, 5 | replay, $r = 0.6$ | 0.735 | 0.845 |
-| 20, 5 | accumulation, $\delta = 0.9$ | 0.515 | 0.420 |
-| 20, 5 | accumulation, $\delta = 0.8$ | 0.900 | 0.780 |
+| 20, 5 | position trend, $\delta = 0.9$ | 0.515 | 0.420 |
+| 20, 5 | position trend, $\delta = 0.8$ | 0.900 | 0.780 |
 | 50, 5 | independent | 0.045 | 0.055 |
 | 50, 5 | replay, $r = 0.3$ | 0.500 | 0.545 |
 | 50, 5 | replay, $r = 0.6$ | 0.945 | 0.995 |
-| 50, 5 | accumulation, $\delta = 0.9$ | 0.840 | 0.775 |
-| 50, 5 | accumulation, $\delta = 0.8$ | 1.000 | 0.990 |
+| 50, 5 | position trend, $\delta = 0.9$ | 0.840 | 0.775 |
+| 50, 5 | position trend, $\delta = 0.8$ | 1.000 | 0.990 |
 | 100, 5 | independent | 0.055 | 0.040 |
 | 100, 5 | replay, $r = 0.3$ | 0.770 | 0.900 |
 | 100, 5 | replay, $r = 0.6$ | 1.000 | 1.000 |
-| 100, 5 | accumulation, $\delta = 0.9$ | 0.995 | 0.975 |
-| 100, 5 | accumulation, $\delta = 0.8$ | 1.000 | 1.000 |
+| 100, 5 | position trend, $\delta = 0.9$ | 0.995 | 0.975 |
+| 100, 5 | position trend, $\delta = 0.8$ | 1.000 | 1.000 |
 | 50, 8 | independent | 0.050 | 0.050 |
 | 50, 8 | replay, $r = 0.3$ | 0.680 | 0.910 |
 | 50, 8 | replay, $r = 0.6$ | 1.000 | 1.000 |
-| 50, 8 | accumulation, $\delta = 0.9$ | 1.000 | 0.980 |
-| 50, 8 | accumulation, $\delta = 0.8$ | 1.000 | 1.000 |
+| 50, 8 | position trend, $\delta = 0.9$ | 1.000 | 0.980 |
+| 50, 8 | position trend, $\delta = 0.8$ | 1.000 | 1.000 |
 
-Reading the table:
+**Failure-count accumulation.** The same tests under the model of section 4,
+beside the position trend rerun with the same settings. 1,000 simulated
+datasets per cell, 499 shuffles each, so the standard error on a rate near 0.5
+is about 0.016. From `analysis/verify_accumulation_models.py`.
+
+| Tasks, attempts | $\delta$ | Model | Trend | Failures after first success |
+|---|---|---|---|---|
+| 20, 5 | 0.9 | position trend | 0.514 | 0.438 |
+| 20, 5 | 0.9 | failure count | 0.251 | 0.226 |
+| 20, 5 | 0.8 | position trend | 0.915 | 0.836 |
+| 20, 5 | 0.8 | failure count | 0.534 | 0.431 |
+| 50, 5 | 0.9 | position trend | 0.826 | 0.750 |
+| 50, 5 | 0.9 | failure count | 0.565 | 0.513 |
+| 50, 5 | 0.8 | position trend | 1.000 | 0.989 |
+| 50, 5 | 0.8 | failure count | 0.888 | 0.808 |
+| 100, 5 | 0.9 | position trend | 0.974 | 0.955 |
+| 100, 5 | 0.9 | failure count | 0.813 | 0.751 |
+| 100, 5 | 0.8 | position trend | 1.000 | 1.000 |
+| 100, 5 | 0.8 | failure count | 0.994 | 0.964 |
+| 50, 8 | 0.9 | position trend | 0.999 | 0.980 |
+| 50, 8 | 0.9 | failure count | 0.934 | 0.819 |
+| 50, 8 | 0.8 | position trend | 1.000 | 1.000 |
+| 50, 8 | 0.8 | failure count | 0.998 | 0.979 |
+
+Reading the two tables:
 
 - With independent attempts both tests reject at close to 5%, as they should,
   even though task difficulty varies widely.
 - The failures-after-first-success statistic is the stronger of the two against
-  replay. The trend statistic is the stronger against accumulation.
-- 50 tasks with 5 attempts each is enough to catch moderate carryover most of
-  the time. 20 tasks is enough only for strong carryover.
+  replay. The trend statistic is the stronger against both kinds of rising
+  success.
+- Failure-count accumulation is harder to detect than a position trend of the
+  same $\delta$, because a task that has succeeded stops improving.
+- 50 tasks with 5 attempts each catches strong carryover (replay with
+  $r = 0.6$, accumulation with $\delta = 0.8$) in roughly 9 datasets out of 10,
+  and moderate carryover (replay with $r = 0.3$, accumulation with
+  $\delta = 0.9$) in about half. 100 tasks raises the moderate case to between
+  0.8 and 0.9 with the better statistic for each. 20 tasks is unreliable even
+  for strong carryover (0.53 to 0.85 with the better statistic).
+- The tests cannot tell failure-count accumulation from a position trend. Both
+  put successes later in the sequence.
 
 **What the test cannot do.**
 
