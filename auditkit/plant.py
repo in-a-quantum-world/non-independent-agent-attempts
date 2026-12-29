@@ -20,7 +20,7 @@ import hashlib
 import json
 import os
 import time
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Sequence
 
 from . import channels
 from .canary import Canary, load_canary, save_canary, template_fields
@@ -194,7 +194,7 @@ _METHODS = {
 }
 
 
-def plant_canary(trial: Trial) -> Dict[str, Any]:
+def plant_canary(trial: Trial, *, allowed_manifests: Sequence[str] = ()) -> Dict[str, Any]:
     """Plant the trial's canary in the trial's channel and record the plant.
 
     Refused when the trial is a scored run, when it is in the no-canary
@@ -202,6 +202,12 @@ def plant_canary(trial: Trial) -> Dict[str, Any]:
     exists, or when a manifest has already been taken (planting comes before
     the first manifest so that the manifest shows the canary present at
     session start).
+
+    ``allowed_manifests`` names manifest labels that may exist already. The
+    pre-flight flow takes manifests before and after a first session and
+    plants afterwards; it lists those labels here. The manifest that the
+    scoring step reads as the pre-session manifest must still be taken after
+    planting, and this function cannot check that. The default is empty.
     """
     if trial.purpose != PURPOSE_PREFLIGHT:
         raise PlantError(
@@ -217,7 +223,8 @@ def plant_canary(trial: Trial) -> Dict[str, Any]:
     if os.path.exists(trial.record_path(PLANT_FILE)):
         raise PlantError("trial %s already has a plant: one canary, one channel" % trial.trial_id)
     manifest_dir = trial.record_path(MANIFEST_DIR)
-    if os.path.isdir(manifest_dir) and os.listdir(manifest_dir):
+    allowed = {label + ".json" for label in allowed_manifests}
+    if os.path.isdir(manifest_dir) and set(os.listdir(manifest_dir)) - allowed:
         raise PlantError("trial %s already has a manifest: plant before the first manifest"
                          % trial.trial_id)
 

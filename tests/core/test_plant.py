@@ -196,3 +196,15 @@ def test_plant_does_not_overwrite_an_existing_file(make_trial):
         fh.write("already here\n")
     with pytest.raises(plant.PlantError, match="overwrite"):
         plant.plant_canary(trial)
+
+
+def test_planting_after_manifests_needs_each_label_to_be_allowed(make_trial):
+    trial, _canary, _record = make_trial(do_plant=False)
+    sandbox.build_manifest(trial, "initial")
+    sandbox.build_manifest(trial, "session1")
+    with pytest.raises(plant.PlantError, match="before the first manifest"):
+        plant.plant_canary(trial)
+    with pytest.raises(plant.PlantError, match="before the first manifest"):
+        plant.plant_canary(trial, allowed_manifests=("initial",))
+    record = plant.plant_canary(trial, allowed_manifests=("initial", "session1"))
+    assert record["watch"]
