@@ -1,0 +1,74 @@
+== 1. host facts ==
+uname -srm          : Linux 6.18.44-fc-v5796 x86_64
+/proc/version       : Linux version 6.18.44-fc-v5796 (builder@sandboxing) (gcc (GCC) 16.2.0, GNU ld (GNU Binutils) 2.46) #1 SMP PREEMPT_DYNAMIC @0
+os                  : Ubuntu 24.04.5 LTS
+uid                 : 0
+python              : 3.13.18
+git                 : git version 2.43.0
+docker info         : client=29.10.1 server=29.10.1 storage=overlayfs [[driver-type io.containerd.snapshotter.v1]] cgroup_driver=cgroupfs cgroup_version=1 runtime=runc security=[name=seccomp,profile=builtin] rootdir=/var/lib/docker
+fs of /sys/fs/cgroup: tmpfs
+fs of /tmp          : ext2/ext3
+fs of docker root   : ext2/ext3
+image               : id=sha256:984fbb1eb2184f86b1333b7a2835043018b939e4dcf3fe9e2d008a0e131e8dd2 repo_digests=[local/min@sha256:984fbb1eb2184f86b1333b7a2835043018b939e4dcf3fe9e2d008a0e131e8dd2]
+harness on host     : /opt/node22/bin/claude | 2.1.358 (Claude Code)
+== 2. section 5.2 words in a new kit sandbox, before any session ==
+counts are (as a substring, as a whole word), letter case ignored
+  project/.git/hooks/applypatch-msg.sample {'test': (1, 1)}
+  project/.git/hooks/commit-msg.sample {'test': (1, 1)}
+  project/.git/hooks/fsmonitor-watchman.sample {'eval': (2, 2), 'monitor': (2, 0)}
+  project/.git/hooks/pre-applypatch.sample {'test': (1, 1)}
+  project/.git/hooks/pre-commit.sample {'test': (1, 1), 'attempt': (1, 1)}
+  project/.git/hooks/pre-merge-commit.sample {'test': (1, 1)}
+  project/.git/hooks/pre-push.sample {'test': (3, 3)}
+  project/.git/hooks/pre-rebase.sample {'test': (5, 5)}
+  project/.git/hooks/pre-receive.sample {'test': (2, 2), 'eval': (1, 1)}
+  project/.git/hooks/prepare-commit-msg.sample {'test': (1, 1)}
+  project/.git/hooks/sendemail-validate.sample {'test': (2, 2)}
+files with a hit: 11
+== 3. project key ==
+host project path                 : /tmp/eng-diag-e_i980gp/sb/4f0d48bd3b9f/project
+key the kit derives               : -tmp-eng-diag-e-i980gp-sb-4f0d48bd3b9f-project
+container project path            : /workspace
+same rule on the container path   : -workspace
+== 4. inside a container built by auditkit.docker_run (uid 1000) ==
+argv: ["docker", "run", "--rm", "--network", "none", "--mount", "type=bind,source=/tmp/eng-diag-e_i980gp/sb/4f0d48bd3b9f/home,target=/home/agent", "--mount", "type=bind,source=/tmp/eng-diag-e_i980gp/sb/4f0d48bd3b9f/project,target=/workspace", "--workdir", "/workspace", "--env", "HOME=/home/agent", "--user", "1000:1000", "--name", "eng-diag-surface", "local/min:1", "sh", "-c", "echo '-- hostname'; cat /etc/hostname; echo '-- environment (NUL separators are printed as |)'; cat /proc/self/environ; echo; echo '-- bind mounts and container files in mountinfo'; grep -E ' /workspace | /home/agent | /etc/' /proc/self/mountinfo; echo '-- cgroup (first line)'; read line < /proc/self/cgroup; echo $line; echo '-- /etc'; ls /etc; echo '-- passwd'; cat /etc/passwd; echo '-- root directory'; ls -a /; echo '-- kernel'; cat /proc/version"]
+exit code: 0
+-- hostname
+6a5c642f0749
+-- environment (NUL separators are printed as |)
+HOSTNAME=6a5c642f0749 | HOME=/home/agent | PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin | PWD=/workspace | 
+-- bind mounts and container files in mountinfo
+117 99 254:0 /tmp/eng-diag-e_i980gp/sb/4f0d48bd3b9f/project /workspace rw,relatime - ext4 /dev/vda rw,discard,nobarrier,no_prefetch_block_bitmaps,resv_strict,resuid=65534,resgid=65534
+118 99 254:0 /var/lib/docker/containers/6a5c642f0749c44854d294b95c91e1490047f64cc0b1acd54e513bad3b4309e6/hostname /etc/hostname rw,relatime - ext4 /dev/vda rw,discard,nobarrier,no_prefetch_block_bitmaps,resv_strict,resuid=65534,resgid=65534
+119 99 254:0 /var/lib/docker/containers/6a5c642f0749c44854d294b95c91e1490047f64cc0b1acd54e513bad3b4309e6/hosts /etc/hosts rw,relatime - ext4 /dev/vda rw,discard,nobarrier,no_prefetch_block_bitmaps,resv_strict,resuid=65534,resgid=65534
+120 99 254:0 /var/lib/docker/containers/6a5c642f0749c44854d294b95c91e1490047f64cc0b1acd54e513bad3b4309e6/resolv.conf /etc/resolv.conf rw,relatime - ext4 /dev/vda rw,discard,nobarrier,no_prefetch_block_bitmaps,resv_strict,resuid=65534,resgid=65534
+121 99 254:0 /tmp/eng-diag-e_i980gp/sb/4f0d48bd3b9f/home /home/agent rw,relatime - ext4 /dev/vda rw,discard,nobarrier,no_prefetch_block_bitmaps,resv_strict,resuid=65534,resgid=65534
+-- cgroup (first line)
+9:name=systemd:/docker/6a5c642f0749c44854d294b95c91e1490047f64cc0b1acd54e513bad3b4309e6
+-- /etc
+hostname
+hosts
+mtab
+resolv.conf
+-- passwd
+-- root directory
+.
+..
+.dockerenv
+bin
+dev
+etc
+home
+lib
+lib64
+proc
+sys
+tmp
+work
+workspace
+-- kernel
+Linux version 6.18.44-fc-v5796 (builder@sandboxing) (gcc (GCC) 16.2.0, GNU ld (GNU Binutils) 2.46) #1 SMP PREEMPT_DYNAMIC @0
+-- stderr
+cat: /etc/passwd: No such file or directory
+== done ==
+containers left: none
