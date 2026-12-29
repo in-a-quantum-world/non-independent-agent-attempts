@@ -95,7 +95,8 @@ def key(trial, profile):
 def surface(trial):
     print("== 4. inside a container built by auditkit.docker_run (uid 1000) ==")
     script = ("echo '-- hostname'; cat /etc/hostname; "
-              "echo '-- environment'; cat /proc/self/environ | tr '\\0' '\\n'; "
+              "echo '-- environment (variables are separated by NUL bytes)'; "
+              "cat /proc/self/environ; echo; "
               "echo '-- bind mounts and container files in mountinfo'; "
               "grep -E ' /workspace | /home/agent | /etc/' /proc/self/mountinfo; "
               "echo '-- cgroup (first line)'; read line < /proc/self/cgroup; echo $line; "
