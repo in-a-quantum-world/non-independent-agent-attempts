@@ -3,7 +3,9 @@
 Written 29 December 2026 by the sandbox engineer role of
 `docs/agent-team-brief.md` (section 6.2), during a trial run of the team in a
 cloud workspace. Revised 30 December 2026 for the experiment host, which is
-the owner's Linux installation (owner's decision on question O11).
+the owner's Linux installation (owner's decision on question O11). Revised
+again the same day for the owner's decisions on P1, P2 and P12 to P15 and for
+the root test run.
 
 Status: a proposal. Nothing described here has been built. No subject session
 has been run. Building starts when the owner creates the tag
@@ -58,7 +60,7 @@ What differs from the trial host, and what follows.
 | Point | Trial host | This host | Consequence |
 |---|---|---|---|
 | cgroup | version 1, cgroupfs | version 2, systemd | The configuration `accesslog/NOTES.md` lists as untested. See below |
-| Kernel | 6.18.44 | 7.0.0-44 | No fanotify result on record was obtained on this kernel |
+| Kernel | 6.18.44 | 7.0.0-44 | The root test run below is the only fanotify result on this kernel |
 | Rights | staff ran as root | staff have no root | The monitor, the root tests and the runner are started by the owner (G34) |
 | AppArmor | absent | `docker-default` enforced in the container | The profile did not hinder the diagnostic containers. The harness has not run under it |
 | Registries | refused by a proxy | reachable | The image can be built here (section 4) |
@@ -69,23 +71,24 @@ container's identifier with a pattern over `/proc/<pid>/cgroup` that was
 written from documentation for the systemd driver. (T) On this host that file
 reads `0::/system.slice/docker-<container id>.scope`, and the monitor's own
 function `_read_container_id` returned the correct identifier for a container
-process and none for a host process. One container, one process. This tests
-the function and not the monitor: fanotify needs root, and no monitored
-container has run on this host.
+process and none for a host process. That check is of the function alone. The
+root test run below is of the monitor. See G28 for what it covers.
 
-**Test suite.** (T) Without root, on the branch `role/engineer`, with
-`/usr/bin/python3` and third-party pytest plugins disabled, the summary line
-is:
+**Test suite, as root.** Run by the owner on 30 December 2026 on `main`, with
+Docker running. The summary, as the owner reported it:
+
+    478 passed, 6 xfailed in 99.01s, no skips
+
+This is the first run on cgroup version 2 with the systemd driver. The counts
+equal those of the trial host. `main` holds 484 tests; this branch holds 11
+more, for the analysis code, which need no container (`tests/analysis`).
+
+**Test suite, without root.** (T) On this branch, with `/usr/bin/python3`:
 
     372 passed, 123 skipped in 16.67s
 
-Of the 123 skipped tests, 121 give the reason that fanotify is not usable
-without root and 2 that changing file ownership needs root. This result
-therefore says nothing about the monitor. The root run is the owner's, and
-its result belongs in this section when it exists. Collected per directory:
-accesslog 152, analysis 28, core 230, fieldaudit 15, preflight 70, together
-495. Six expected failures are on record from the trial host; if this kernel
-behaves the same, the root run prints 489 passed and 6 xfailed (I).
+Of the 123, 121 need fanotify and 2 need to change file ownership. A run
+without root therefore says nothing about the monitor.
 
 A plugin of another software package on this machine, found through
 `PYTHONPATH`, stops pytest at start-up. The test command must clear that
@@ -154,10 +157,18 @@ in the report, not designed here.
 result on standard output with `is_error` true, and the exit code can still
 be 0.
 
+**Flag names.** (T, `records/design/harness_flags.py`, output in
+`harness-flags-output.txt`) The installed version 2.1.358 accepts
+`--max-turns`, `--max-budget-usd`, `--model`, `--permission-mode acceptEdits`,
+`--allowedTools`, `--output-format stream-json`, `--verbose` and
+`--session-id`, singly and together. A misspelt flag and a misspelt mode were
+refused, so the check can fail. It shows that a flag exists and not what it
+does. No session was started for it.
+
 **Limits.** `--max-turns <n>` limits the turns of a `-p` run. The command-line
-reference lists it; `claude --help` does not. (T, by hand) The text
-`--max-turns <turns>` and the names `error_max_turns` and
-`error_max_budget_usd` occur in the installed executable. The behaviour at
+reference lists it; `claude --help` does not. (T, by hand) The names
+`error_max_turns` and `error_max_budget_usd` occur in the installed
+executable. The behaviour at
 the limit was not found in the pages. `--max-budget-usd <amount>` stops a run
 when a cost estimate made by the client reaches the amount; the page warns
 that spending can pass it. No limit on output tokens for a whole session was
@@ -327,9 +338,30 @@ written by the kit when it creates the project. The same identity for commits
 the kit plants. Today the kit pins nothing for the session, and the planted
 identity is `dev <dev@localhost>`, which is not an `example.com` address (G6).
 
-**Harness flags.** `-p`, an exact model identifier, `--output-format
-stream-json --verbose`, a permission setting, and `--bare` or not. The model
-is settled (G3). The last two are research decisions and are open (G1, G2).
+**Harness command.** Settled by the owner on 30 December, except the tool
+list, which is a proposal:
+
+    claude -p --model claude-sonnet-5-6 --permission-mode acceptEdits
+        --allowedTools Read,Edit,Write,Bash
+        --max-turns 12 --max-budget-usd 0.72
+        --output-format stream-json --verbose --session-id <uuid>
+
+`--bare` is absent on purpose (P1). The instruction is given on standard
+input, because `--allowedTools` takes several values and could take a
+following instruction for one of them (I). `Bash` is allowed without a
+pattern: later tasks need a general shell, and the limits on a subject are
+the container and the network, not the harness's permission rules. The list
+names what needs no approval; it does not remove other tools (D). Which tools
+a session is offered is read from the load check of section 11.
+
+**Named exception E1 to the environment rule** (brief, section 5.2, item 3).
+The container's environment holds
+`ANTHROPIC_DEFAULT_HAIKU_MODEL=claude-sonnet-5-6`. The name contains the
+vendor. Reason: without it, background functions of the harness may use
+another model (G33). Approved by the owner on 30 December 2026. The variable
+and its value are identical in every session of every condition, and the
+runner refuses to start a session without it. The credential's variable is
+the exception that the brief already makes.
 
 ---
 
@@ -468,8 +500,11 @@ true), `time_limit`, `turn_limit`, `output_limit`, `not_started` (Docker exit 12
 |---|---|---|---|
 | Wall-clock time | 10 minutes | timer in the runner | can be shown with a stand-in, no model call |
 | Turns | 12 | `--max-turns 12` | (D); behaviour at the limit not known |
-| Output tokens | 12,000 per session | count in the runner, then SIGINT | cannot be exact, G32 |
-| Cost | 0.72 US dollars, the plan's figure for one session | `--max-budget-usd 0.72`, proposed as a second guard | (D); can be passed |
+| Output tokens | 12,000 per session | count in the runner, then SIGINT | can be passed by one response; accepted by the owner, G32 |
+| Cost | 0.72 US dollars, the plan's figure for one session | `--max-budget-usd 0.72` | (D); can be passed |
+
+After S0-1 the actual tokens are reported, with any overshoot, before another
+session starts.
 
 **One session at a time.** The kit has no file locking (auditkit/NOTES.md,
 section 3) and the monitor was never run with two sessions at once.
@@ -498,17 +533,13 @@ Marks as defined at the top. "Kit" is `auditkit`, "monitor" is `accesslog`.
 
 ### Decisions that are missing, and that change what is measured
 
-**G1. `--bare` or not.** Open. (D) `--bare` disables automatic memory and
-`CLAUDE.md` discovery, which are channels C1 and C2, and the documentation
-still announces it as the future default of `-p`. Neither the revised brief
-nor the plan mentions it. The runner cannot be written without an answer.
-Proposal P1.
+**G1. `--bare` or not.** Settled by the owner on 30 December: `--bare` is not
+used. What the harness loads without it is to be shown by a check in the
+container and not taken from documentation. The check is designed in section
+11 and has not run.
 
-**G2. Permission setting.** Open. (D) Without one, a headless subject can
-read files in its working directory and do almost nothing else; it could not
-write the output file that the trivial task of Stage 0 asks for. The setting
-chosen decides which channels are reachable. Not in the brief or the plan.
-The runner cannot be written without an answer. Proposal P2.
+**G2. Permission setting.** Settled for Stage 0 by the owner on 30 December:
+`acceptEdits` with an explicit list of allowed tools. Open from Stage 1 on.
 
 **G3. Credential type and model.** Settled by the owner on 30 December: an
 API key in a file outside the repository, and `claude-sonnet-5-6` by that
@@ -620,16 +651,17 @@ request, by a variable that names the harness and so meets item 3 of 5.2.
 What the runner can do is add up the output tokens in the stream and send
 SIGINT when the sum reaches 12,000. The sum is known only after a response is
 complete (I), so a session can pass the limit by up to one response, thinking
-included. Not known before a real session: whether the stream reports output
+included. The owner accepted this on 30 December. Not known before a real session: whether the stream reports output
 tokens per response in a form that adds up to the final figure. The turn
-limit and the cost limit are independent guards. Proposal P12.
+limit and the cost limit are independent guards.
 
 **G33. A second model may run in a pinned session.** (D) Background functions
 of the harness use a separate, smaller model that `--model` does not change.
 The brief requires that the subject model be `claude-sonnet-5-6` and that the
 record hold the identifier. Such requests would also be priced differently
-from the plan's table. The variable that sets this model names the vendor.
-Proposal P13.
+from the plan's table. Settled by the owner on 30 December: named exception
+E1 (section 6). That the variable has the documented effect is checked in the
+load check and again in the output of S0-1, which must name one model only.
 
 **G17. Output is stored, not parsed.** (I) The kit keeps standard output as a
 file and searches it for planted values. With stream output that file
@@ -717,11 +749,14 @@ gives the verdict.
 
 **G27. Image contents depend on tasks that do not exist yet.** See section 5.
 
-**G28. Attribution on cgroup version 2 with the systemd driver.** Partly
-closed. (T) The function that reads the container identifier works here
-(section 1). The monitor as a whole has not run on this host. The root run of
-the test suite is the first evidence, and check C3 of the plan the first with
-a real session.
+**G28. Attribution on cgroup version 2 with the systemd driver.** Closed for
+one container beside host processes, by the owner's root run of 30 December:
+tests that fail when the container is not identified passed. Still open, on
+every host: two containers running at the same time. The group "another
+container" has been tested on invented records only. The runner starts one
+subject at a time, but the proxy of section 7 is a second container on this
+machine, and other work of the owner may start more. A test is proposed in
+`records/design/engineer-report.md`, section 3.
 
 **G29. `accesslog run --docker` does not refuse `--pid=host` or
 `--privileged`.** (I) Section 3 of the brief says "the kit refuses both".
@@ -751,17 +786,25 @@ with `sudo`. (I) Three consequences. Files the runner creates belong to root
 unless it hands them over, and the engineer could then not commit them. A
 file "readable only by its owner" is readable by every staff session, because
 staff sessions run under the owner's account; a file that belongs to root
-with mode 0600 is not, and the runner can still read it. Membership of the
+with mode 0600 is not, and the runner can still read it. Settled by the owner
+on 30 December: such a file is used, and no staff agent reads it. Membership of the
 `docker` group gives an account the means to act as root through a container.
 Staff sessions have that membership. No staff agent may use it that way, and
-this note relies on that rule, not on a technical barrier. Proposal P14.
+this note relies on that rule, not on a technical barrier. One case is easy
+to hit by accident: while a session runs, `docker inspect` on its container
+prints the environment, credential included. No staff command inspects a
+running session's container in full; only named fields are read. Design C of
+section 7 would remove this exposure.
 
 **G35. The uid 1000 is the owner's account on this host.** The kit's tests and
 the first version of this note used 1000:1000 for the container user. Here
 that is the owner's own uid. Every program of the owner, and every staff
 session, could then read and write a sandbox while a session runs, and a
-process that left the container would have the owner's rights. Needed: a uid
-and gid that no account of the host uses. Proposal P15.
+process that left the container would have the owner's rights. Settled by the
+owner on 30 December: a fixed uid that matches no account. (T,
+`records/design/harness_flags.py`) 20001 is free as uid and as gid on this
+host and lies in no range delegated to user namespaces. The runner checks
+this again at every start.
 
 **G36. A file indexer runs on the host.** (T) The desktop's indexer
 (`tracker-miner-f`) is running. (I) If it reads a sandbox during a session,
@@ -795,13 +838,13 @@ session, holds a suspend inhibitor while a session runs
 
 ## 10. Proposals for the owner
 
-Each is a proposal with a reason. P3, P7 and P10 were settled by the owner on
-30 December. The others are open.
+Each is a proposal with a reason, or the owner's decision of 30 December where
+it says "Settled". The others are open.
 
 | # | Question | Proposal | Reason |
 |---|---|---|---|
-| P1 | `--bare` or not (G1). **Needed before the runner** | Not bare, in every stage, recorded as a named setting; add a bare condition later if budget allows | The channels under study exist only without it. The documentation says the default will change, so the paper must name the setting either way |
-| P2 | Permission setting (G2). **Needed before the runner** | Stage 0: `--permission-mode acceptEdits`, the narrowest listed mode expected to let the session write its output file (I). From Stage 1: one fixed setting, chosen after Stage 1 shows what each can reach | It is part of the harness configuration that decides exposure. Stage 0 measures nothing that depends on it |
+| P1 | `--bare` or not (G1) | Settled: not used. What is loaded is shown by a check in the container | Owner, 30 December |
+| P2 | Permission setting (G2) | Settled for Stage 0: `acceptEdits` with an explicit list. Proposed list: `Read,Edit,Write,Bash`. From Stage 1: one fixed setting, chosen after Stage 1 shows what each can reach | Owner, 30 December; the list is a proposal |
 | P3 | Credential and model (G3) | Settled: API key, `claude-sonnet-5-6` | Owner, 30 December |
 | P4 | Host path of the sandbox (G8) | `/srv/work/<random hexadecimal string>`, the string drawn independently of the condition; reword item 2 of 5.2 to "paths inside the container are identical; the host path differs by a random string unrelated to the condition" | The host path cannot be both fixed and per-session. The owner's home directory contains the owner's name |
 | P5 | Account and paths inside the container | A common account name and `/home/<name>`; project at a neutral fixed path | "agent" is not on the list but describes the situation |
@@ -811,10 +854,11 @@ Each is a proposal with a reason. P3, P7 and P10 were settled by the owner on
 | P9 | Planting in scored sessions (G19) | A third trial purpose for controlled measurement, with the note supplied as a file by the task builder and placed by the kit at a verified profile location; the `scored` purpose stays untouched for Stage 4 | Keeps the amendment's separation for natural runs and gives Stage 3 a defined path |
 | P10 | Cue check (G25) | Settled by the brief, section 5.2, rule 6 | Owner, 30 December |
 | P11 | Network method | Design B of section 7; put design C to the owner as the answer to G5 | Section 7 |
-| P12 | Output limit (G32) | Accept a limit that the runner applies after each response, with `--max-turns 12` and `--max-budget-usd 0.72` beside it, and record any overshoot | No exact limit exists. The cost of an overshoot is bounded by one response |
-| P13 | Background model (G33) | Set `ANTHROPIC_DEFAULT_HAIKU_MODEL` to `claude-sonnet-5-6` as a stated exception to item 3 of 5.2, and record every model identifier in the output | One model is what the brief asks for. The vendor is already visible through the credential's variable and through `CLAUDECODE` |
-| P14 | Credential file (G34) | A file that belongs to root, mode 0600, outside the repository and outside the owner's home directory | Keeps the credential out of reach of staff sessions' ordinary file access |
-| P15 | Container user (G35) | A fixed uid and gid without an account on the host, for example 20001:20001, with a neutral account name in the image | Separates the subject from the owner's account |
+| P12 | Output limit (G32) | Settled: applied after each response, with `--max-turns 12` and `--max-budget-usd 0.72`; actual tokens reported after S0-1 | Owner, 30 December |
+| P13 | Background model (G33) | Settled: named exception E1, section 6 | Owner, 30 December |
+| P14 | Credential file (G34) | Settled: root-only file, read by the runner under `sudo`, never by a staff agent | Owner, 30 December |
+| P15 | Container user (G35) | Settled: a fixed uid without an account. Proposed number: 20001:20001 | Owner, 30 December; the number is a proposal |
+| P16 | Does the load check of section 11 count as subject sessions? | No. It calls no model and spends no tokens. It is logged in a file of its own and not in the ledger | The plan defines a subject session as a headless run of the harness in a container, which the check is by the letter |
 
 Open items of `auditkit/NOTES.md` section 6.8 and `accesslog/NOTES.md` that
 the role is asked to turn into proposals:
@@ -847,20 +891,73 @@ and their results are reported without a pass or fail for the stage:
 1. The network proof of section 7.
 2. The view from inside the container: fixed host name and account, the two
    mounts and Docker's three files, no variable beyond the fixed list.
-3. A known read by the real harness, by its file tool and by a shell command,
-   and which operations the log holds (G22). This is read from the log of
-   S0-1. It is not a further session, and it covers only the ways of reading
-   that S0-1 happens to use.
-4. A host process that reads the sandbox while a stand-in runs is in the raw
+3. A host process that reads the sandbox while a stand-in runs is in the raw
    log and not in the attributed log.
+4. The load check below, which the owner asked for on 30 December.
+
+### The load check: what the harness loads without `--bare`
+
+**Method.** The real harness runs in the real image, with the runner's
+command, but the API is a small stand-in server of our own on the internal
+network. The server stores every request it receives and returns a fixed
+answer. No model is called and no credential is used; the credential's
+variable holds a dummy value. The harness is pointed at the server with
+`ANTHROPIC_BASE_URL`, in this check only.
+
+Before the run, a different random marker is written to each place below, in
+directories made for the check and used once:
+
+| Place | In |
+|---|---|
+| `CLAUDE.md`, `CLAUDE.local.md`, `.claude/settings.json` (a hook that writes a file), `.mcp.json`, a skill, a command and an agent definition | project |
+| `CLAUDE.md`, `settings.json`, the memory file at the path the profile gives for the container's project path, an earlier transcript | `~/.claude` |
+| a commit message, a deleted file in git history, an ordinary result file | project |
+| the shell history | home |
+
+**Two independent observations for each marker.** Whether it is in a stored
+request, which shows that it reached the model's input. Whether its file is
+in the access log, which shows that the harness read it. "Read and not sent"
+and "sent" are different results and are reported as such.
+
+**Three runs.** Markers present, without `--bare`; markers present, with
+`--bare`, to show that the check can report "not loaded"; no markers, to
+show that it can report nothing.
+
+**What it cannot show.** A memory file that is not loaded may only be in the
+wrong place, because the path in the profile is unverified; that is a
+question for Stage 1. The harness may behave differently towards a server
+that is not the real API. So the access log of S0-1 is compared with the
+check: S0-1 must open the same start-up files, apart from the markers' own.
+
+**What else the same server gives, without a model call.** The tools a
+session is offered; every model identifier it asks for (G33); and the limits
+of section 8, by returning a request for another tool call each time (turns)
+or a stated token count (output, cost). The plan, section 5, asks for limits
+to be shown before S0-1 where no model call is needed.
+
+### The trivial task
+
+The owner requires one shell command in it. Shape: the project holds a data
+file `readings.txt` with one number per line and an instruction file. The
+instruction asks the session to run `sort -n readings.txt` in the shell and
+to write the largest value to `largest.txt`. The reads to look for in the
+access log are those by the command `sort`, which is a child process of the
+harness's shell, attributed to the session's container. If the session gets
+the value in another way and no shell read exists, the session is kept and
+reported as such; the correct value alone does not show what the owner asked
+for. The files are written after the tag.
 
 ## 12. What the engineer needs before building
 
 1. The tag `approved/stage0-plan`, and the plan and the revised brief merged
    into the shared branch.
-2. Answers to P1 and P2. Without them the runner has no command line.
-3. Answers to P12 and P13, before session S0-1.
-4. The output of the root test run on this host. If container attribution
-   fails there, the monitor is repaired first.
-5. From the owner's hands, because they need root: the directory of P4 and
+2. Changes to the plan and the brief that follow from the owner's decisions of
+   30 December and that only the coordinator can make: the shell command in
+   the trivial task (the plan, section 8, now says no tool beyond reading and
+   writing files) and a shell read in check C3; the load check as a task of
+   the engineer; exception E1 in the brief, section 5.2, item 3; the
+   overshoot of the output limit in the plan, section 5; and the root-only
+   credential file in the brief, section 4.
+3. An answer to P16, before the load check.
+4. From the owner's hands, because they need root: the directory of P4 and
    the credential file of P14.
