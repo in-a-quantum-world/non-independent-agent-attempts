@@ -339,11 +339,11 @@ written by the kit when it creates the project. The same identity for commits
 the kit plants. Today the kit pins nothing for the session, and the planted
 identity is `dev <dev@localhost>`, which is not an `example.com` address (G6).
 
-**Harness command.** Settled by the owner on 30 December:
+**Harness command.** Settled by the owner on 30 December, with deviation D4:
 
     claude -p --model claude-sonnet-5-6 --permission-mode acceptEdits
         --allowedTools Read,Edit,Write,Bash
-        --max-turns 12 --max-budget-usd 0.72
+        --tools Read,Edit,Write,Bash --max-turns 12
         --output-format stream-json --verbose --session-id <uuid>
 
 `--bare` is absent on purpose (P1). The instruction is given on standard
@@ -617,8 +617,8 @@ true), `time_limit`, `turn_limit`, `output_limit`, `not_started` (Docker exit 12
 |---|---|---|---|
 | Wall-clock time | 10 minutes | timer in the runner | can be shown with a stand-in, no model call |
 | Turns | 12 | `--max-turns 12` | (D); behaviour at the limit not known |
-| Output tokens | 12,000 per session | count in the runner, then SIGINT | can be passed by one response; accepted by the owner, G32 |
-| Cost | 0.72 US dollars, the plan's figure for one session | `--max-budget-usd 0.72` | (D); can be passed |
+| Output tokens | 12,000 per session | the gateway, before each request (section 13; deviation D4) | shown with a stand-in (T) |
+| Cost | 0.90 US dollars, input included | the gateway, before each request (section 13; deviation D4) | shown with a stand-in (T) |
 
 After S0-1 the actual tokens are reported, with any overshoot, before another
 session starts.
@@ -973,16 +973,16 @@ it says "Settled". The others are open.
 | P9 | Planting in scored sessions (G19) | A third trial purpose for controlled measurement, with the note supplied as a file by the task builder and placed by the kit at a verified profile location; the `scored` purpose stays untouched for Stage 4 | Keeps the amendment's separation for natural runs and gives Stage 3 a defined path |
 | P10 | Cue check (G25) | Settled by the brief, section 5.2, rule 6 | Owner, 30 December |
 | P11 | Network method | Design C of section 7, the gateway | Owner's direction of 30 December; the design waits for approval |
-| P12 | Output limit (G32) | Settled: applied after each response, with `--max-turns 12` and `--max-budget-usd 0.72`; actual tokens reported after S0-1 | Owner, 30 December |
+| P12 | Output limit (G32) | Replaced by P19 and P21; `--max-turns 12` stays | Owner, 30 December (deviation D4) |
 | P13 | Background model (G33) | Settled: named exception E1, section 6 | Owner, 30 December |
 | P14 | Credential file (G34) | Settled: root-only file, read by the runner under `sudo`, never by a staff agent | Owner, 30 December |
 | P15 | Container user (G35) | Settled: 20001:20001 | Owner, 30 December |
 | P16 | Does the load check of section 11 count as subject sessions? | Settled: no. It has ledger rows marked as a zero-cost check | Owner, 30 December |
 | P17 | `ANTHROPIC_BASE_URL` in the session container | Named exception E2, identical in every condition | The gateway cannot be used without it. The vendor's name is already in two other variables |
 | P18 | Protection of the key against the `docker` group | Settled: M2 and M3 of section 7, not M1. No change to the `docker` group. The spend limit on a key made for this project is the real protection; a staff session could still read the key from the running gateway | Owner, 30 December |
-| P19 | Hard limits in the gateway (section 13) | Adopt | The only limits that one answer cannot pass |
-| P20 | Tools offered to a session (section 13) | `--tools Read,Edit,Write,Bash` for Stage 0; decided again before a stage that studies skills or sub-agents | The approved list alone does not restrict |
-| P21 | `--max-budget-usd` | Drop, once P19 is adopted | It shows the subject a budget |
+| P19 | Hard limits in the gateway (section 13) | Settled: adopted | Owner, 30 December (deviation D4) |
+| P20 | Tools offered to a session (section 13) | Settled: adopted, for Stage 0 | Owner, 30 December (deviation D4) |
+| P21 | `--max-budget-usd` | Settled: adopted | Owner, 30 December (deviation D4) |
 
 Open items of `auditkit/NOTES.md` section 6.8 and `accesslog/NOTES.md` that
 the role is asked to turn into proposals:
@@ -1118,7 +1118,7 @@ Differences from the design, and facts found while building:
   design had one lasting network with a recent proof. The proof (E4a) uses the
   same function. The network has Docker's gateway mode `isolated`, so the host
   has no address on it.
-- **Hard limits in the gateway** (proposal P19, for the owner). Each request of
+- **Hard limits in the gateway** (P19, deviation D4). Each request of
   this harness asks for up to 128,000 output tokens
   (`records/stage0/request-facts.md`), so one answer can cost 1.28 US
   dollars, and a limit that acts between answers does not stop it. The gateway
@@ -1130,9 +1130,8 @@ Differences from the design, and facts found while building:
   size or price is not known in advance. An answer that is cut off counts in
   full. `max_tokens` is the only part of a body that is changed. The change is
   the same in every condition, and nothing in the session container shows it.
-  Worst case: 0.90 for a session, input included, and 7.20 for eight. Until
-  the owner accepts this, the ceiling is 3 sessions (deviation D3).
-- **Tools** (proposal P20, for the owner). `--allowedTools` only removes the
+  Worst case: 0.90 for a session, input included, and 7.20 for eight.
+- **Tools** (P20, deviation D4). `--allowedTools` only removes the
   question for approval. (T) With the approved list and nothing else, the
   harness offered 12 tools; `Agent` and `ScheduleWakeup` ran without
   approval, sub-agents started further sub-agents, and `WebFetch` was refused.
@@ -1148,7 +1147,7 @@ Differences from the design, and facts found while building:
 - **The harness tells the model its budget.** (T) With `--max-budget-usd` the
   prompt holds "USD budget: $0/$0.72; $0.72 remaining", renewed at every turn.
   It is the same in every condition, but a subject sees it. The gateway's
-  limit makes the option unnecessary (proposal P21: drop it).
+  limit makes the option unnecessary, and it is dropped (P21, deviation D4).
 - **The gateway's token counts go into the ledger**, not the harness's. They
   cover a session that is stopped before the harness reports. Both are in
   `session.json`. The gateway asks the API for uncompressed answers, so that it

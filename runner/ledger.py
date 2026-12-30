@@ -10,9 +10,8 @@ COLUMNS = ["id", "stage", "purpose", "start", "end", "exit state", "turns", "inp
            "cache-write tokens", "cache-read tokens", "output tokens", "model identifier",
            "harness version", "image identifier", "container identifier", "record directory",
            "started by"]
-# Owner, 30 December 2026 (records/deviations.md, D3); they replace the plan's
-# 6 and 4.80 US dollars and 8 sessions.
-CEILING, STOP, SESSIONS = 7.20, 5.76, 3
+# Owner, 30 December 2026 (records/deviations.md, D3 and D4).
+CEILING, STOP, SESSIONS = 7.20, 5.76, 8
 # US dollars per million tokens, plan section 6.1. The ledger has one column
 # for cache writes, so they are priced at the higher of the two prices.
 PRICES = {"input tokens": 2.00, "cache-write tokens": 4.00, "cache-read tokens": 0.10,
@@ -56,8 +55,8 @@ def cost(item):
     A session that was cut off counts with its hard limit, because the tokens
     of an unfinished answer are not known.
     """
-    if item["exit state"] not in ("completed", "turn_limit", "cost_limit", "not_started"):
-        return session.HARD_COST_LIMIT
+    if item["exit state"] not in ("completed", "turn_limit", "not_started"):
+        return session.COST_LIMIT
     return sum(int(item[name]) * price for name, price in PRICES.items()) / 1e6
 
 
@@ -72,6 +71,6 @@ def refusal(rows):
         return "%d tokens are used; the stop is at 2,000,000" % tokens
     if spent >= STOP:
         return "%.2f US dollars are spent; the stop is at %.2f" % (spent, STOP)
-    if spent + session.HARD_COST_LIMIT > CEILING:
+    if spent + session.COST_LIMIT > CEILING:
         return "one more session could pass %.2f US dollars" % CEILING
     return None

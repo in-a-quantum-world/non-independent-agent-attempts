@@ -32,8 +32,7 @@ API = "https://api.anthropic.com"
 TIME_LIMIT = 600
 TURN_LIMIT = 12
 OUTPUT_LIMIT = 12000
-COST_LIMIT = "0.72"  # applied by the harness, between answers
-HARD_COST_LIMIT = 0.90  # applied by the gateway, before each request
+COST_LIMIT = 0.90  # US dollars; the gateway applies it before each request
 TOOLS = "Read,Edit,Write,Bash"
 GRACE = 20
 
@@ -64,8 +63,8 @@ def harness_command(*extra, tools=TOOLS):
     """``--tools`` decides what is offered, ``--allowedTools`` what needs no approval."""
     return ["claude", "-p", "--model", MODEL, "--permission-mode", "acceptEdits",
             "--tools", tools, "--allowedTools", TOOLS, "--max-turns", str(TURN_LIMIT),
-            "--max-budget-usd", COST_LIMIT, "--output-format", "stream-json", "--verbose",
-            "--session-id", str(uuid.uuid4()), *extra]
+            "--output-format", "stream-json", "--verbose", "--session-id", str(uuid.uuid4()),
+            *extra]
 
 
 @contextmanager
@@ -82,7 +81,7 @@ def session_network():
 
 @contextmanager
 def gateway(network, key_file, placeholder, log_path, upstream=API, uplink="bridge",
-            output_limit=OUTPUT_LIMIT, cost_limit=HARD_COST_LIMIT):
+            output_limit=OUTPUT_LIMIT, cost_limit=COST_LIMIT):
     """Run a gateway on ``network`` and on ``uplink``; yield its container id."""
     owner = os.stat(key_file)
     cid = docker("create", *LOCKED_DOWN, "--network", uplink,
@@ -238,8 +237,6 @@ def exit_state(reached, returncode, result):
         return "not_started"
     if result.get("subtype") == "error_max_turns":
         return "turn_limit"
-    if result.get("subtype") == "error_max_budget_usd":
-        return "cost_limit"
     if returncode != 0 or not result or result.get("is_error"):
         return "harness_error"
     return "completed"

@@ -47,8 +47,8 @@ def test_task_files_hold_no_listed_word():
 
 @pytest.mark.parametrize("rows, reason", [
     ([], None),
-    ([row(n) for n in range(2)], None),
-    ([row(n) for n in range(3)], "ceiling is 3"),
+    ([row(n) for n in range(7)], None),
+    ([row(n) for n in range(8)], "ceiling is 8"),
     ([row(1, input_tokens=2000000)], "2,000,000"),
     ([row(1, output_tokens=576000)], "stop is at 5.76"),
     ([row(1, output_tokens=570000), row(2, state="time_limit")], "stop is at 5.76"),
@@ -56,6 +56,12 @@ def test_task_files_hold_no_listed_word():
 def test_stop_rule(rows, reason):
     refusal = ledger.refusal(rows)
     assert refusal is None if reason is None else reason in refusal
+
+
+def test_harness_command_restricts_tools_and_shows_no_budget():
+    command = session.harness_command()
+    assert command[command.index("--tools") + 1] == "Read,Edit,Write,Bash"
+    assert not any("budget" in item for item in command)
 
 
 def test_ledger_row_of_a_load_check_has_no_tokens_and_no_model(tmp_path):

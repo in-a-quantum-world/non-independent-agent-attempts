@@ -153,7 +153,7 @@ def main():
     for number, limit, stand_in, limits in (
             (5, "12 turns", ["--mode", "tools"], {}),
             (6, "12,000 output tokens", ["--mode", "tools", "--output", "5000"], {}),
-            (7, "0.72 US dollars", ["--mode", "tools", "--output", "30000"],
+            (7, "0.90 US dollars", ["--mode", "tools", "--output", "30000"],
              {"output_limit": 10 ** 9}),
             (8, "time (15 seconds here)", ["--pause", "20"], {"seconds": 15})):
         record = one_run(options, number, stand_in=stand_in, **limits)[0]
