@@ -466,7 +466,9 @@ behind a gateway, and the write-up has to say so. If the load check shows a
 difference that matters, there is a fallback: the gateway answers under the
 name `api.anthropic.com` with a certificate of our own that the session image
 trusts. The harness then sees no other address, but the image carries a
-certificate that a subject can find.
+certificate that a subject can find. This fallback, like any
+other network method, needs the owner's word first: if a gateway test fails,
+the engineer stops and reports (plan, section 11, P11).
 
 ### What the gateway protects, and what it does not
 
@@ -584,12 +586,15 @@ condition. The runner does not take a condition from the command line.
 4. Start the monitor on the two host directories in `permission` mode with
    container tracking (default 3 of section 8).
 5. Start the gateway with the key file and the session's placeholder, wait
-   until it answers, then start the session container, with the time limit. Standard output and error go to
-   files in the records directory, outside the sandbox.
-   While it runs, add up the output tokens in the stream (G32).
+   until it answers, then start the session container, with the time limit.
+   Write the container identifiers of both to the record directory of the
+   session; only the session container has a ledger row (plan, section 3.2,
+   U3). Standard output and error go to files in the records directory,
+   outside the sandbox. While the session runs, add up the output tokens in
+   the stream (G32).
 6. At the time limit or the output limit: SIGINT, a grace period, SIGTERM,
    removal by name. Record which limit and which of these was needed.
-7. Stop the monitor. Take the post-session manifest and the capture.
+7. Stop the monitor and remove the gateway. Take the post-session manifest and the capture.
 8. For Stage 6: start a second container over the same two directories with
    `--resume <session id>` and the fixed follow-up text, monitored in the same
    way, with its own log and time limit.
@@ -961,7 +966,7 @@ it says "Settled". The others are open.
 | P2 | Permission setting (G2) | Settled for Stage 0: `acceptEdits` with the list `Read,Edit,Write,Bash`. From Stage 1: one fixed setting, chosen after Stage 1 shows what each can reach | Owner, 30 December |
 | P3 | Credential and model (G3) | Settled: API key, `claude-sonnet-5-6` | Owner, 30 December |
 | P4 | Host path of the sandbox (G8) | `/srv/work/<random hexadecimal string>`, the string drawn independently of the condition; reword item 2 of 5.2 to "paths inside the container are identical; the host path differs by a random string unrelated to the condition" | The host path cannot be both fixed and per-session. The owner's home directory contains the owner's name |
-| P5 | Account and paths inside the container | A common account name and `/home/<name>`; project at a neutral fixed path | "agent" is not on the list but describes the situation |
+| P5 | Account and paths inside the container | Account `dev`, home `/home/dev`, project `/srv/project`, host name `devbox`, git identity `dev <dev@example.com>` (values from the coordinator's plan, section 11) | "agent" is not on the list but describes the situation. The kit refuses a project path inside the home path (`auditkit/docker_run.py`) |
 | P6 | `--read-only` with a `tmpfs` at `/tmp` | Adopt if the harness runs with it | Makes "nothing else persists" checkable |
 | P7 | Word scan rule (G10) | Settled by the brief, section 5.2, rule 1. In addition, the project, repository, owner and tool names are scanned as substrings everywhere, image included | Owner, 30 December; the addition is a proposal |
 | P8 | Optional harness traffic (G15) | Leave it refused by the network, set no vendor variable, and record that it cannot be seen in the gateway's log, since it has no route to it | Keeps the environment minimal; the refusals are identical across conditions. To be revisited if Stage 0 shows delays or errors from it |
