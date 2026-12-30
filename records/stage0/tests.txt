@@ -1,0 +1,16 @@
+..............................xx....xx...................xx............. [ 13%]
+........................................................................ [ 27%]
+........................................................................ [ 41%]
+........................................................................ [ 55%]
+........................................................................ [ 68%]
+........................................................................ [ 82%]
+........................................................................ [ 96%]
+...................                                                      [100%]
+=========================== short test summary info ============================
+XFAIL tests/accesslog/test_access_cases.py::test_stat_only[fanotify-notify] - fanotify has no event for stat; it does not see metadata lookups
+XFAIL tests/accesslog/test_access_cases.py::test_stat_only[fanotify-permission] - fanotify has no event for stat; it does not see metadata lookups
+XFAIL tests/accesslog/test_access_cases.py::test_read_through_memory_mapping[fanotify-notify] - fanotify raises FAN_ACCESS for read system calls only; content read through mmap shows as an open with no read
+XFAIL tests/accesslog/test_access_cases.py::test_read_through_memory_mapping[fanotify-permission] - fanotify raises FAN_ACCESS for read system calls only; content read through mmap shows as an open with no read
+XFAIL tests/accesslog/test_access_cases.py::test_git_show_of_deleted_file_reads_object_files[fanotify-notify] - git maps loose object files into memory instead of calling read, so fanotify reports an open with no read
+XFAIL tests/accesslog/test_access_cases.py::test_git_show_of_deleted_file_reads_object_files[fanotify-permission] - git maps loose object files into memory instead of calling read, so fanotify reports an open with no read
+517 passed, 6 xfailed in 51.83s
