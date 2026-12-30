@@ -34,7 +34,9 @@ trial sandbox is a Docker container, and the daemon was started. Statements
 about containers in the sections on the individual mechanisms are still marked
 as untested where they were not rerun; what was tested with containers is in
 the section "Docker" near the end of this file, and that section takes
-precedence.
+precedence. A second host, with cgroup version 2 and the systemd driver, has
+one passing run of the test suite; see the end of "What was checked with
+containers".
 
 ## Summary
 
@@ -373,11 +375,19 @@ All of these are in `tests/accesslog/test_docker.py` unless marked "by hand".
 | Command name | read from the host's `/proc/<pid>/comm`. Present in every permission-mode record; in notification mode null when the process had exited, as on the host |
 | Container identifier | the cgroup file of each logged pid named the container (`/docker/<64 hex digits>` with the cgroupfs driver). In notification mode the lookup failed for processes that had already exited |
 
-Not tested: user namespace remapping (`userns-remap`), rootless Docker, a
-cgroup driver other than cgroupfs (the pattern for the systemd driver is
-written from documentation), cgroup version 2, the container's own writable
-layer and `tmpfs` mounts (neither is a host directory under a monitored
-root), other runtimes such as Podman or gVisor.
+Not tested: user namespace remapping (`userns-remap`), rootless Docker, the
+container's own writable layer and `tmpfs` mounts (neither is a host directory
+under a monitored root), other runtimes such as Podman or gVisor.
+
+One passing run: cgroup version 2 with the systemd cgroup driver. On 30
+December 2026 the repository owner ran the whole test suite as root on a
+second host (Linux 7.0.0-44-generic, Docker 29.6.1, ext4), with the result
+478 passed, 6 xfailed and no skips. The results in the table above are from
+the first machine; the cases that the suite covers passed on the second as
+well, and the rows marked "by hand" were not repeated there. The cgroup file
+of a container process on that host reads
+`0::/system.slice/docker-<64 hex digits>.scope`. The host, the command and the
+limits of that run are in `NOTES.md`, section "Second host".
 
 ### What the container can see of the monitor
 

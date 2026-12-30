@@ -397,8 +397,14 @@ option and the refused docker options.
   or baseline options).
 - One trial per channel and arm. No repetition, no rates.
 - The image is not built or checked beyond its presence. Named users, user
-  namespace remapping, rootless Docker, cgroup version 2 and the systemd
-  cgroup driver were not run.
+  namespace remapping and rootless Docker were not run.
+- One passing run: cgroup version 2 with the systemd cgroup driver. On 30
+  December 2026 the repository owner ran the whole test suite as root on a
+  second host (Linux 7.0.0-44-generic, Docker 29.6.1, ext4), with the result
+  478 passed, 6 xfailed and no skips; the pre-flight tests are part of it.
+  The host, the command and the limits of that run are in
+  `accesslog/NOTES.md`, section "Second host". The informal series of section
+  6.5 was not repeated there.
 - Container state outside the two bind mounts (the writable layer, other
   mounts the caller adds with `--docker-option`) is neither monitored nor in
   the manifests. With `--rm` the writable layer does not survive.

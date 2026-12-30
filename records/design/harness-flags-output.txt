@@ -1,0 +1,14 @@
+version: 2.1.358 (Claude Code)
+a misspelt flag, as a control              REFUSED   exit 1: error: unknown option '--max-turnz'
+turn limit                                 accepted  exit 1: error: unknown option '--no-such-option-zz'
+cost limit                                 accepted  exit 1: error: unknown option '--no-such-option-zz'
+model                                      accepted  exit 1: error: unknown option '--no-such-option-zz'
+permission mode                            accepted  exit 1: error: unknown option '--no-such-option-zz'
+a misspelt permission mode, as a control   REFUSED   exit 1: error: option '--permission-mode <mode>' argument 'acceptEditz' is invalid. Allowed choices are acceptEdits, auto, bypassPermissions, manual, dontAsk, plan.
+allowed tools                              accepted  exit 1: error: unknown option '--no-such-option-zz'
+output                                     accepted  exit 1: error: unknown option '--no-such-option-zz'
+session id                                 accepted  exit 1: error: unknown option '--no-such-option-zz'
+all together                               accepted  exit 1: error: unknown option '--no-such-option-zz'
+uid 20001: free; gid 20001: free
+/etc/subuid delegates no range that holds 20001
+/etc/subgid delegates no range that holds 20001

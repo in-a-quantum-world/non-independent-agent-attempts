@@ -102,6 +102,37 @@ handle). A session whose `foreign_mount_unresolved` or
 `foreign_mount_alias_unverified` is not 0 should be looked at before its log
 is used as ground truth.
 
+### Second host: cgroup version 2, systemd driver
+
+State: one passing run of the test suite, on 30 December 2026. The repository
+owner ran it as root, on `main` at commit 93504a3, with Docker running:
+
+    sudo env PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH= python3 -B -m pytest tests -q -rs -p no:cacheprovider
+
+Result: 478 passed, 6 xfailed in 99.01s, no skips. That is the whole suite of
+that commit, and the same counts as on the first machine.
+
+| Item | Value |
+|---|---|
+| Kernel | Linux 7.0.0-44-generic, x86_64, Ubuntu 24.04.4 LTS |
+| Docker | client and server 29.6.1; overlayfs (containerd snapshotter); AppArmor and seccomp profiles on; private cgroup namespaces |
+| cgroup | version 2, systemd driver |
+| Filesystem | ext4 |
+| strace | 6.8 |
+
+With this driver the cgroup file of a container process reads
+`0::/system.slice/docker-<container id>.scope`. The pattern for that form had
+been written from documentation. The tests that need it to be right are named
+in `records/design/engineer-report.md`, section 3.
+
+What one passing run does not show: how often a result varies between runs on
+this host; the overhead here, since the tables below come from the first
+machine; and the separation of two containers that run at the same time. A
+test for that, `test_two_running_containers_that_read_one_file_are_told_apart`
+in `tests/accesslog/test_docker.py`, was added after this run and has not yet
+run on any host. All containers were built from the minimal image, and no
+harness was run.
+
 ## Fields a backend cannot fill
 
 | Backend | Field | When it is null |
@@ -141,9 +172,10 @@ roots is not in the log.
   local image holds `sh`, `cat`, `grep` and `ls` only.
 - `run_container` handles `docker run` only: no `docker compose`, no detached
   containers, no `docker create` followed by `docker start`.
-- Not tested: user namespace remapping, rootless Docker, the systemd cgroup
-  driver, cgroup version 2, other container runtimes, an overlay or network
-  filesystem as the monitored root.
+- Not tested: user namespace remapping, rootless Docker, other container
+  runtimes, an overlay or network filesystem as the monitored root.
+- One passing run: cgroup version 2 with the systemd cgroup driver. See the
+  section "Second host" above.
 - No eBPF backend. `bpf` calls are refused on this machine.
 - No audit backend. Auditing is off on this machine and I did not turn it on.
 - No inotify backend, because inotify gives no pid.
@@ -380,10 +412,10 @@ Limits of this measurement:
    sandbox if the monitor hangs. The default is notification mode.
 3. **The sandbox is a Docker container (decided).** Bind mounts and named
    volumes on ext4 are now tested. Still open: if each trial can have a
-   filesystem of its own, filesystem scope removes the new-directory gap; and
-   the configuration of the real trial host (cgroup version and driver, user
-   namespace remapping, rootless or not) should be stated so that the
-   untested combinations can be run there.
+   filesystem of its own, filesystem scope removes the new-directory gap.
+   Answered on 30 December 2026: the trial host has cgroup version 2 with the
+   systemd driver, no user namespace remapping, and Docker is not rootless.
+   See the section "Second host".
 4. **Should both backends run together** in the pre-flight audit, so that
    strace covers `stat` and `mmap` and fanotify covers processes outside the
    traced tree? They were not run at the same time here.
