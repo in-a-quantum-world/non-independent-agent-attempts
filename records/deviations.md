@@ -11,6 +11,7 @@ owner's word, the entry says so.
 |---|---|---|---|---|---|
 | D1 | 30 December 2026 | 0 | The engineer writes the trivial task of session S0-1. The brief, section 6.2, says that the engineer does not design tasks | No task and note builder is started for Stage 0. The task has no research content (plan, section 8) | The owner's tag on the plan |
 | D2 | 30 December 2026 | 0 | The load check makes eight harness runs, LC-1 to LC-8. The plan, sections 3.1, 4 and 7, names three, LC-1 to LC-3 | Reported by the engineer (`docs/sandbox-design.md`, section 13, on `role/engineer`). LC-4 is gateway test 9 of task E4a: the harness without the gateway. LC-5 to LC-8 show the four limits of the plan, section 5, with the real harness, as task E4b asks. Each run starts the harness, so each has a ledger row with the purpose `load-check`, zero tokens and no model. No run calls a model or uses a credential. No run counts towards the ceiling of 8 | The owner, 30 December 2026: all eight runs go ahead, each with a ledger row without cost |
+| D3 | 30 December 2026 | 0 | The money ceiling of Stage 0 is 7.20 US dollars, not 6. Work stops and the coordinator reports at 80%, which is 5.76, not 4.80. The session ceiling is 3, not 8, until section 1b gives another figure. The token ceiling (2.5 million, stop at 2.0 million) is unchanged. This replaces the figures of the plan, sections 4, 6.2 and 6.4, and of the brief, section 8, row 11 | The owner's instruction: the session ceiling stays at 8 only if the restated worst case, input tokens included, fits inside 7.20; if it does not, the number of sessions is reduced and no more money is asked for. The worst case is in section 1b | The owner, 30 December 2026, for the money figures and the rule. The session figure of 3 is the coordinator's arithmetic under that rule |
 
 ## 1a. Facts reported by the engineer that bear on the estimate
 
@@ -22,6 +23,85 @@ Not checked by the coordinator. They change no figure of the plan, section 6.
   answer. The stop rule of the plan, section 6.4, is unchanged.
 - The token columns of the ledger come from the gateway, not from the
   harness.
+
+## 1b. Worst case for one session (estimate, for D3)
+
+An estimate. No committed code printed these figures. Prices are those of
+the plan, section 6.1.
+
+The cost limit of 0.72 US dollars and the output limit act between answers,
+so a session can pass them by one answer (section 1a). The worst case for
+one session is thus the cost limit plus one more answer:
+
+| Part | Tokens | US dollars |
+|---|---|---|
+| Spent when the last answer starts | | 0.72 |
+| Input of the last answer (assumption 1 of the plan, not measured) | 25,000 | 0.05 |
+| Output of the last answer, M tokens | M | M x 10.00 / 1,000,000 |
+
+M is the most output that one answer can hold. The runner sets no limit on
+it. The published maximum for `claude-sonnet-5-6` is 128,000 tokens, read on
+30 December 2026 from
+`https://platform.claude.com/docs/en/about-claude/models/overview`. The
+harness documentation says that its own default "varies by model". The
+value that harness version 2.1.358 sends is not known to the coordinator.
+
+| M | One session | Sessions that fit in 7.20 |
+|---|---|---|
+| 128,000 (published maximum) | 2.05 | 3 (6.15; a fourth gives 8.20) |
+| 64,000 | 1.41 | 5 (7.05) |
+| 32,000 | 1.09 | 6 (6.54) |
+| 13,000 or less | 0.90 or less | 8 (7.20 or less) |
+
+Only the first row is certain, so the session ceiling is 3. The plan needs 2
+sessions, so one repeat is possible. The ceiling goes up only when the
+engineer shows a lower M from a recorded request of the harness, or the
+owner approves a limit on M. It never passes 8. The coordinator brings the
+new figure to the owner before it applies.
+
+The 80% stop does not by itself keep spending under 7.20: after two
+worst-case sessions 4.10 is spent, and a third gives 6.15.
+
+Added later on 30 December 2026. The engineer's record
+`records/stage0/request-facts.md` (commit `f1dab08` on `role/engineer`)
+shows `max_tokens` of 128,000 in every request of the eight load-check
+runs. M is thus 128,000 and the session ceiling stays at 3. The engineer's
+`runner/ledger.py` at that commit holds 7.20, 5.76 and 3.
+
+## 1c. Proposals of the engineer that wait for the owner
+
+From `docs/sandbox-design.md`, sections 10 and 13, at `f1dab08` on
+`role/engineer`. Each changes the tagged plan, so each needs the owner's
+word. The coordinator read the texts and ran nothing.
+
+| # | Proposal | State of the code | Coordinator's recommendation |
+|---|---|---|---|
+| P19 | The gateway applies the limits before a request goes out. It lowers `max_tokens` to what is left of 12,000 output tokens for the session. It refuses a request whose worst case, input included, could carry the session past 0.90 US dollars. Nothing else in a request is changed, and the change is the same in every condition | Built and tested with the stand-in server by the engineer. Not accepted | Adopt. It is the only limit that one answer cannot pass. The worst case is then 0.90 for a session and 7.20 for 8, so the owner's rule of D3 gives a session ceiling of 8 again. To record for later stages: an answer can be cut short by the lowered `max_tokens`, which a session without the gateway would not see |
+| P20 | The harness command gets `--tools Read,Edit,Write,Bash`. The engineer's test showed that `--allowedTools` alone does not restrict: the harness offered 12 tools, and `Agent` and `ScheduleWakeup` ran without approval | Already in `runner/session.py`. Not accepted | Adopt for Stage 0. Sub-agents make cost and the access log harder to bound. Decide again before a stage that studies skills or sub-agents as channels |
+| P21 | Drop `--max-budget-usd`. With it the harness writes "USD budget: $0/$0.72; $0.72 remaining" into the subject's prompt at every turn | Not done; the option is still passed | Adopt, but only together with P19. Without P19 the option is one of the two money guards |
+
+Settled by the owner on 30 December 2026, after the table above:
+
+- P19: accepted. The gateway applies the hard limits.
+- P20: accepted for Stage 0. It is decided again before any stage that
+  studies skills, commands or sub-agents.
+- P21: accepted. `--max-budget-usd` is dropped.
+
+These three are deviation D4.
+
+| # | Date | Stage | Deviation | Reason | Approved by |
+|---|---|---|---|---|---|
+| D4 | 30 December 2026 | 0 | The harness command of the plan, section 5, gets `--tools Read,Edit,Write,Bash` and loses `--max-budget-usd 0.72`. The gateway lowers `max_tokens` and refuses a request that could carry a session past 12,000 output tokens or 0.90 US dollars, input included. The session ceiling is 8 again, in place of the 3 of D3. The money ceiling of 7.20 and the stop at 5.76 of D3 are unchanged | With the gateway's limits the worst case is 0.90 for a session and 7.20 for 8, which fits the owner's rule of D3. The budget option put a budget line into the subject's prompt at every turn. The approved tool list alone did not restrict the tools | The owner, 30 December 2026 |
+| D5 | 30 December 2026 | 0 | The coordinator merged `role/coordinator` and `role/engineer` (at `e449352`) into `stage0`, once. The brief, section 4, says that the owner merges | The owner asked the coordinator to do it, in a direct message, to save her time. The coordinator did not push and did not touch a tag. Later merges are the owner's again unless she says otherwise | The owner, 30 December 2026 |
+
+Worst case under D4 (estimate): 8 x 0.90 = 7.20 US dollars. The stop at
+5.76 is reached after 6 worst-case sessions (5.40) at the latest by the
+seventh. The session ceiling applies once the engineer's committed code
+holds P19 and P21 and the owner has rerun the checks that the changes touch.
+
+Project path. The owner confirmed `/srv/project`, as in the tagged plan. An
+earlier text of the coordinator named `/home/dev/project`. That was wrong;
+the plan was corrected in commit `4483e79`, before the tag.
 
 ## 2. Repeat sessions
 
@@ -46,6 +126,7 @@ Settled by the owner on 30 December 2026, in a later reply:
   protection.
 - The cost limit can be passed by one answer (section 1a). The owner
   accepts this. The stop rule at $4.80 stands.
+  Later the same day D3 replaced 4.80 by 5.76.
 
 Not checked: where the provider's console sets a spend limit for a key or a
 workspace. The owner finds it there.
