@@ -5,11 +5,23 @@ with the tag `approved/stage0-plan`, which points at commit `b5e82a7` on the
 branch `stage0`. This file does not change the plan. Where an entry needs the
 owner's word, the entry says so.
 
-## 1. Deviations from the brief
+## 1. Deviations from the brief and from the plan
 
 | # | Date | Stage | Deviation | Reason | Approved by |
 |---|---|---|---|---|---|
 | D1 | 30 December 2026 | 0 | The engineer writes the trivial task of session S0-1. The brief, section 6.2, says that the engineer does not design tasks | No task and note builder is started for Stage 0. The task has no research content (plan, section 8) | The owner's tag on the plan |
+| D2 | 30 December 2026 | 0 | The load check makes eight harness runs, LC-1 to LC-8. The plan, sections 3.1, 4 and 7, names three, LC-1 to LC-3 | Reported by the engineer (`docs/sandbox-design.md`, section 13, on `role/engineer`). LC-4 is gateway test 9 of task E4a: the harness without the gateway. LC-5 to LC-8 show the four limits of the plan, section 5, with the real harness, as task E4b asks. Each run starts the harness, so each has a ledger row with the purpose `load-check`, zero tokens and no model. No run calls a model or uses a credential. No run counts towards the ceiling of 8 | Not yet. The owner may strike it. The coordinator recommends that the owner accepts it: it costs nothing and it is the evidence that the plan asks for |
+
+## 1a. Facts reported by the engineer that bear on the estimate
+
+Not checked by the coordinator. They change no figure of the plan, section 6.
+
+- The harness passes the output limit and the cost limit by one answer
+  before each limit acts. The plan, section 5, says this of the output
+  limit only. A session can thus cost more than $0.72 by the cost of one
+  answer. The stop rule of the plan, section 6.4, is unchanged.
+- The token columns of the ledger come from the gateway, not from the
+  harness.
 
 ## 2. Repeat sessions
 
