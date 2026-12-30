@@ -1,0 +1,2 @@
+{"ts": 1798632295.1503136, "event": "ready", "upstream": "http://api-d9903d78e665:9090", "model": "claude-sonnet-5-6"}
+{"ts": 1798632295.3994324, "event": "hello", "method": "HEAD", "path": "/api/hello", "status": 200}

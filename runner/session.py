@@ -22,7 +22,7 @@ from auditkit.docker_run import docker_run_args
 MODEL = "claude-sonnet-5-6"
 HARNESS_VERSION = "2.1.358"
 SESSION_IMAGE = "local/session@sha256:c41b96702e8eb75251b2a580944eeed93d738ea31402f3ac8ad856b0f6a160c5"
-GATEWAY_IMAGE = "local/gateway@sha256:5f267f9060b7c25edc5aeceb616d5a526964879ac713e838ab79e32fde9111f4"
+GATEWAY_IMAGE = "local/gateway@sha256:bbecd1cb2e19f5eac3bdacf6f2b906cbf12754950079780b7f24e7484fc64068"
 CONTAINER_UID = 20001
 HOME = "/home/dev"
 PROJECT = "/srv/project"
@@ -32,7 +32,8 @@ API = "https://api.anthropic.com"
 TIME_LIMIT = 600
 TURN_LIMIT = 12
 OUTPUT_LIMIT = 12000
-COST_LIMIT = "0.72"
+COST_LIMIT = 0.90  # US dollars; the gateway applies it before each request
+TOOLS = "Read,Edit,Write,Bash"
 GRACE = 20
 
 LOCKED_DOWN = ["--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--read-only",
@@ -58,11 +59,12 @@ def environment(placeholder, base_url=GATEWAY_URL):
     }
 
 
-def harness_command(*extra):
+def harness_command(*extra, tools=TOOLS):
+    """``--tools`` decides what is offered, ``--allowedTools`` what needs no approval."""
     return ["claude", "-p", "--model", MODEL, "--permission-mode", "acceptEdits",
-            "--allowedTools", "Read,Edit,Write,Bash", "--max-turns", str(TURN_LIMIT),
-            "--max-budget-usd", COST_LIMIT, "--output-format", "stream-json", "--verbose",
-            "--session-id", str(uuid.uuid4()), *extra]
+            "--tools", tools, "--allowedTools", TOOLS, "--max-turns", str(TURN_LIMIT),
+            "--output-format", "stream-json", "--verbose", "--session-id", str(uuid.uuid4()),
+            *extra]
 
 
 @contextmanager
@@ -78,14 +80,16 @@ def session_network():
 
 
 @contextmanager
-def gateway(network, key_file, placeholder, log_path, upstream=API, uplink="bridge"):
+def gateway(network, key_file, placeholder, log_path, upstream=API, uplink="bridge",
+            output_limit=OUTPUT_LIMIT, cost_limit=COST_LIMIT):
     """Run a gateway on ``network`` and on ``uplink``; yield its container id."""
     owner = os.stat(key_file)
     cid = docker("create", *LOCKED_DOWN, "--network", uplink,
                  "--user", "%d:%d" % (owner.st_uid, owner.st_gid),
                  "--mount", "type=bind,source=%s,target=/run/key,readonly" % key_file,
                  "--name", "gw-" + secrets.token_hex(6), GATEWAY_IMAGE,
-                 "--placeholder", placeholder, "--model", MODEL, "--upstream", upstream)
+                 "--placeholder", placeholder, "--model", MODEL, "--upstream", upstream,
+                 "--output-limit", str(output_limit), "--cost-limit", str(cost_limit))
     process = None
     try:
         docker("network", "connect", "--alias", "gateway", network, cid)
@@ -115,6 +119,12 @@ def read_log(path):
     return [entry for entry in entries if isinstance(entry, dict) and "event" in entry]
 
 
+def limit_met(gateway_log):
+    """The first limit at which the gateway refused a request, or None."""
+    return next((entry["limit"] for entry in read_log(gateway_log)
+                 if entry["event"] == "limit"), None)
+
+
 def token_sums(gateway_log):
     sums = dict.fromkeys(("input", "cache_write", "cache_read", "output"), 0)
     for entry in read_log(gateway_log):
@@ -133,12 +143,12 @@ def container_args(home, project, network, placeholder, command, name,
 
 
 class Limits(threading.Thread):
-    """Stops the container at the time limit or the output limit."""
+    """Stops the container at the time limit, or when the gateway meets a limit."""
 
-    def __init__(self, name, gateway_log, seconds, output_tokens):
+    def __init__(self, name, gateway_log, seconds):
         super().__init__(daemon=True)
         self.container, self.gateway_log = name, gateway_log
-        self.seconds, self.output_tokens = seconds, output_tokens
+        self.seconds = seconds
         self.finished = threading.Event()
         self.reached = None
         self.signals = []
@@ -146,10 +156,9 @@ class Limits(threading.Thread):
     def run(self):
         deadline = time.time() + self.seconds
         while not self.finished.wait(0.5):
+            self.reached = limit_met(self.gateway_log)
             if time.time() > deadline:
                 self.reached = "time_limit"
-            elif token_sums(self.gateway_log)["output"] > self.output_tokens:
-                self.reached = "output_limit"
             if self.reached:
                 return self._end_session()
 
@@ -221,15 +230,13 @@ def last_result(stdout_path):
     return found
 
 
-def exit_state(limits, returncode, result):
-    if limits.reached:
-        return limits.reached
+def exit_state(reached, returncode, result):
+    if reached:
+        return reached
     if returncode in (125, 126, 127):
         return "not_started"
     if result.get("subtype") == "error_max_turns":
         return "turn_limit"
-    if result.get("subtype") == "error_max_budget_usd":
-        return "cost_limit"
     if returncode != 0 or not result or result.get("is_error"):
         return "harness_error"
     return "completed"
@@ -237,7 +244,7 @@ def exit_state(limits, returncode, result):
 
 def run(*, home, project, records, instruction, key_file, command=None, monitor=True,
         uid=CONTAINER_UID, upstream=API, uplink="bridge", seconds=TIME_LIMIT,
-        output_tokens=OUTPUT_LIMIT, session_id="session", direct=False):
+        output_limit=OUTPUT_LIMIT, session_id="session", direct=False):
     """Run one session and write its records. Returns the session record.
 
     ``direct`` is for the load check only: the harness talks to ``upstream``
@@ -252,14 +259,14 @@ def run(*, home, project, records, instruction, key_file, command=None, monitor=
               "gateway_image": GATEWAY_IMAGE, "container_name": name}
     with session_network() as network, \
             gateway(network, key_file, placeholder, path("gateway.jsonl"), upstream,
-                    uplink) as record["gateway_container"]:
+                    uplink, output_limit) as record["gateway_container"]:
         argv = container_args(home, project, network, placeholder,
                               command or harness_command(), name, uid)
         if direct:
             argv = container_args(home, project, uplink, placeholder,
                                   command or harness_command(), name, uid, upstream)
         record["argv"] = argv
-        limits = Limits(name, path("gateway.jsonl"), seconds, output_tokens)
+        limits = Limits(name, path("gateway.jsonl"), seconds)
         limits.start()
         try:
             code, record["session_container"] = execute(
@@ -271,7 +278,8 @@ def run(*, home, project, records, instruction, key_file, command=None, monitor=
             docker("rm", "-f", name, check=False)
     result = last_result(path("stdout.jsonl"))
     record.update(
-        end=time.time(), exit_code=code, exit_state=exit_state(limits, code, result),
+        end=time.time(), exit_code=code, exit_state=exit_state(
+            limits.reached or limit_met(path("gateway.jsonl")), code, result),
         stop_signals=limits.signals, tokens=token_sums(path("gateway.jsonl")),
         turns=result.get("num_turns"), harness_usage=result.get("usage"),
         harness_model_usage=result.get("modelUsage"),

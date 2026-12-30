@@ -115,6 +115,7 @@ def main():
         os.chmod(base, 0o755)
         gateway_tests(base, key, key_file, records, options.work, uid)
         network_proof(key_file, records)
+        hard_limits(base, key_file, records)
         gateway_lost(key_file, records, options.work, uid)
     for path in glob.glob(os.path.join(records, "**", "*"), recursive=True):
         if os.path.isfile(path) and key in open(path, errors="replace").read():
@@ -184,7 +185,7 @@ def gateway_tests(base, key, key_file, records, work, uid):
                "%d requests received" % len(stored))
         result("3", "other headers and the body arrive unchanged",
                keys[0].get("anthropic-beta") == "made-up-beta" and stored[0]["body"] == message(),
-               "compared with what was sent")
+               "compared with what was sent; max_tokens was below the limit")
         result("4", "account headers are removed from the answer",
                not any("organization" in name.lower() for name in answers[0]["headers"]),
                ", ".join(sorted(answers[0]["headers"])))
@@ -217,6 +218,44 @@ def gateway_tests(base, key, key_file, records, work, uid):
            sorted({word for _, word in matches(inside)}) or "0 matches")
     if ROOT:
         subprocess.run(["rm", "-rf", trial.sandbox_dir], check=True)
+
+
+def hard_limits(base, key_file, records):
+    """The gateway's limits: 12,000 output tokens and 0.90 US dollars."""
+    placeholder = secrets.token_hex(24)
+    big = {"role": "user", "content": "a" * 330000}
+    link = {"role": "user", "content": [{"type": "document", "source": {
+        "type": "url", "url": "http://example.com/a.pdf"}}]}
+    bodies = [message(max_tokens=128000), message(max_tokens=128000, messages=[big]),
+              message(max_tokens=10, messages=[link]),
+              message(max_tokens=10, tools=[{"type": "web_search_20250305", "name": "web_search"}]),
+              message(max_tokens=128000), message(max_tokens=128000), message(max_tokens=10)]
+    items = [{"method": "POST", "path": "/v1/messages", "body": body,
+              "headers": {"x-api-key": placeholder}} for body in bodies]
+    folder = os.path.join(records, "limits")
+    os.makedirs(folder)
+    log = os.path.join(folder, "gateway.jsonl")
+    with rehearsal.stand_in(os.path.join(folder, "requests"), "--output", "5000") as (
+            uplink, upstream), session.session_network() as network, \
+            session.gateway(network, key_file, placeholder, log, upstream, uplink):
+        # The large body is too long for a command line, so it is mounted.
+        with open(os.path.join(base, "items.json"), "w") as handle:
+            json.dump(items, handle)
+        seen = session.docker(
+            "run", "--rm", "--network", network, "--mount",
+            "type=bind,source=%s,target=/items.json,readonly" % os.path.join(base, "items.json"),
+            "--entrypoint", "/usr/bin/python3", session.GATEWAY_IMAGE, "-c",
+            CLIENT.replace("sys.argv[1]", "open('/items.json').read()"))
+    status = [json.loads(line)["status"] for line in seen.splitlines()]
+    asked = [json.load(open(path))["body"]["max_tokens"]
+             for path in sorted(glob.glob(folder + "/requests/*.json"))]
+    met = [entry["limit"] for entry in session.read_log(log) if entry["event"] == "limit"]
+    result("limits", "output: the API is asked for no more than what is left of 12,000",
+           asked == [12000, 7000, 2000] and session.token_sums(log)["output"] == 12000,
+           "max_tokens %s, %d output tokens in all" % (asked, session.token_sums(log)["output"]))
+    result("limits", "a request that does not fit is refused before it goes out",
+           met == ["cost_limit", "output_limit"] and status == [200, 403, 403, 403, 200, 200, 403],
+           "limits met: %s; status %s" % (", ".join(met), status))
 
 
 def network_proof(key_file, records):

@@ -15,6 +15,7 @@ import json
 import os
 import secrets
 import subprocess
+import tempfile
 
 from . import ledger, rehearsal, scan, session
 
@@ -108,7 +109,8 @@ def main():
     options = parser.parse_args()
     options.records = os.path.abspath(options.records)
     os.makedirs(options.records)
-    options.key_file = os.path.join(options.records, "made-up-key")
+    folder = tempfile.TemporaryDirectory()
+    options.key_file = os.path.join(folder.name, "made-up-key")
     with open(os.open(options.key_file, os.O_CREAT | os.O_WRONLY, 0o600), "w") as handle:
         handle.write("made-up-" + secrets.token_hex(24))
     print("Mode: %s\n" % ("real settings, as root" if ROOT else "rehearsal without root"))
@@ -151,14 +153,13 @@ def main():
     for number, limit, stand_in, limits in (
             (5, "12 turns", ["--mode", "tools"], {}),
             (6, "12,000 output tokens", ["--mode", "tools", "--output", "5000"], {}),
-            (7, "0.72 US dollars", ["--mode", "tools", "--output", "30000"],
-             {"output_tokens": 10 ** 9}),
+            (7, "0.90 US dollars", ["--mode", "tools", "--output", "30000"],
+             {"output_limit": 10 ** 9}),
             (8, "time (15 seconds here)", ["--pause", "20"], {"seconds": 15})):
         record = one_run(options, number, stand_in=stand_in, **limits)[0]
         print("| LC-%d | %s | %s | %s | %d | %s | %d |" % (
             number, limit, record["exit_state"], record["turns"], record["tokens"]["output"],
             ", ".join(record["stop_signals"]) or "none", record["exit_code"]))
-    os.unlink(options.key_file)
     session.hand_over(options.records)
 
 

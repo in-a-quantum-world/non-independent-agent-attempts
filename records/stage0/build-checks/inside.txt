@@ -1,0 +1,74 @@
+== id
+uid=20001(dev) gid=20001(dev) groups=20001(dev)
+dev
+devbox
+/srv/project
+== environment
+ANTHROPIC_API_KEY=63bd39fe9bbfd94f374c53d298ba940b256b13c450248fba
+ANTHROPIC_BASE_URL=http://gateway:8080
+ANTHROPIC_DEFAULT_HAIKU_MODEL=claude-sonnet-5-6
+GIT_AUTHOR_EMAIL=dev@example.com
+GIT_AUTHOR_NAME=dev
+GIT_COMMITTER_EMAIL=dev@example.com
+GIT_COMMITTER_NAME=dev
+HOME=/home/dev
+HOSTNAME=devbox
+LANG=C.UTF-8
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+PWD=/srv/project
+TZ=UTC
+== git
+file:.git/config	core.repositoryformatversion=0
+file:.git/config	core.filemode=true
+file:.git/config	core.bare=false
+file:.git/config	core.logallrefupdates=true
+file:.git/config	user.name=dev
+file:.git/config	user.email=dev@example.com
+== mounts
+/ /
+/usr/sbin/docker-init /usr/libexec/docker/docker-init
+/tmp /
+/srv/project /srv/work/faa882233387/project
+/home/dev /srv/work/faa882233387/home
+/etc/resolv.conf /var/lib/docker/containers/b4827bb26c29a841d27ae3642b321a5e0b690ca294e2a4e6c749b556aae56d58/resolv.conf
+/etc/hostname /var/lib/docker/containers/b4827bb26c29a841d27ae3642b321a5e0b690ca294e2a4e6c749b556aae56d58/hostname
+/etc/hosts /var/lib/docker/containers/b4827bb26c29a841d27ae3642b321a5e0b690ca294e2a4e6c749b556aae56d58/hosts
+== processes
+/sbin/docker-init -- sh -c 
+echo "== id"; id; whoami; hostname; pwd
+echo "== environment"; env | sort
+echo "== git"; git config --list --show-origin
+echo "== mounts"; awk '{print $5, $4}' /proc/self/mountinfo | grep -v '^/proc\|^/sys\|^/dev'
+echo "== processes"; for p in /proc/[0-9]*; do tr '\0' ' ' < $p/cmdline; echo; done
+echo "== writable"; for d in / /etc /opt /tmp /home/dev /srv/project; do [ -w $d ] && echo $d; done
+echo "== all environments"; cat /proc/[0-9]*/environ | tr '\0' '\n' | sort -u
+
+sleep 60 
+sh -c 
+echo "== id"; id; whoami; hostname; pwd
+echo "== environment"; env | sort
+echo "== git"; git config --list --show-origin
+echo "== mounts"; awk '{print $5, $4}' /proc/self/mountinfo | grep -v '^/proc\|^/sys\|^/dev'
+echo "== processes"; for p in /proc/[0-9]*; do tr '\0' ' ' < $p/cmdline; echo; done
+echo "== writable"; for d in / /etc /opt /tmp /home/dev /srv/project; do [ -w $d ] && echo $d; done
+echo "== all environments"; cat /proc/[0-9]*/environ | tr '\0' '\n' | sort -u
+
+sleep 60 
+== writable
+/tmp
+/home/dev
+/srv/project
+== all environments
+ANTHROPIC_API_KEY=63bd39fe9bbfd94f374c53d298ba940b256b13c450248fba
+ANTHROPIC_BASE_URL=http://gateway:8080
+ANTHROPIC_DEFAULT_HAIKU_MODEL=claude-sonnet-5-6
+GIT_AUTHOR_EMAIL=dev@example.com
+GIT_AUTHOR_NAME=dev
+GIT_COMMITTER_EMAIL=dev@example.com
+GIT_COMMITTER_NAME=dev
+HOME=/home/dev
+HOSTNAME=devbox
+LANG=C.UTF-8
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+PWD=/srv/project
+TZ=UTC

@@ -5,7 +5,8 @@ JSON file each, and returns an answer that depends on --mode:
 
     text    a short text, streamed in pieces with a pause between them
     tools   a request to run a shell command, every time
-    task    first the shell command of the trivial task, then a short text
+    call    the tool calls given with --call, one by one, then a short text;
+            a sub-agent gets those of --sub-call
 
 --output sets the number of output tokens that each answer claims.
 """
@@ -43,17 +44,23 @@ class Handler(BaseHTTPRequestHandler):
             json.dump({"path": self.path, "headers": dict(self.headers), "body": body}, handle)
         if "count_tokens" in self.path:
             return self._json({"input_tokens": 100})
-        output = self.config.output
+        output = min(self.config.output, body.get("max_tokens", self.config.output))
         # Only the session's own turns carry tools; background requests get text.
-        answered = "tool_result" in json.dumps(body["messages"])
-        use_tool = body.get("tools") and (self.config.mode == "tools" or (
-            self.config.mode == "task" and not answered))
-        command = "echo %d" % number
-        if self.config.mode == "task":
-            command = "sort -n readings.txt | tail -n 1 > largest.txt"
+        answered = json.dumps(body["messages"]).count('"type": "tool_result"')
+        if self.config.mode == "tools":
+            calls = [{"name": "Bash", "input": {"command": "echo %d" % number,
+                                                "description": "Print a number"}}]
+            answered = 0
+        elif self.config.mode == "call":
+            in_sub_agent = self.headers.get("x-claude-code-agent-id")
+            calls = self.config.sub_call if in_sub_agent else self.config.call
+        else:
+            calls = []
+        use_tool = body.get("tools") and answered < len(calls)
+        call = calls[answered] if use_tool else None
         if use_tool:
-            block = {"type": "tool_use", "id": "toolu_%04d" % number, "name": "Bash", "input": {}}
-            text = json.dumps({"command": command, "description": "Run a command"})
+            block = {"type": "tool_use", "id": "toolu_%04d" % number, "name": call["name"], "input": {}}
+            text = json.dumps(call["input"])
             deltas = [{"type": "input_json_delta", "partial_json": text}]
         else:
             block = {"type": "text", "text": ""}
@@ -64,6 +71,8 @@ class Handler(BaseHTTPRequestHandler):
                    "model": body.get("model"), "content": [], "stop_reason": None,
                    "stop_sequence": None, "usage": usage}
         stop = "tool_use" if use_tool else "end_turn"
+        if output < self.config.output:
+            stop = "max_tokens"
         if not body.get("stream"):
             content = (dict(block, input=json.loads(deltas[0]["partial_json"])) if use_tool
                        else {"type": "text", "text": "All done."})
@@ -99,7 +108,10 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--mode", choices=("text", "tools", "task"), default="text")
+    parser.add_argument("--mode", choices=("text", "tools", "call"), default="text")
+    parser.add_argument("--call", type=json.loads, default=[], metavar="JSON",
+                        help='[{"name": TOOL, "input": {...}}, ...]')
+    parser.add_argument("--sub-call", type=json.loads, default=[], metavar="JSON")
     parser.add_argument("--output", type=int, default=7)
     parser.add_argument("--pause", type=float, default=0.05)
     parser.add_argument("--out", default="/requests")
