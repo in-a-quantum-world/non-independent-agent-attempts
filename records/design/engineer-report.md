@@ -68,72 +68,27 @@ only in `tests/preflight/test_attribution.py`, where they are invented. The
 separation follows from comparing identifiers (I), but it has not been
 observed on any host.
 
-**Why it matters here.** The proxy of the design note, section 7, is a second
+**Why it matters here.** The gateway of the design note, section 7, is a second
 container that runs during every session, and this machine is used for other
 Docker work.
 
-**Proposed test**, for `tests/accesslog/test_docker.py`. A second container
-stays alive for the whole session and reads the same file as the attempt's
-container, and one more. In `permission` mode every read must be given to the
-right container. In `notify` mode a read may be of unknown origin, but none
-of the second container's may be given to the attempt.
+**The test that closes this.** Added to the suite on the owner's word of 30
+December, after the run of section 2:
+`tests/accesslog/test_docker.py::test_two_running_containers_that_read_one_file_are_told_apart`,
+one case per monitor mode. A second container stays alive for the whole
+session and reads the same file as the attempt's container, and one more. In
+`permission` mode every read must be given to the right container. In
+`notify` mode a read may be of unknown origin, but none of the second
+container's may be given to the attempt.
 
-```python
-@pytest.mark.parametrize("mode", MODES)
-def test_two_running_containers_that_read_one_file_are_told_apart(box, mode):
-    """A second container runs for the whole session and reads the same file
-    as the attempt's container. Its reads must never count as the attempt's."""
-    from auditkit import preflight
+State: it has not run under the monitor. (T) Without root it is collected and
+skipped, and the rest of the suite is as before: 63 passed and 91 skipped in
+`tests/accesslog`, 309 passed and 34 skipped in the other directories. (T, by
+hand) The second container starts, stays alive while another runs and ends,
+is identified by the monitor's function, and is removed.
 
-    name = "accesslog-second-" + uuid.uuid4().hex[:12]
-    script = ("cat /work/note.txt /work/results/run1/deep.txt >/dev/null; "
-              "echo ready; read line")
-    second = {}
-
-    def start_second():
-        second["process"] = subprocess.Popen(
-            box.argv(script, "-i", "--name", name), stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE, text=True)
-        assert second["process"].stdout.readline() == "ready\n"
-        second["id"] = subprocess.run(
-            ["docker", "inspect", "-f", "{{.Id}}", name], check=True,
-            capture_output=True, text=True).stdout.strip()
-
-    try:
-        records = box.run("cat /work/note.txt >/dev/null", mode=mode,
-                          track_containers=True, during=start_second)
-        assert second["process"].poll() is None  # it was running throughout
-    finally:
-        subprocess.run(["docker", "rm", "-f", name], stdout=subprocess.DEVNULL,
-                       stderr=subprocess.DEVNULL)
-        if "process" in second:
-            second["process"].communicate(timeout=30)
-
-    container = box.summary["container"]
-    assert container["id"] != second["id"]
-    note_readers = {r["pid"] for r in select(records, box.note, "read")}
-    deep_readers = {r["pid"] for r in select(records, box.deep, "read")}
-    assert len(note_readers) == 2 and len(deep_readers) == 1
-    # In either mode, no read of the second container is given to the attempt.
-    assert not deep_readers & set(container["pids"])
-    assert set(box.summary["pid_containers"].values()) <= {container["id"], second["id"]}
-    result = preflight.attribute_records(records, box.summary, [str(box.deep)])
-    scored = [r for r in result["records"] if r["attempt_id"] is not None]
-    assert str(box.deep) not in {r["path"] for r in scored}
-    if mode == "permission":  # every process is identified in this mode
-        assert set(container["other_container_pids"]) == deep_readers
-        assert set(container["pids"]) == note_readers - deep_readers
-        assert result["counts"]["unknown"] == 0
-        assert {r["path"] for r in scored} == {str(box.note)}
-        assert {r["group"] for r in result["ignored_on_canary_files"]} == {"other_container"}
-```
-
-State of the proposal: it is not in the test suite and has not run, because
-the monitor needs root and nothing is to be built yet. (T, by hand, without
-the monitor) The code compiles; the second container starts, reads, stays
-alive while another container runs and ends, is identified by the monitor's
-function, and is removed. The owner decides whether it is added; it adds two
-test cases, one per monitor mode.
+This branch now holds 497 tests. If the new ones pass, the next root run on
+it prints 491 passed and 6 xfailed (I).
 
 ## 4. Harness flags
 
@@ -144,9 +99,19 @@ although `claude --help` does not list it. The check starts no session. What
 the flags do is not shown by it; the design note, section 11, says how that
 is checked without a model call.
 
-## 5. Stale statements outside this branch's request
+## 5. The key
 
-`accesslog/MECHANISMS.md` (section "Docker", "Not tested") and
-`auditkit/NOTES.md` (section 6.6) also say that cgroup version 2 and the
-systemd driver were not run. They were not changed, because the owner asked
-for a change to `accesslog/NOTES.md` only.
+(T) `records/design/key_exposure.py`, output in
+`records/design/key-exposure-output.txt`, with a made-up value. A key in an
+environment variable is shown by `docker inspect`. A key in a mounted file is
+not. `docker exec` and `docker cp` still read the file from the container that
+holds it. The design that follows from this, the tests planned for it and
+what it does not protect are in `docs/sandbox-design.md`, section 7.
+
+## 6. The three notes on the tools
+
+`accesslog/NOTES.md`, `accesslog/MECHANISMS.md` and `auditkit/NOTES.md` now
+say the same about cgroup version 2 with the systemd driver: one passing run,
+30 December 2026, with versions. The full account is in `accesslog/NOTES.md`,
+section "Second host"; the other two refer to it. These are proposed changes
+on this branch.
