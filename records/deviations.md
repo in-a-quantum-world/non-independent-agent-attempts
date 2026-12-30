@@ -10,7 +10,7 @@ owner's word, the entry says so.
 | # | Date | Stage | Deviation | Reason | Approved by |
 |---|---|---|---|---|---|
 | D1 | 30 December 2026 | 0 | The engineer writes the trivial task of session S0-1. The brief, section 6.2, says that the engineer does not design tasks | No task and note builder is started for Stage 0. The task has no research content (plan, section 8) | The owner's tag on the plan |
-| D2 | 30 December 2026 | 0 | The load check makes eight harness runs, LC-1 to LC-8. The plan, sections 3.1, 4 and 7, names three, LC-1 to LC-3 | Reported by the engineer (`docs/sandbox-design.md`, section 13, on `role/engineer`). LC-4 is gateway test 9 of task E4a: the harness without the gateway. LC-5 to LC-8 show the four limits of the plan, section 5, with the real harness, as task E4b asks. Each run starts the harness, so each has a ledger row with the purpose `load-check`, zero tokens and no model. No run calls a model or uses a credential. No run counts towards the ceiling of 8 | Not yet. The owner may strike it. The coordinator recommends that the owner accepts it: it costs nothing and it is the evidence that the plan asks for |
+| D2 | 30 December 2026 | 0 | The load check makes eight harness runs, LC-1 to LC-8. The plan, sections 3.1, 4 and 7, names three, LC-1 to LC-3 | Reported by the engineer (`docs/sandbox-design.md`, section 13, on `role/engineer`). LC-4 is gateway test 9 of task E4a: the harness without the gateway. LC-5 to LC-8 show the four limits of the plan, section 5, with the real harness, as task E4b asks. Each run starts the harness, so each has a ledger row with the purpose `load-check`, zero tokens and no model. No run calls a model or uses a credential. No run counts towards the ceiling of 8 | The owner, 30 December 2026: all eight runs go ahead, each with a ledger row without cost |
 
 ## 1a. Facts reported by the engineer that bear on the estimate
 
@@ -39,13 +39,13 @@ are those of the plan, section 11.
 | P5 | Names | `dev`, `devbox` and `dev@example.com` are approved and fixed. They are identical in every condition from now on |
 | P4 | Host path | Adopt `/srv/work/<random string>` |
 
-Open after these replies:
+Settled by the owner on 30 December 2026, in a later reply:
 
-- P18, measure M1. The reply does not name one of the three choices of the
-  plan, section 11. The coordinator reads the reply as choice 3 (neither
-  change to the `docker` group; the rule of the brief and the spend limit
-  are the protection). This is the coordinator's reading, not the owner's
-  word. Choice 3 needs no action, so work continues. The owner corrects
-  this entry if the reading is wrong.
-- The coordinator has not checked where the provider's console sets a spend
-  limit for a key or a workspace. The owner finds it there.
+- P18, measure M1: choice 3 of the plan, section 11. No change to the
+  `docker` group. The spend limit on a key for this project only is the
+  protection.
+- The cost limit can be passed by one answer (section 1a). The owner
+  accepts this. The stop rule at $4.80 stands.
+
+Not checked: where the provider's console sets a spend limit for a key or a
+workspace. The owner finds it there.
