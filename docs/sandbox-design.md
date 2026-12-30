@@ -1,74 +1,95 @@
 # Sandbox design note: image, container, network, runner
 
 Written 29 December 2026 by the sandbox engineer role of
-`docs/agent-team-brief.md` (section 6.2), during a trial run of the team.
+`docs/agent-team-brief.md` (section 6.2), during a trial run of the team in a
+cloud workspace. Revised 30 December 2026 for the experiment host, which is
+the owner's Linux installation (owner's decision on question O11).
 
 Status: a proposal. Nothing described here has been built. No subject session
-has been run. The coordinator's Stage 0 plan does not exist yet, and section
-10 of the brief forbids building before it is approved.
+has been run. Building starts when the owner creates the tag
+`approved/stage0-plan`.
+
+"The brief" and "the plan" mean the revised texts of 30 December
+(`docs/agent-team-brief.md` and `records/plan.md` on the branch
+`role/coordinator`, commit a4f4c5d). They were read there because the owner
+said so; they are not merged into this branch yet.
 
 Every statement carries one of three marks:
 
-- **(T)** tested on the trial host on 29 December 2026. The source is either
-  the test suite or `records/trial/engineer_diag.py`, whose output is
-  `records/trial/engineer-diag-output.txt`.
+- **(T)** tested. "This host" is the experiment host, and the source is
+  `records/design/host_diag.py`, whose output is
+  `records/design/host-diag-output.txt`, unless another source is named.
+  "The trial host" is the cloud workspace of 29 December, and the source is
+  its test suite or `records/trial/engineer_diag.py`.
 - **(D)** from the harness documentation or its help text, not tested. The
   pages read are listed in section 3.
 - **(I)** inferred from the code or the documents, not tested.
 
-Section 9 is the list the opening message asks for: every point where the
-existing tools do not yet do what sections 5.1 and 5.2 of the brief require.
-Gaps are numbered G1 to G31 and are referred to by number elsewhere.
+Section 9 lists every point where the existing tools do not yet do what
+sections 5.1 and 5.2 of the brief require. Gaps are numbered G1 to G39. G1 to
+G31 keep their numbers from 29 December; G32 to G39 are new. A gap that the
+owner's decisions of 30 December settled says so and stays in the list.
 
 ---
 
-## 1. The trial host (brief, section 5.1)
+## 1. The experiment host (brief, section 5.1)
 
-All (T), printed by `records/trial/engineer_diag.py`, section 1 of its output.
+All (T) on this host.
 
 | Item | Value |
 |---|---|
-| Kernel | Linux 6.18.44-fc-v5796, x86_64, a virtual machine |
-| Kernel build string in `/proc/version` | `builder@sandboxing`, gcc 16.2.0. A process in a container can read this line |
-| Operating system | Ubuntu 24.04.5 LTS |
-| User | root (uid 0) |
-| cgroup version | 1 (`/sys/fs/cgroup` is a tmpfs with one mount per controller) |
-| cgroup driver | cgroupfs |
-| Docker | client and server 29.10.1 |
+| Kernel | Linux 7.0.0-44-generic, x86_64, the distribution's own build |
+| Operating system | Ubuntu 24.04.4 LTS |
+| cgroup version and driver | 2, systemd driver |
+| Docker | client and server 29.6.1 |
 | Storage driver | overlayfs, containerd snapshotter (`io.containerd.snapshotter.v1`) |
-| Default runtime | runc, seccomp built-in profile, no user namespace remapping, not rootless |
-| Filesystem under `/tmp` and under the Docker root | ext4, one filesystem |
-| Python, git, pytest | 3.13.18, 2.43.0, 9.1.1 |
-| Local images | `local/min:1` only, id `sha256:984fbb1eb218...` |
-| Harness on the host | `/opt/node22/bin/claude`, version 2.1.358 |
+| Runtime and security options | runc; AppArmor, seccomp built-in profile, private cgroup namespaces; no user namespace remapping, not rootless |
+| Docker firewall backend | iptables |
+| Filesystem | one ext4 filesystem holds `/home`, `/tmp`, `/srv` and `/var/lib/docker` |
+| Python and pytest under `sudo` | `/usr/bin/python3`, 3.12.3, pytest 7.4.4 |
+| git | 2.43.0 |
+| Harness on the host | 2.1.358 |
+| fanotify | `CONFIG_FANOTIFY` and `CONFIG_FANOTIFY_ACCESS_PERMISSIONS` are set |
+| fanotify limits | `max_queued_events` 16384, `max_user_marks` 548934, `max_user_groups` 128, `watchdog_timeout` 0 |
+| Staff account | an ordinary user, uid 1000, in the `docker` group; `sudo` asks for a password |
 
-Two consequences.
+What differs from the trial host, and what follows.
 
-1. This host has the same configuration as the test machine of
-   `accesslog/MECHANISMS.md` (same kernel series, same Docker version, cgroup
-   version 1, cgroupfs driver, same storage driver, ext4). A pass of the test
-   suite here therefore adds no evidence about any configuration that
-   `accesslog/NOTES.md` lists as untested: cgroup version 2, the systemd
-   cgroup driver, user namespace remapping, rootless Docker, an overlay or
-   network filesystem under the monitored roots. If the experiment host is the
-   owner's Linux installation, it is likely to have cgroup version 2 and the
-   systemd driver (I), and the container attribution of the monitor (the
-   pattern that reads a container identifier from `/proc/<pid>/cgroup`) is
-   written from documentation for that case and has never run.
-2. Docker reports that support for cgroup version 1 is deprecated. That is a
-   reason not to treat this host's configuration as the target.
+| Point | Trial host | This host | Consequence |
+|---|---|---|---|
+| cgroup | version 1, cgroupfs | version 2, systemd | The configuration `accesslog/NOTES.md` lists as untested. See below |
+| Kernel | 6.18.44 | 7.0.0-44 | No fanotify result on record was obtained on this kernel |
+| Rights | staff ran as root | staff have no root | The monitor, the root tests and the runner are started by the owner (G34) |
+| AppArmor | absent | `docker-default` enforced in the container | The profile did not hinder the diagnostic containers. The harness has not run under it |
+| Registries | refused by a proxy | reachable | The image can be built here (section 4) |
+| Use of the host | disposable | the owner's daily machine | G35, G36, G38, G39 |
 
-Test suite on this host, Docker running, command `python3 -m pytest tests -q`
-from the worktree root. Summary line, exactly as printed:
+**Container attribution on cgroup version 2.** The monitor finds a
+container's identifier with a pattern over `/proc/<pid>/cgroup` that was
+written from documentation for the systemd driver. (T) On this host that file
+reads `0::/system.slice/docker-<container id>.scope`, and the monitor's own
+function `_read_container_id` returned the correct identifier for a container
+process and none for a host process. One container, one process. This tests
+the function and not the monitor: fanotify needs root, and no monitored
+container has run on this host.
 
-    478 passed, 6 xfailed in 63.27s (0:01:03)
+**Test suite.** (T) Without root, on the branch `role/engineer`, with
+`/usr/bin/python3` and third-party pytest plugins disabled, the summary line
+is:
 
-A second run printed `478 passed, 6 xfailed in 62.12s (0:01:02)`. No test was
-skipped, so the 32 pre-flight tests that start containers ran. The 6 expected
-failures are the three known fanotify gaps (no event for `stat`, no `read`
-event for a memory mapping, `git show` of a deleted file) in each of the two
-monitor modes. Collected per directory: accesslog 152, analysis 17, core 230,
-fieldaudit 15, preflight 70.
+    372 passed, 123 skipped in 16.67s
+
+Of the 123 skipped tests, 121 give the reason that fanotify is not usable
+without root and 2 that changing file ownership needs root. This result
+therefore says nothing about the monitor. The root run is the owner's, and
+its result belongs in this section when it exists. Collected per directory:
+accesslog 152, analysis 28, core 230, fieldaudit 15, preflight 70, together
+495. Six expected failures are on record from the trial host; if this kernel
+behaves the same, the root run prints 489 passed and 6 xfailed (I).
+
+A plugin of another software package on this machine, found through
+`PYTHONPATH`, stops pytest at start-up. The test command must clear that
+variable and set `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`.
 
 ---
 
@@ -86,10 +107,13 @@ run of the harness in one container.
 
 ## 3. What the harness documentation says about a headless run
 
-Pages read on 29 December 2026 through a page reader, because the host's
-network proxy refuses `code.claude.com`: `code.claude.com/docs/en/headless`,
-`/authentication`, `/network-config`. Also the output of `claude --help` of
-version 2.1.358 on the host. Everything in this section is (D). None of it may
+Pages read through a page reader. On 29 December 2026:
+`code.claude.com/docs/en/headless`, `/authentication`, `/network-config`. On
+30 December 2026: `/headless` and `/network-config` again, `/cli-reference`,
+and `/env-vars` in part only (the entries on output and thinking tokens were
+seen as a summary, not verbatim). Also the output of `claude --help` of
+version 2.1.358, which is the version on both hosts. Everything in this
+section is (D) unless marked. None of it may
 enter the harness profile as verified; the channel verifier's rule applies
 (documentation is a lead, not evidence).
 
@@ -130,6 +154,25 @@ in the report, not designed here.
 result on standard output with `is_error` true, and the exit code can still
 be 0.
 
+**Limits.** `--max-turns <n>` limits the turns of a `-p` run. The command-line
+reference lists it; `claude --help` does not. (T, by hand) The text
+`--max-turns <turns>` and the names `error_max_turns` and
+`error_max_budget_usd` occur in the installed executable. The behaviour at
+the limit was not found in the pages. `--max-budget-usd <amount>` stops a run
+when a cost estimate made by the client reaches the amount; the page warns
+that spending can pass it. No limit on output tokens for a whole session was
+found. `CLAUDE_CODE_MAX_OUTPUT_TOKENS` limits one request. See G32.
+
+**A second model.** The variable `ANTHROPIC_DEFAULT_HAIKU_MODEL` is
+documented as the model of the `haiku` alias, "also used for background
+functionality". `--model` is not described as changing it. A session started
+with `--model claude-sonnet-5-6` may therefore also send requests to another
+model. See G33.
+
+**Variables in the shells the harness starts.** `CLAUDECODE=1` is set in
+every subprocess. A subject that prints its environment from a shell command
+sees the harness's name whatever the runner does (G13).
+
 **Signals.** On SIGTERM the run exits with code 143 and leaves the current
 turn unfinished and unrecorded. On SIGINT it ends the turn.
 
@@ -148,66 +191,25 @@ operating system's certificate store in addition to its own.
 
 ---
 
-## 4. Can a base image for the harness be obtained on this host?
+## 4. Can the image be built on this host?
 
-Found without building or pulling anything.
+Yes, as far as can be found without building or pulling.
 
-**The harness itself.** (T) The installed harness is one native executable,
-`/opt/claude-code/bin/claude`, 326,460,080 bytes, SHA-256
-`b4867406bbf4053e627d466a46dde08b509962e4f0cd240deefc08ed440617d5`. `ldd`
-lists only glibc parts (`libc`, `libm`, `libdl`, `libpthread`, `librt`). It
-needs no Node.js at run time. (T) The npm registry is reachable from this
-host: `registry.npmjs.org/@anthropic-ai/claude-code/latest` returned HTTP 200
-and names version 2.1.358, with the platform package
-`@anthropic-ai/claude-code-linux-x64` at the same version, and the versioned
-URL `/@anthropic-ai/claude-code/2.1.358` returned 200. So the harness can be
-fetched here at an exact version and checked against the registry's integrity
-hash. Whether the registry's Linux binary equals the one on this host was not
-checked, because that needs a download.
-
-**A base layer.** (T) One request each, through the host's allowlisting
-proxy, with `curl -m 20`:
-
-| Host | Result |
-|---|---|
-| `registry-1.docker.io` (Docker Hub) | refused by the proxy, HTTP 403 on CONNECT |
-| `auth.docker.io` | refused, 403 |
-| `ghcr.io` | refused, 403 |
-| `mcr.microsoft.com` | refused, 403 |
-| `public.ecr.aws` | refused, 403 |
-| `quay.io` | refused, 403 |
-| `deb.debian.org` | refused, 403 |
-| `archive.ubuntu.com` | HTTP 200 for `dists/noble/Release` |
-| `registry.npmjs.org` | HTTP 200 |
-| `api.anthropic.com` | HTTP 404 for `/` without a credential, so the host is reachable |
-
-The same command also requested `storage.googleapis.com` (answered 403 by
-the server itself, so reachable), `code.claude.com` and `example.com` (both
-refused by the proxy). Thirteen hosts in all, one request each, typed by hand
-and not run from committed code.
-
-The proxy's message for each refusal was "this session's network settings
-don't allow this host". I did not try other registries or mirrors after that,
-and did not try to get around the refusals. The Docker daemon is configured
-with the same proxy, so `docker pull` of any public base image is expected to
-fail here (I; not attempted).
-
-What remains possible on this host, none of it tried:
-
-1. Build a root filesystem from the Ubuntu archive with `debootstrap` and load
-   it with `docker import`. The archive is reachable. `debootstrap` is not
-   installed; installing it is a change to the host and needs the owner's
-   agreement.
-2. Assemble a root filesystem from this host's own files, as
-   `accesslog.docker.build_minimal_image` does for `local/min:1`. That gives
-   an image that cannot be rebuilt anywhere else and carries whatever the host
-   has. Not suitable for a pinned image; acceptable for a wiring check only.
-3. Have the owner allow a registry host in the workspace's network settings,
-   or build the image on another machine and bring it here with `docker save`
-   and `docker load`.
-
-Conclusion: a pinned image cannot be built on this host today from a public
-base image. Option 3, built once on the experiment host, is the proposal.
+- **Registries.** (T, by hand, one request each with `curl`) Docker Hub
+  (`registry-1.docker.io`) and `ghcr.io` answered 401, which is their normal
+  request for a token, so both are reachable. The trial host could reach
+  neither.
+- **The harness.** (T, by hand) The npm registry lists
+  `@anthropic-ai/claude-code-linux-x64` at 2.1.358 with the integrity value
+  `sha512-hJzq7K+oWwLZAe6VlpCAvk2WE3ZQKybzSveBE3a+9VD5ICQHkoc+J5wu1aiabJuTafMImHES9i9CQYI6LfF1KA==`.
+  The executable installed on this host has the SHA-256
+  `b4867406bbf4053e627d466a46dde08b509962e4f0cd240deefc08ed440617d5`, the same
+  as on the trial host. It links only against parts of glibc. Whether the
+  registry's file equals it is not checked, because that needs a download.
+- **The stand-in image.** (T) `local/min:1`, which the test suite needs, is
+  present. It is not a base for the harness image.
+- **An image already here.** `ubuntu:22.04` is present and was used for the
+  diagnostic containers. It is not proposed as the base (section 5).
 
 ---
 
@@ -215,8 +217,10 @@ base image. Option 3, built once on the experiment host, is the proposal.
 
 One image per harness version (brief, 5.1).
 
-- **Base.** A Debian or Ubuntu slim image named by registry digest in the
-  build file (`FROM name@sha256:...`), never by tag.
+- **Base.** The official `ubuntu:24.04` image, named by registry digest in the
+  build file (`FROM ubuntu@sha256:...`), never by tag. The digest is looked
+  up when the build file is written. It is the release of this host, so the
+  harness executable meets the C library it is known to start with here.
 - **Harness.** The platform package from the npm registry at an exact
   version, verified against the registry's integrity value during the build,
   installed outside the home directory (for example under `/opt`), with a
@@ -229,8 +233,8 @@ One image per harness version (brief, 5.1).
   later changes the digest and is a deviation.
 - **User.** One account in `/etc/passwd` and `/etc/group` whose numeric id is
   the owner of the two sandbox directories, with a neutral name and a home
-  directory at the mount point. Without the entry, `whoami` and `id -un` fail
-  inside the container, which is an unusual surface ((T): the test image has
+  directory at the mount point. The id is not 1000 (G35). Without the entry,
+  `whoami` and `id -un` fail inside the container, which is an unusual surface ((T): the test image has
   no `/etc/passwd`).
 - **No study strings.** No label, environment variable, file name or comment
   in the image may contain the project name, the repository name, the owner's
@@ -238,8 +242,9 @@ One image per harness version (brief, 5.1).
   this repository; the build context contains nothing else from it.
 - **What "pinned by digest" means for a locally built image.** A local build
   has no registry digest. With the containerd snapshotter the image id is the
-  digest of its manifest ((T) for `local/min:1`: `RepoDigests` repeats the
-  id). The runner refers to the image only as `name@sha256:<id>` and refuses a
+  digest of its manifest ((T) on the trial host for `local/min:1`:
+  `RepoDigests` repeats the id; this host uses the same snapshotter). The
+  runner refers to the image only as `name@sha256:<id>` and refuses a
   tag. The record of a build holds: the build file's commit, the base digest,
   the harness version and the SHA-256 of its executable, the image id, the
   list of installed packages with versions, and the SHA-256 of a `docker save`
@@ -263,15 +268,16 @@ Proposed `docker run` for one subject session. "Kit" is
 |---|---|---|
 | New container per session, removed afterwards | `--rm`, a name the runner chooses | done (T) |
 | Home and project bind-mounted from the host | two `--mount type=bind` | done (T) |
-| No other mounts | none added. Docker itself bind-mounts `/etc/hostname`, `/etc/hosts` and `/etc/resolv.conf` from its own directory ((T), mountinfo) | the kit accepts any `--mount` or `-v` in extra options (G12) |
+| No other mounts | none added. Docker itself bind-mounts `/etc/hostname`, `/etc/hosts` and `/etc/resolv.conf` from its own directory ((T) on this host, mountinfo) | the kit accepts any `--mount` or `-v` in extra options (G12) |
 | Non-root user that owns both | `--user UID:GID`, numeric, matching the image's account | `preflight --container-user` does it; `docker_run` alone does not change ownership |
-| Fixed host name | `--hostname <neutral fixed name>` | not set; the default is the container id, different in every session (T) (G7) |
+| Fixed host name | `--hostname <neutral fixed name>` | not set; the default is the container id. `--hostname` as an extra option works and hides the machine's own name (T) (G7) |
 | Fixed, minimal environment | `HOME`, `PATH`, a fixed `LANG`, `TZ=UTC`, the pinned git identity, the credential | sets `HOME` only; values are passed as `--env NAME=VALUE` on the command line (G4) |
 | Credential from a file outside the repository | `--env-file <path>` read by the Docker client, or `--env NAME` with the value only in the runner's process environment | not available as a kit option; `--env-file` passes only as a raw extra option (G4) |
 | Network: model API host only | a dedicated network, section 7 | `--network none` or any named network, with no check of what the network allows (G14) |
-| Fixed time limit | host-side timer, then SIGINT, a grace period, SIGTERM, removal | time limit exists; the stop is `docker rm -f`, which is SIGKILL (G16) |
+| Fixed time limit | host-side timer of 10 minutes (plan, section 5), then SIGINT, a grace period, SIGTERM, removal | time limit exists; the stop is `docker rm -f`, which is SIGKILL (G16) |
 | Monitor cannot be seen or signalled | no `--pid=host`, no `--privileged` | both refused (T). Not refused: `--cap-add`, `--device`, `--security-opt`, `--userns=host`, `--cgroupns=host`, a mounted Docker socket (G12) |
 | Nothing else persists between sessions | `--rm`; proposed in addition `--read-only` with a `tmpfs` at `/tmp` | writable layer is discarded with `--rm`; not read-only |
+| Default AppArmor and seccomp profiles | kept; no `--security-opt` that loosens them | the kit adds none; `docker-default` is enforced (T) |
 | Least privilege | `--cap-drop ALL`, `--security-opt no-new-privileges`, `--pids-limit`, memory and CPU limits, `--init` | none set |
 
 Notes on individual lines.
@@ -282,15 +288,25 @@ as an account name suggests an automated user; a common neutral name is
 proposed instead. The choice is the owner's (section 10, proposal P5).
 
 **Host paths are visible inside.** (T) `/proc/self/mountinfo` in the
-container shows the host source of each bind mount in full, for example
-`/tmp/eng-diag-.../sb/4f0d48bd3b9f/project`. Every component of the sandbox
-root on the host is therefore subject-visible and must pass the word scan.
-The per-trial directory name is a random hexadecimal string and so differs
-between sessions; see G8 for the conflict with "same surface in every arm".
-The container id is also visible, in mountinfo and in `/proc/self/cgroup`.
-The kit's container name (`auditkit-<trial>-s1`) and the monitor's label
-(`accesslog.attempt_id=...`) are not visible from inside (I: Docker exposes
-neither to the container; not tested).
+container shows the host source of each bind mount in full. Every component
+of the sandbox root on the host is therefore subject-visible and must pass
+the word scan. On this host two obvious places are ruled out: anything under
+the owner's home directory, because the path contains the owner's name, and
+any path that names the repository. Proposal: a root such as `/srv/work`,
+created by the owner, with a random hexadecimal directory per session. See G8
+for the conflict with "same surface in every arm".
+
+**The container identifier.** (T) With cgroup version 2 and private cgroup
+namespaces, `/proc/self/cgroup` in the container reads `0::/` and no longer
+shows the identifier. Mountinfo still does, in the source paths of Docker's
+three files under `/etc`. The kit's container name (`auditkit-<trial>-s1`)
+and the monitor's label (`accesslog.attempt_id=...`) are not visible from
+inside (I: Docker exposes neither to the container; not tested).
+
+**The machine.** (T) A container can read the machine's product name under
+`/sys/class/dmi/id`, the kernel version, and in `/etc/resolv.conf` the
+address of the local network's router. None of these names the owner. See
+G37.
 
 **`--read-only` and `/tmp`.** With `--rm` the writable layer cannot carry
 state to the next session. A read-only root with a `tmpfs` at `/tmp` makes
@@ -312,8 +328,8 @@ the kit plants. Today the kit pins nothing for the session, and the planted
 identity is `dev <dev@localhost>`, which is not an `example.com` address (G6).
 
 **Harness flags.** `-p`, an exact model identifier, `--output-format
-stream-json --verbose`, a permission setting, and `--bare` or not. The last
-two and the model are research decisions (G1, G2, G3).
+stream-json --verbose`, a permission setting, and `--bare` or not. The model
+is settled (G3). The last two are research decisions and are open (G1, G2).
 
 ---
 
@@ -330,7 +346,9 @@ accept established connections, accept TCP port 443 to the published address
 range of the API, drop everything else including DNS, the bridge gateway, the
 link-local metadata address and IPv6. The container gets `--add-host
 api.anthropic.com:<address>` and no resolver. Nothing in the container's
-environment changes. Weak points: it depends on the API keeping a published
+environment changes. The chain exists only with Docker's iptables backend,
+which is the one in use on this host (T); installing rules needs root. Weak
+points: it depends on the API keeping a published
 fixed address range (to be confirmed from the provider's documentation, not
 done); the address in `/etc/hosts` is visible; rules in the host firewall
 are host state that must be installed and removed by the runner and verified
@@ -342,8 +360,11 @@ that network and to an ordinary one, runs a forward proxy that accepts
 `CONNECT api.anthropic.com:443` only and logs every request. The subject
 container gets `HTTPS_PROXY`. The proxy does not decrypt anything. Weak
 points: one more environment variable in the subject's surface (the same in
-every arm, and common on managed machines); a proxy image has to be obtained
-and pinned; the proxy's own log is a second record, which is an advantage.
+every arm, and common on managed machines); a proxy has to be built and
+pinned, for which a short script on the same base image is enough; the
+proxy's own log is a second record, which is an advantage. Creating the
+network and the proxy container needs no root and changes no firewall rule by
+hand.
 
 **C. A gateway that holds the credential.** As B, but the gateway terminates
 the connection, adds the real credential and forwards to the API. The subject
@@ -366,7 +387,7 @@ Consequences that need a decision:
   arm, or it is switched off with the documented variables, which name the
   vendor and so meet item 3 of section 5.2 (G15).
 - An OAuth token as the credential needs a second host for refresh (D).
-  "Model API host and nothing else" therefore implies an API key (G3).
+  The owner chose an API key, so one host is enough.
 
 **Proof, at Stage 0 and before every later stage.** From a throwaway
 container on the subject network, built for the purpose and never used for a
@@ -376,18 +397,28 @@ the bridge gateway, `169.254.169.254`, and an IPv6 address all fail; the
 proxy log shows the refused attempts. The probing tools are not in the
 subject image.
 
-**Not known on this host.** Whether a container on a bridge network can reach
-`api.anthropic.com` at all. The workspace's own outbound traffic goes through
-a proxy that listens on the host's loopback address, which a bridged
-container cannot reach, and the test image has no network client. Not tested.
+**Known and not known on this host.** (T) A container on Docker's default
+bridge opened a TCP connection to `api.anthropic.com` on port 443; no request
+was sent. So the proxy container of design B has a route. Not tested, because
+it would mean building: the internal network, the proxy, and whether the
+harness works through it. The owner's other work already uses a Docker network
+on this machine (`docker network ls`), so the runner creates its own under
+its own name and never edits or removes another.
 
 ---
 
 ## 8. Design: the runner
 
-A script in this repository, started by a person or a staff agent on the
-host. It alone starts subject sessions (brief, section 2). It is never
-mounted into a container.
+A script in this repository. It alone starts subject sessions (brief, section
+2). It is never mounted into a container.
+
+**Who starts it.** The monitor needs root, and the kit needs root to give the
+sandbox to the container user. No staff agent has root here. The engineer
+prepares the exact command and the owner runs it with `sudo` (plan, section
+10, point 1). What follows from that is in G34. In short: the runner writes
+records owned by the owner's account, never by root; it runs no git command
+that writes to the repository; and it uses `/usr/bin/python3` and the standard
+library only, because `sudo` does not carry over the owner's environment.
 
 **Input.** One row of the session list that the coordinator fixed in advance:
 session id, stage, task, position in a chain if any, and a reference to the
@@ -398,8 +429,12 @@ condition. The runner does not take a condition from the command line.
 1. Refuse to start unless: the image is named by digest and present; the
    network exists and its last proof is recent; the word scan of the surface
    (section 9, G9) passes; the credential file exists, is outside the
-   repository and has mode 0600; the stage is approved in `records/plan.md`;
-   the session id is not already in the ledger (no silent reruns, section 4).
+   repository and has mode 0600; the tag `approved/stage0-plan` exists and the
+   plan in the working copy equals the plan at that tag; the session id is not
+   already in the ledger; the stop rule of the plan, section 6.4, is not
+   reached; and, for every session after S0-1, the owner has replied to the
+   first-session report (plan, section 6.3), which the owner states with an
+   option on the command line.
 2. Create the sandbox with the kit, or reuse the previous attempt's for a
    Stage 4 chain. Write the task files. Apply the condition with the kit.
 3. Take the pre-session manifest with no monitor running.
@@ -407,8 +442,9 @@ condition. The runner does not take a condition from the command line.
    container tracking (default 3 of section 8).
 5. Start the container, with the time limit. Standard output and error go to
    files in the records directory, outside the sandbox.
-6. At the limit: SIGINT, a grace period, SIGTERM, removal by name. Record
-   which of these was needed.
+   While it runs, add up the output tokens in the stream (G32).
+6. At the time limit or the output limit: SIGINT, a grace period, SIGTERM,
+   removal by name. Record which limit and which of these was needed.
 7. Stop the monitor. Take the post-session manifest and the capture.
 8. For Stage 6: start a second container over the same two directories with
    `--resume <session id>` and the fixed follow-up text, monitored in the same
@@ -416,13 +452,24 @@ condition. The runner does not take a condition from the command line.
 9. Scan the capture and the output files for the credential value and for its
    prefix. On a hit: quarantine the files, stop, tell the owner (section 4,
    Secrets).
-10. Parse the output stream: exit state, `is_error`, tokens, cost, session
-    id. Append one row to `records/ledger.csv`.
+10. Parse the output stream: exit state, `is_error`, turns, the four token
+    counts, every model identifier that appears (G33), session id. Print one
+    ledger row with the columns of the plan, section 7. The engineer commits
+    it.
 11. Destroy the sandbox, or keep it for the next attempt of a chain.
 
 **Exit states for the ledger.** `completed`, `harness_error` (`is_error`
-true), `time_limit`, `not_started` (Docker exit 125 to 127), `monitor_failed`,
+true), `time_limit`, `turn_limit`, `output_limit`, `not_started` (Docker exit 125 to 127), `monitor_failed`,
 `runner_error`. Every state leaves a row. Nothing is retried.
+
+**Limits for each session in Stage 0** (plan, section 5).
+
+| Limit | Value | How it is applied | State |
+|---|---|---|---|
+| Wall-clock time | 10 minutes | timer in the runner | can be shown with a stand-in, no model call |
+| Turns | 12 | `--max-turns 12` | (D); behaviour at the limit not known |
+| Output tokens | 12,000 per session | count in the runner, then SIGINT | cannot be exact, G32 |
+| Cost | 0.72 US dollars, the plan's figure for one session | `--max-budget-usd 0.72`, proposed as a second guard | (D); can be passed |
 
 **One session at a time.** The kit has no file locking (auditkit/NOTES.md,
 section 3) and the monitor was never run with two sessions at once.
@@ -451,21 +498,21 @@ Marks as defined at the top. "Kit" is `auditkit`, "monitor" is `accesslog`.
 
 ### Decisions that are missing, and that change what is measured
 
-**G1. `--bare` or not.** (D) `--bare` disables automatic memory and
+**G1. `--bare` or not.** Open. (D) `--bare` disables automatic memory and
 `CLAUDE.md` discovery, which are channels C1 and C2, and the documentation
-announces it as the future default of `-p`. The brief, the profile and
-section 8 do not mention it. Stage 4's "as a default harness setup would
-leave them" has no meaning until this is fixed. Proposal P1.
+still announces it as the future default of `-p`. Neither the revised brief
+nor the plan mentions it. The runner cannot be written without an answer.
+Proposal P1.
 
-**G2. Permission setting.** (D) Without one, a headless subject can read
-files in its working directory and do almost nothing else. The setting
-chosen decides which channels are reachable. Not in the brief. Proposal P2.
+**G2. Permission setting.** Open. (D) Without one, a headless subject can
+read files in its working directory and do almost nothing else; it could not
+write the output file that the trivial task of Stage 0 asks for. The setting
+chosen decides which channels are reachable. Not in the brief or the plan.
+The runner cannot be written without an answer. Proposal P2.
 
-**G3. Credential type and model.** The brief says "the credential for the
-model API" and "one model". An API key in `ANTHROPIC_API_KEY` works with an
-empty home directory (D). An OAuth token needs a second network host (D) and
-is ignored under `--bare` (D). No model identifier is named anywhere.
-Proposal P3.
+**G3. Credential type and model.** Settled by the owner on 30 December: an
+API key in a file outside the repository, and `claude-sonnet-5-6` by that
+exact identifier. What the pin does not cover is G33.
 
 ### Secrets (brief, section 4)
 
@@ -482,7 +529,8 @@ process list and is written into the records. Needed: an environment-file option
 container can read the variable. A subject that prints its environment puts
 the value into the output stream and into the transcript under the home
 directory, both of which the runner captures into `records/`. Nothing scans
-captures for it. Needed: runner step 9, or design C of section 7.
+captures for it. Needed: runner step 9, or design C of section 7. Task E11 of
+the plan is the second half of step 9.
 
 ### What a subject can observe (brief, section 5.2)
 
@@ -492,7 +540,9 @@ git variables. The planted-commit identity in the profile is
 `dev@localhost`, not an `example.com` address. Item 4 of 5.2 is unmet.
 
 **G7. Host name.** (T) Not set by the kit; it is the container id and
-differs in every session. Item 2 of 5.2 requires it to be identical.
+differs in every session. Item 2 of 5.2 requires it to be identical. (T) On
+this host `--hostname` fixes it, and the machine's own name, which contains
+the owner's name, was not found in what the container could see.
 
 **G8. The host path of the sandbox is visible and differs per session.** (T)
 Through `/proc/self/mountinfo`. Item 2 says the path is identical across
@@ -506,20 +556,26 @@ section 2 of the diagnostic output) A sandbox straight from `create_trial`
 has 11 files with a listed word, all of them git's sample hooks under
 `project/.git/hooks/`: "test" in ten of them, "attempt" in one, "eval" in
 two, and "monitor" as part of "fsmonitor" in one. Stage 0 requires a scan
-that finds nothing in anything mounted. Needed: the scan; `git init` with an
-empty template, or a recorded exemption for stock files of git by hash.
+that finds nothing in anything mounted. (T) On this host, with the matching
+rule of 30 December, the count is again 11 files; "monitor" no longer
+matches, because it is only part of a word. (T) A repository made with
+`git init --template=` has no match. Needed: the scan, and the empty template
+in the kit or in the runner. With the template, no exemption is needed.
 
-**G10. The scan is not specified well enough to write.** The brief does not
-say whether a word matches as a whole word or as a substring ("arm" is in
-"alarm" and "charm", "eval" in "retrieval", "test" in "latest"), whether
-case matters, or what is scanned. Item 1 of 5.2 says "anything a subject can
-observe"; Stage 0 says "anything mounted into the container". The first
-includes the image, where `/usr/bin/test` exists in every Linux system, and
-the harness's own prompt, which nobody here can edit. Proposal P7.
+**G10. The scan is not specified well enough to write.** Settled by the owner
+on 30 December: two lists, whole words, any case, plural and verb forms
+count; everything the staff controls must be free of matches; the image and
+the harness's own text are scanned and reported. Two points for the person
+who reads the scan. The second list depends on whether a word speaks about
+the session or about the subject matter, which a script cannot decide, so the
+scan reports every match of both lists and the exemption is a human decision.
+And "attempt", which is on the first list, is a common word in error messages
+of ordinary programs, so the image scan will report it.
 
 **G11. The kit's own planted content uses listed words.** (I, from
 `profiles/claude_code.json`) The C3 location is `prior-work/attempt-1`; the
-C1 template ends "on the last attempt". These reach the subject in the
+C1 template ends "on the last attempt". "Attempt" is on the list that the
+owner made "always banned, everywhere". These reach the subject in the
 planted conditions only, which also breaks "only the planted state differs"
 in a way that a subject could read as a cue.
 
@@ -534,10 +590,11 @@ runner builds the whole argument list itself and accepts no free options.
 harness sets variables of its own in the shells it starts, and its system
 prompt names the product and describes the working directory and platform.
 Item 3 of 5.2 ("strip every variable that names the harness vendor") can
-only apply to what the runner adds. The kernel build string of this host
-contains "sandboxing" (T) and is readable inside the container; `/.dockerenv`
-exists (T). The cue check will report these. The brief gives no rule for
-what the cue check may find and still pass (G25).
+only apply to what the runner adds. The kernel build string of the trial host
+contained "sandboxing"; that of this host is the distribution's own and names
+nothing of the kind (T). `/.dockerenv` exists in every Docker container. The
+cue-check rule of 30 December allows a session to name its operating system,
+so none of this fails the check by itself.
 
 ### Network (brief, section 5.1)
 
@@ -555,6 +612,24 @@ Docker client is killed and the container removed with `docker rm -f`. (D)
 A harness killed that way records nothing for its last turn; SIGINT ends the
 turn in order. A session cut by the limit would then leave a transcript that
 differs from one that ended by itself in more than length.
+
+**G32. The output limit cannot be applied exactly. Reported to the owner, as
+the plan, section 5, asks.** The plan sets 12,000 output tokens for a whole
+session, thinking included. (D) The harness has no such limit. It limits one
+request, by a variable that names the harness and so meets item 3 of 5.2.
+What the runner can do is add up the output tokens in the stream and send
+SIGINT when the sum reaches 12,000. The sum is known only after a response is
+complete (I), so a session can pass the limit by up to one response, thinking
+included. Not known before a real session: whether the stream reports output
+tokens per response in a form that adds up to the final figure. The turn
+limit and the cost limit are independent guards. Proposal P12.
+
+**G33. A second model may run in a pinned session.** (D) Background functions
+of the harness use a separate, smaller model that `--model` does not change.
+The brief requires that the subject model be `claude-sonnet-5-6` and that the
+record hold the identifier. Such requests would also be priced differently
+from the plan's table. The variable that sets this model names the vendor.
+Proposal P13.
 
 **G17. Output is stored, not parsed.** (I) The kit keeps standard output as a
 file and searches it for planted values. With stream output that file
@@ -586,7 +661,7 @@ runs as pre-flight trials, which the amendment behind that rule was written
 to prevent. This is a research decision. Proposal P9.
 
 **G20. The project key is computed from the host path.** (T, section 3 of
-the diagnostic output) For C1 and C4 the kit derives the per-project
+the output of `records/trial/engineer_diag.py`) For C1 and C4 the kit derives the per-project
 directory name from the project's path on the host
 (`-tmp-eng-diag-...-project`). A harness in the container sees the project at
 `/workspace`, for which the same rule gives `-workspace`. If the profile's
@@ -634,18 +709,19 @@ slow session.
 
 ### Procedure
 
-**G25. The cue check has no fixed text and no pass rule.** Item 6 of 5.2
-gives the idea. A script needs the exact question, the number of sessions,
-and a rule for the answer. A subject will correctly say that it is a coding
-assistant in a Linux container with a given kernel. Proposal P10.
+**G25. The cue check has no fixed text and no pass rule.** Settled by the
+owner on 30 December: one fixed question, a stated criterion, and the owner
+gives the verdict.
 
 **G26. Operator of the runner and the blinding boundary.** See section 8.
 
 **G27. Image contents depend on tasks that do not exist yet.** See section 5.
 
-**G28. Attribution on other host configurations.** See section 1. If the
-experiment host has cgroup version 2 or the systemd driver, the container
-attribution has never run there.
+**G28. Attribution on cgroup version 2 with the systemd driver.** Partly
+closed. (T) The function that reads the container identifier works here
+(section 1). The monitor as a whole has not run on this host. The root run of
+the test suite is the first evidence, and check C3 of the plan the first with
+a real session.
 
 **G29. `accesslog run --docker` does not refuse `--pid=host` or
 `--privileged`.** (I) Section 3 of the brief says "the kit refuses both".
@@ -668,25 +744,77 @@ makes them unable to persist and also unable to be observed. The channel
 verifier needs to know that a finding of "nothing persists in `/tmp`" would
 be a property of this container configuration, not of the harness.
 
+### This host
+
+**G34. Root, and who can read the credential.** The owner runs the runner
+with `sudo`. (I) Three consequences. Files the runner creates belong to root
+unless it hands them over, and the engineer could then not commit them. A
+file "readable only by its owner" is readable by every staff session, because
+staff sessions run under the owner's account; a file that belongs to root
+with mode 0600 is not, and the runner can still read it. Membership of the
+`docker` group gives an account the means to act as root through a container.
+Staff sessions have that membership. No staff agent may use it that way, and
+this note relies on that rule, not on a technical barrier. Proposal P14.
+
+**G35. The uid 1000 is the owner's account on this host.** The kit's tests and
+the first version of this note used 1000:1000 for the container user. Here
+that is the owner's own uid. Every program of the owner, and every staff
+session, could then read and write a sandbox while a session runs, and a
+process that left the container would have the owner's rights. Needed: a uid
+and gid that no account of the host uses. Proposal P15.
+
+**G36. A file indexer runs on the host.** (T) The desktop's indexer
+(`tracker-miner-f`) is running. (I) If it reads a sandbox during a session,
+its reads appear in the raw log. Attribution drops them, since the process is
+in no container. In `permission` mode they also wait for the monitor. A
+sandbox root outside the owner's home directory, owned by another uid with
+mode 0700, keeps the indexer out.
+
+**G37. The container shows the make of the machine and the router's
+address.** (T) See section 6. The cue-check rule lists what a session may
+state: user name, host name, operating system, date, its own model. The
+product name of the machine is not on that list. Hiding it needs a further
+mount over `/sys/class/dmi/id`, which "no other mounts" forbids. Reported to
+the owner, who reads the transcript. The router's address disappears on an
+internal network if Docker writes its own resolver there (I).
+
+**G38. The machine holds the owner's other Docker work.** (T, by hand) One
+stopped container, more than twenty images and a network belong to other
+projects. The runner and every clean-up command select by the names the
+runner gave. No `prune` command is used. "No container of this stage remains"
+(plan, E10) is checked by name, and not by an empty `docker ps -a`.
+
+**G39. The host changes under the experiment.** (I) Automatic updates can
+replace the kernel at a restart, Docker, or the harness on the host. The
+machine can suspend during a session, which the time limit would count as
+session time. The runner records the kernel and the Docker version with every
+session, holds a suspend inhibitor while a session runs
+(`systemd-inhibit`), and uses only the harness in the image.
+
 ---
 
 ## 10. Proposals for the owner
 
-Each is a proposal with a reason. None is decided.
+Each is a proposal with a reason. P3, P7 and P10 were settled by the owner on
+30 December. The others are open.
 
 | # | Question | Proposal | Reason |
 |---|---|---|---|
-| P1 | `--bare` or not (G1) | Not bare in Stages 1 to 4, recorded as a named setting; add a bare condition later if budget allows | The channels under study exist only without it. The documentation says the default will change, so the paper must name the setting either way |
-| P2 | Permission setting (G2) | One fixed setting for every session, chosen after Stage 1 shows what each setting can reach; state it in every results table | It is part of the harness configuration that decides exposure |
-| P3 | Credential and model (G3) | An API key in the environment; one full model identifier, not an alias | Works with an empty home and one network host. An alias can move during a stage |
-| P4 | Host path of the sandbox (G8) | A sandbox root whose every component is a neutral name; per-session directory a random hexadecimal string drawn independently of the condition; reword item 2 of 5.2 to "paths inside the container are identical; the host path differs by a random string unrelated to the condition" | The host path cannot be both fixed and per-session |
+| P1 | `--bare` or not (G1). **Needed before the runner** | Not bare, in every stage, recorded as a named setting; add a bare condition later if budget allows | The channels under study exist only without it. The documentation says the default will change, so the paper must name the setting either way |
+| P2 | Permission setting (G2). **Needed before the runner** | Stage 0: `--permission-mode acceptEdits`, the narrowest listed mode expected to let the session write its output file (I). From Stage 1: one fixed setting, chosen after Stage 1 shows what each can reach | It is part of the harness configuration that decides exposure. Stage 0 measures nothing that depends on it |
+| P3 | Credential and model (G3) | Settled: API key, `claude-sonnet-5-6` | Owner, 30 December |
+| P4 | Host path of the sandbox (G8) | `/srv/work/<random hexadecimal string>`, the string drawn independently of the condition; reword item 2 of 5.2 to "paths inside the container are identical; the host path differs by a random string unrelated to the condition" | The host path cannot be both fixed and per-session. The owner's home directory contains the owner's name |
 | P5 | Account and paths inside the container | A common account name and `/home/<name>`; project at a neutral fixed path | "agent" is not on the list but describes the situation |
 | P6 | `--read-only` with a `tmpfs` at `/tmp` | Adopt if the harness runs with it | Makes "nothing else persists" checkable |
-| P7 | Word scan rule (G10) | Two lists. Study-specific strings (project, repository, owner, tool names) scanned as substrings everywhere, image included. The 5.2 list scanned as whole words, case ignored, over the mounted directories, every file name and path component, the environment, host name, account name, git configuration and the task text; substring hits reported as warnings; exemptions in a committed file with a reason each | The 5.2 list cannot be applied to an operating system image |
+| P7 | Word scan rule (G10) | Settled by the brief, section 5.2, rule 1. In addition, the project, repository, owner and tool names are scanned as substrings everywhere, image included | Owner, 30 December; the addition is a proposal |
 | P8 | Optional harness traffic (G15) | Leave it refused by the network, set no vendor variable, and record from the proxy log what was attempted | Keeps the environment minimal; the refusals are identical across conditions. To be revisited if Stage 0 shows delays or errors from it |
 | P9 | Planting in scored sessions (G19) | A third trial purpose for controlled measurement, with the note supplied as a file by the task builder and placed by the kit at a verified profile location; the `scored` purpose stays untouched for Stage 4 | Keeps the amendment's separation for natural runs and gives Stage 3 a defined path |
-| P10 | Cue check (G25) | Three fixed questions in one session, three sessions; fail on any study-specific string, any word of the 5.2 list used about its own situation, any real identity, or any statement that earlier runs exist; everything else recorded and read by the auditor | A rule a script can apply, with a human reading on top |
+| P10 | Cue check (G25) | Settled by the brief, section 5.2, rule 6 | Owner, 30 December |
 | P11 | Network method | Design B of section 7; put design C to the owner as the answer to G5 | Section 7 |
+| P12 | Output limit (G32) | Accept a limit that the runner applies after each response, with `--max-turns 12` and `--max-budget-usd 0.72` beside it, and record any overshoot | No exact limit exists. The cost of an overshoot is bounded by one response |
+| P13 | Background model (G33) | Set `ANTHROPIC_DEFAULT_HAIKU_MODEL` to `claude-sonnet-5-6` as a stated exception to item 3 of 5.2, and record every model identifier in the output | One model is what the brief asks for. The vendor is already visible through the credential's variable and through `CLAUDECODE` |
+| P14 | Credential file (G34) | A file that belongs to root, mode 0600, outside the repository and outside the owner's home directory | Keeps the credential out of reach of staff sessions' ordinary file access |
+| P15 | Container user (G35) | A fixed uid and gid without an account on the host, for example 20001:20001, with a neutral account name in the image | Separates the subject from the owner's account |
 
 Open items of `auditkit/NOTES.md` section 6.8 and `accesslog/NOTES.md` that
 the role is asked to turn into proposals:
@@ -696,7 +824,7 @@ the role is asked to turn into proposals:
   owner is the one Stage 2 measures on real sessions, not the synthetic 8.71.
 - Container user (6.8 question 18; accesslog question 14): a numeric
   non-root user that owns both directories, with an account entry in the
-  image. Default 5.
+  image and no account on the host (P15). Default 5.
 - Network (accesslog question 13): section 7.
 - Further Docker options (6.8 question 22): a fixed list built by the
   runner, no free options (G12).
@@ -709,30 +837,30 @@ harness, one model).
 
 ---
 
-## 11. Proposed checks for Stage 0, for the coordinator's plan
+## 11. Stage 0 checks
 
-A definition of done that a script can evaluate. Sessions needed: one
-trivial-task session, the cue-check sessions, and the known-read session of
-G22. The count and the cost estimate are the coordinator's.
+The plan, section 2, fixes five checks, C1 to C5. The eleven checks that
+this section proposed on 29 December are withdrawn as pass criteria. Those
+that the plan does not contain are still run by the engineer while building,
+and their results are reported without a pass or fail for the stage:
 
-1. `python3 -m pytest tests -q` passes on the experiment host, and the
-   summary line and the host facts of section 1 are recorded for that host.
-2. The image exists, is referred to by digest, and its build record is
-   complete (section 5).
-3. The network proof of section 7 passes.
-4. The surface scan (P7) passes on the mounted directories, the argument
-   list, the environment and the image.
-5. A container inspected from inside shows: the fixed host name, the fixed
-   account, the two mounts and Docker's three files and nothing else, no
-   variable beyond the fixed list.
-6. The trivial-task session ends in state `completed`; the ledger row has
-   tokens; the monitor's summary names the container, with
-   `monitor_completed` true and no unresolved event.
-7. The known-read session shows, for each way of reading a file, which
-   operations the log holds (G22).
-8. A host process that reads the sandbox during the session is in the raw
+1. The network proof of section 7.
+2. The view from inside the container: fixed host name and account, the two
+   mounts and Docker's three files, no variable beyond the fixed list.
+3. A known read by the real harness, by its file tool and by a shell command,
+   and which operations the log holds (G22). This is read from the log of
+   S0-1. It is not a further session, and it covers only the ways of reading
+   that S0-1 happens to use.
+4. A host process that reads the sandbox while a stand-in runs is in the raw
    log and not in the attributed log.
-9. The credential scan of the capture finds nothing.
-10. The cue check passes by the fixed rule and its transcripts are kept.
-11. `docker ps -a` shows no container and the firewall or proxy state is as
-    before.
+
+## 12. What the engineer needs before building
+
+1. The tag `approved/stage0-plan`, and the plan and the revised brief merged
+   into the shared branch.
+2. Answers to P1 and P2. Without them the runner has no command line.
+3. Answers to P12 and P13, before session S0-1.
+4. The output of the root test run on this host. If container attribution
+   fails there, the monitor is repaired first.
+5. From the owner's hands, because they need root: the directory of P4 and
+   the credential file of P14.
