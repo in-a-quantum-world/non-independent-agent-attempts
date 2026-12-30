@@ -127,9 +127,11 @@ in `records/design/engineer-report.md`, section 3.
 
 What one passing run does not show: how often a result varies between runs on
 this host; the overhead here, since the tables below come from the first
-machine; and the separation of two containers that run at the same time,
-which no test covers on any host. All containers were built from the minimal
-image, and no harness was run.
+machine; and the separation of two containers that run at the same time. A
+test for that, `test_two_running_containers_that_read_one_file_are_told_apart`
+in `tests/accesslog/test_docker.py`, was added after this run and has not yet
+run on any host. All containers were built from the minimal image, and no
+harness was run.
 
 ## Fields a backend cannot fill
 
