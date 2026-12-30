@@ -80,6 +80,28 @@ word. The coordinator read the texts and ran nothing.
 | P20 | The harness command gets `--tools Read,Edit,Write,Bash`. The engineer's test showed that `--allowedTools` alone does not restrict: the harness offered 12 tools, and `Agent` and `ScheduleWakeup` ran without approval | Already in `runner/session.py`. Not accepted | Adopt for Stage 0. Sub-agents make cost and the access log harder to bound. Decide again before a stage that studies skills or sub-agents as channels |
 | P21 | Drop `--max-budget-usd`. With it the harness writes "USD budget: $0/$0.72; $0.72 remaining" into the subject's prompt at every turn | Not done; the option is still passed | Adopt, but only together with P19. Without P19 the option is one of the two money guards |
 
+Settled by the owner on 30 December 2026, after the table above:
+
+- P19: accepted. The gateway applies the hard limits.
+- P20: accepted for Stage 0. It is decided again before any stage that
+  studies skills, commands or sub-agents.
+- P21: accepted. `--max-budget-usd` is dropped.
+
+These three are deviation D4.
+
+| # | Date | Stage | Deviation | Reason | Approved by |
+|---|---|---|---|---|---|
+| D4 | 30 December 2026 | 0 | The harness command of the plan, section 5, gets `--tools Read,Edit,Write,Bash` and loses `--max-budget-usd 0.72`. The gateway lowers `max_tokens` and refuses a request that could carry a session past 12,000 output tokens or 0.90 US dollars, input included. The session ceiling is 8 again, in place of the 3 of D3. The money ceiling of 7.20 and the stop at 5.76 of D3 are unchanged | With the gateway's limits the worst case is 0.90 for a session and 7.20 for 8, which fits the owner's rule of D3. The budget option put a budget line into the subject's prompt at every turn. The approved tool list alone did not restrict the tools | The owner, 30 December 2026 |
+
+Worst case under D4 (estimate): 8 x 0.90 = 7.20 US dollars. The stop at
+5.76 is reached after 6 worst-case sessions (5.40) at the latest by the
+seventh. The session ceiling applies once the engineer's committed code
+holds P19 and P21 and the owner has rerun the checks that the changes touch.
+
+Project path. The owner confirmed `/srv/project`, as in the tagged plan. An
+earlier text of the coordinator named `/home/dev/project`. That was wrong;
+the plan was corrected in commit `4483e79`, before the tag.
+
 ## 2. Repeat sessions
 
 None. No subject session has run.
