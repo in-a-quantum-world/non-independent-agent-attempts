@@ -150,3 +150,15 @@ workspace. The owner finds it there.
   coordinator gave the owner commands that read the key from the keyboard
   into a file of root with mode 0600, outside the repository. The
   coordinator did not see the key.
+- Start of S0-1, a correction. The coordinator's start command to the owner
+  left out action W8 of the plan (a root-owned copy of the runner and the
+  gateway, made from a commit that the owner has read) and named the
+  `stage0` checkout as `--repo`. The engineer reported both. The
+  coordinator withdrew that command. Settled by the coordinator as a matter
+  of layout: every Stage 0 session uses one `--repo`, the engineer's working
+  copy, so that one ledger feeds the stop rule and the engineer commits the
+  records on `role/engineer`. The start command is the engineer's.
+- Reported by the engineer: the evidence of the owner's root runs is
+  committed at `020f619` and `bd83af0` on `role/engineer`. Step 1 (the test
+  suite) was not rerun after the change of the gateway; `auditkit/`,
+  `accesslog/` and `runner/` are unchanged since `e449352`.
