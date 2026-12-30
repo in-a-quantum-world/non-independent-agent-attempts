@@ -979,7 +979,7 @@ it says "Settled". The others are open.
 | P15 | Container user (G35) | Settled: 20001:20001 | Owner, 30 December |
 | P16 | Does the load check of section 11 count as subject sessions? | Settled: no. It has ledger rows marked as a zero-cost check | Owner, 30 December |
 | P17 | `ANTHROPIC_BASE_URL` in the session container | Named exception E2, identical in every condition | The gateway cannot be used without it. The vendor's name is already in two other variables |
-| P18 | Protection of the key against the `docker` group | M1, M2 and M3 of section 7; M2 in any case | The gateway alone does not give it |
+| P18 | Protection of the key against the `docker` group | Settled: M2 and M3 of section 7, not M1. No change to the `docker` group. The spend limit on a key made for this project is the real protection; a staff session could still read the key from the running gateway | Owner, 30 December |
 
 Open items of `auditkit/NOTES.md` section 6.8 and `accesslog/NOTES.md` that
 the role is asked to turn into proposals:
@@ -1131,10 +1131,12 @@ Differences from the design, and facts found while building:
   the stand-in, before the real key exists.
 - **The load check makes eight runs, not three**: LC-4 without the gateway
   (gateway test 9), and LC-5 to LC-8 for the four limits. The plan, section
-  7, names LC-1 to LC-3 only.
+  7, names LC-1 to LC-3 only. The owner accepted all eight on 30 December
+  (deviation D2).
 - **The output and cost limits are passed by one answer** before they act, as
   expected (G32). With answers that claim 5,000 output tokens the session
-  stopped at 15,000.
+  stopped at 15,000. The owner accepted this for the cost limit too on 30
+  December; the stop rule at 4.80 US dollars stands.
 
 What has not run yet, because it needs root: the monitor together with the
 real harness, the key file of root, the account 20001 as owner of the two
