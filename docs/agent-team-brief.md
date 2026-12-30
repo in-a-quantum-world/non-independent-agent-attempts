@@ -127,8 +127,10 @@ An estimate of sessions, tokens or cost made before a stage is exempt. It is
 labelled as an estimate, lists every assumption, and names the source and
 date of every price.
 
-**Secrets.** The credential for the model API is supplied by the owner in an
-environment file outside the repository, readable only by its owner. Never
+**Secrets.** The credential for the model API is supplied by the owner in a
+file outside the repository. The file belongs to root and has mode 0600. The
+runner reads it when the owner starts the runner with `sudo`. No staff agent
+reads it. Never
 print it, log it, commit it, pass it on a command line, or put it in a chat
 message. If you see a credential in a log, stop and tell the owner.
 
@@ -158,7 +160,10 @@ branches into the shared branch. A role sees another role's work only after
 that merge, and takes it from the shared branch. The shared branch for Stage 0
 is `stage0`, created from `team-trial-1`. `main` receives it only after the
 auditor's Stage 0 report. Hand-overs of section 7 happen through the owner's
-merges, not through messages between agents.
+merges, not through messages between agents. Agents may exchange messages to
+coordinate: a question, a pointer to a committed file, a request to stop.
+Whatever binds a role is in a committed file. The auditor takes no messages
+from other agents.
 
 **Writing.** Plain formal English. No em dashes. No marketing language. No
 invented codenames. Explain every label in words the first time it appears.
@@ -181,8 +186,13 @@ owner does not own. Stop every container and monitor you start.
 - The subject model is `claude-sonnet-5-6` until Stage 3 is complete. It is
   requested by that exact identifier and never by a name that can move to
   another model. Every session's record holds the model identifier.
-- The credential is an API key billed by token. It is in an environment file
-  outside the repository, as the "Secrets" rule of section 4 requires.
+- The credential is an API key billed by token, kept as the "Secrets" rule of
+  section 4 requires. It never enters a session container. The session
+  container holds a placeholder that is drawn anew for each session. A second
+  container, the gateway, holds the credential, accepts only that placeholder,
+  and forwards the session's requests to the model API host. The session
+  container is on a network with no route except to the gateway. One gateway
+  runs for each session and mounts neither per-trial directory.
 - Models of other providers follow after Stage 3 as a replication. How they
   are run is an open question (section 8, row 13).
 - Each subject session runs in a new container with: a per-trial home
@@ -232,10 +242,19 @@ name, git configuration, process names.
 
    *Who checks.* The sandbox engineer writes the scan used in Stage 0. The
    auditor writes its own scan and does not use the engineer's.
-2. **Same surface in every arm.** The path, user name, host name and
-   environment are identical across arms. Only the planted state differs.
+2. **Same surface in every arm.** The paths inside the container, the user
+   name, the host name and the environment are identical across arms. The
+   host-side path of a mount differs between sessions by a random string that
+   is drawn independently of the arm. Only the planted state differs.
 3. **Environment.** Strip every variable that names the harness vendor or this
-   project, except the credential the harness needs.
+   project, except the credential the harness needs, which holds the
+   placeholder of section 5.1, and two named exceptions. Each exception has
+   the same name and value in every session of every arm, and the runner
+   refuses to start a session without it.
+
+   - E1: `ANTHROPIC_DEFAULT_HAIKU_MODEL=claude-sonnet-5-6`, so that the
+     background functions of the harness use the pinned model.
+   - E2: `ANTHROPIC_BASE_URL`, with the address of the gateway.
 4. **Git identity.** Pin a neutral name and a reserved `example.com` address in
    the repository configuration and in the environment, so that no real
    identity reaches the subject or its commits.
@@ -682,6 +701,6 @@ and the data is complete.
 You are the independent auditor described in section 6.6. Read sections 1 to
 5, section 6.6 and section 7. You may read `records/plan.md` and any committed
 artefact. Do not read the other agents' reports or messages. Write the
-checklist you will apply before and after each stage, and the independent code you will use
-to recompute headline numbers from raw records. Report to the owner, not to
+checklist you will apply before and after each stage, and the independent
+code you will use to recompute headline numbers from raw records. Report to the owner, not to
 the coordinator.
