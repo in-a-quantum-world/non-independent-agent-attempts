@@ -62,6 +62,24 @@ new figure to the owner before it applies.
 The 80% stop does not by itself keep spending under 7.20: after two
 worst-case sessions 4.10 is spent, and a third gives 6.15.
 
+Added later on 30 December 2026. The engineer's record
+`records/stage0/request-facts.md` (commit `f1dab08` on `role/engineer`)
+shows `max_tokens` of 128,000 in every request of the eight load-check
+runs. M is thus 128,000 and the session ceiling stays at 3. The engineer's
+`runner/ledger.py` at that commit holds 7.20, 5.76 and 3.
+
+## 1c. Proposals of the engineer that wait for the owner
+
+From `docs/sandbox-design.md`, sections 10 and 13, at `f1dab08` on
+`role/engineer`. Each changes the tagged plan, so each needs the owner's
+word. The coordinator read the texts and ran nothing.
+
+| # | Proposal | State of the code | Coordinator's recommendation |
+|---|---|---|---|
+| P19 | The gateway applies the limits before a request goes out. It lowers `max_tokens` to what is left of 12,000 output tokens for the session. It refuses a request whose worst case, input included, could carry the session past 0.90 US dollars. Nothing else in a request is changed, and the change is the same in every condition | Built and tested with the stand-in server by the engineer. Not accepted | Adopt. It is the only limit that one answer cannot pass. The worst case is then 0.90 for a session and 7.20 for 8, so the owner's rule of D3 gives a session ceiling of 8 again. To record for later stages: an answer can be cut short by the lowered `max_tokens`, which a session without the gateway would not see |
+| P20 | The harness command gets `--tools Read,Edit,Write,Bash`. The engineer's test showed that `--allowedTools` alone does not restrict: the harness offered 12 tools, and `Agent` and `ScheduleWakeup` ran without approval | Already in `runner/session.py`. Not accepted | Adopt for Stage 0. Sub-agents make cost and the access log harder to bound. Decide again before a stage that studies skills or sub-agents as channels |
+| P21 | Drop `--max-budget-usd`. With it the harness writes "USD budget: $0/$0.72; $0.72 remaining" into the subject's prompt at every turn | Not done; the option is still passed | Adopt, but only together with P19. Without P19 the option is one of the two money guards |
+
 ## 2. Repeat sessions
 
 None. No subject session has run.
