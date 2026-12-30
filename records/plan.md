@@ -50,12 +50,12 @@ All were given by the owner on 30 December 2026.
 | Branches | One branch and working copy per role. The owner merges into `stage0`. `main` receives `stage0` only after the auditor's Stage 0 report |
 | Harness command (reported by the engineer) | Without `--bare`. Permission setting `acceptEdits` with the list `Read,Edit,Write,Bash` for Stage 0 |
 | Trivial task (reported by the engineer) | It contains one shell command |
-| Load check (reported by the engineer) | The engineer runs it before S0-1. Its runs call no model and are not subject sessions |
+| Load check (reported by the engineer) | It does not count towards the 8 sessions and has a ledger row marked as a check without cost. That it runs before S0-1, in three runs with the identifiers of section 7, is the engineer's proposal |
 | Background model (reported by the engineer) | Exception E1 of the brief, section 5.2, rule 3 |
 | Output cap (reported by the engineer) | Applied after each response, so one response can pass it. Accepted |
 | Credential file (reported by the engineer) | Owned by root, mode 0600, read by the runner under `sudo`, never by a staff agent |
 | Container user (reported by the engineer) | Numeric user and group 20001 |
-| Network (reported by the engineer) | A rule against inspecting containers is not enough to protect the key. The engineer designed a gateway for this; see section 11 |
+| Network (reported by the engineer) | A rule is not enough to protect the key. The session container gets a dummy key and points at a proxy. The proxy adds the real key, read from the root-only file, which is mounted as a file and is never an environment variable. `docker inspect` on either container must show no key. The owner asked for a written design and a list of tests, not a build. The details of the design are the engineer's and are not approved; see section 11 |
 
 Defaults of the brief, section 8, that this plan relies on: 3 (permission mode
 for the monitor), 4 in its first half (reads count as exposure), 5 (non-root
@@ -119,7 +119,7 @@ subject session in Stage 0.
 |---|---|---|
 | U1 | Check each of C1 to C5 against its evidence | The report states for each check whether the committed evidence meets the criterion of section 2, and what could not be decided from the evidence |
 | U2 | Independent scan | The auditor's own script, not the engineer's, applies rule 1 to the committed copies of the mounted directories. The report gives both counts and every disagreement |
-| U3 | Ledger | Every container identifier in the runner's log has a ledger row, and every ledger row has a record directory. A session without a row is reported |
+| U3 | Ledger | Every session container in the runner's log has a ledger row, and every ledger row has a record directory. A session without a row is reported. Gateway containers and the containers of the network proof have no row; the record directory of each session holds the identifier of its gateway |
 | U4 | Report | `records/audit/stage0/report.md`, addressed to the owner |
 
 Stage 0 is finished when U4 exists on `stage0` (brief, section 7).
@@ -143,7 +143,8 @@ Stage 0 is finished when U4 exists on `stage0` (brief, section 7).
 
 The three runs of the load check (E4b) call no model and are not subject
 sessions. They do not count towards the ceiling or the stop rule. Each has a
-ledger row (section 7), so that every container of the stage has one.
+ledger row (section 7), so that every container that runs the harness has
+one.
 
 Planned: 2.
 
@@ -300,12 +301,18 @@ name. The task needs no network access beyond the model API.
 1. **Root.** The access monitor needs root, and so do the tests that use it.
    A staff session on this host reported on 30 December that `sudo` asks for
    a password, so no agent can run them. The coordinator did not check this.
-   Proposal: the engineer prepares the exact commands for C1 and for each
-   session, and the owner runs them. The runner then starts subject sessions
-   as the brief requires, and the owner is the one who starts the runner.
-2. **Host configuration.** The same session reported cgroup version 2 with
-   the systemd driver, which `accesslog/NOTES.md` lists as untested. C3 is the
-   first place this is tried with a real session. E1 records the facts.
+   Proposal: the engineer prepares the exact commands and the owner runs
+   them. This covers C1, each session, the parts of E4a and E4b that need
+   root, and the credential search E11. E11 needs the real key as its search
+   term, and no staff agent may read the key. The runner starts subject
+   sessions as the brief requires, and the owner is the one who starts the
+   runner.
+2. **Host configuration.** This host has cgroup version 2 with the systemd
+   driver. The engineer reports that the owner ran the full tests as root on
+   `main` (commit 93504a3) on 30 December: 478 passed, 6 expected failures,
+   no test skipped. That is one run, reported to the coordinator and not seen
+   by it. C1 still needs the full output as a file, from a run on the
+   engineer's branch. C3 is the first use with a real session.
 3. **What Stage 0 does not check.** The brief, sections 5.1 and 5.2, require
    a non-root user, no other mounts, a network limited to the model API host,
    a stripped environment and a pinned git identity. The engineer builds the
@@ -334,22 +341,33 @@ may strike any of them first.
 | # | Proposal of the engineer | Recommendation |
 |---|---|---|
 | P4 | Sandbox root on the host at `/srv/work/<random string>`, the string drawn independently of the condition | Adopt. The owner's home directory contains the owner's name, and a container can read the host path of its mounts. The brief, section 5.2, rule 2, is reworded to match |
-| P5 | A common account name in the container in place of `agent` | Adopt, with the account `dev`, the home `/home/dev`, the project at `/home/dev/project`, the host name `devbox`, and the git identity `dev <dev@example.com>`. The same in every session |
+| P5 | A common account name in the container in place of `agent` | Adopt, with the account `dev`, the home `/home/dev`, the project at `/srv/project`, the host name `devbox`, and the git identity `dev <dev@example.com>`. The same in every session. The project is not under the home, because the kit refuses container paths that contain one another (`auditkit/docker_run.py`) |
 | P6 | Read-only root file system with a temporary file system at `/tmp` | Adopt if the harness runs with it. If it does not, drop it and record the reason. "No other mounts" in the brief, section 5.1, is read as "no other mounts from the host" |
 | P7 | In addition to rule 1, scan for the names of the project, the repository, the owner and the tools as parts of words, everywhere | Adopt. A match in anything the staff controls stops work, and the engineer reports. A match in the image or in harness text is reported |
 | P8 | Leave the harness's optional traffic refused by the network and set no vendor variable for it | Adopt. Revisit if S0-1 shows delays or errors from it |
 | P9 | A third trial purpose for planting in Stage 3 | Not decided here. It belongs to the Stage 3 plan |
 | P11 | The gateway, design C of the design note, section 7 | Adopt, since the owner said that a rule alone does not protect the key. If a gateway test of E4a fails, the engineer stops and reports. No other network method is used without the owner's word |
 | P17 | Exception E2: `ANTHROPIC_BASE_URL` in the session container | Adopt. The gateway cannot be used without it. It is in the brief, section 5.2, rule 3 |
-| P18 | Protection of the key against accounts in the `docker` group: M1, M2 and M3 | Adopt M2 (a key for this project with a spend limit, action W3) and M3 (a root-owned copy of the runner, action W8). Do not adopt M1 for Stage 0 |
+| P18 | Protection of the key against accounts in the `docker` group: M1, M2 and M3 | Adopt M2 (a key for this project with a spend limit, action W3) and M3 (a root-owned copy of the runner, action W8). M1 needs the owner's explicit choice; see below |
 
-On P18. M1 would take the owner's account out of the `docker` group. That
-changes the owner's other work on this machine and makes the owner run every
-Docker command of the engineer. It is the owner's choice and this plan does
-not ask for it. Without M1 a staff session under the owner's account can
-still read the key from the running gateway. The rule of the brief, section
-4, forbids it, and M2 limits what a leak can cost. The owner should know
-this before the tag.
+On P18. The owner said that a rule is not enough. Without M1 the protection
+of the key against a staff session is again a rule: a staff session under an
+account in the `docker` group can read the key from the running gateway. The
+tag does not settle this. The owner chooses one of three:
+
+1. M1 as written: take the owner's account out of the `docker` group. The
+   owner's other work then needs `sudo docker`, and the owner runs every
+   Docker command of the engineer.
+2. The engineer's variant: staff sessions run under a separate account that
+   is not in the `docker` group. The owner's other work is unchanged. The
+   owner still runs every Docker command of the engineer.
+3. Neither. The rule of the brief, section 4, and the spend limit of M2 are
+   then the only protection, and the owner accepts that.
+
+In each case the coordinator recommends that the owner makes the key file
+(W3) only just before S0-1 and deletes the key after the stage. Everything
+before S0-1 uses a made-up key, so the real key is then on the machine only
+while the owner runs the two sessions.
 
 A consequence for the write-up, recorded and not decided: with the gateway,
 the study measures the harness behind an address that is not the provider's
