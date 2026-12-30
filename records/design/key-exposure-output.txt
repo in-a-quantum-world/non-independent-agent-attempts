@@ -1,0 +1,10 @@
+the value is found in                          env     session  gateway
+docker inspect                                 FOUND   no       no
+docker inspect --size, docker ps, docker top   FOUND   no       no
+docker logs                                    no      no       no
+docker exec: environment                       FOUND   no       no
+docker exec: the mounted file                  no      no       FOUND
+docker cp of the mounted file                  no      no       FOUND
+docker export (file system)                    no      no       no
+the docker run command line                    no      no       no
+all three containers were running: True
