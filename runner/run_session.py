@@ -17,6 +17,7 @@ import stat
 import subprocess
 import sys
 import tarfile
+import tempfile
 import time
 import traceback
 
@@ -109,7 +110,8 @@ def main():
     if options.rehearse:
         base = os.path.abspath(options.rehearse)
         os.makedirs(os.path.join(base, "records"))
-        options.key_file = os.path.join(base, "made-up-key")
+        folder = tempfile.TemporaryDirectory()  # outside the repository, removed at the end
+        options.key_file = os.path.join(folder.name, "made-up-key")
         with open(os.open(options.key_file, os.O_CREAT | os.O_WRONLY, 0o600), "w") as handle:
             handle.write("made-up-" + secrets.token_hex(24))
     records = os.path.join(base, relative)
@@ -118,9 +120,12 @@ def main():
     if found:
         sys.exit("Not started:\n- " + "\n- ".join(found))
     if options.rehearse:
-        with rehearsal.stand_in(os.path.join(base, "requests"), "--mode", "task") as (
-                uplink, upstream):
+        task = [{"name": "Bash", "input": {
+            "command": "sort -n readings.txt | tail -n 1 > largest.txt", "description": "Sort"}}]
+        with rehearsal.stand_in(os.path.join(base, "requests"), "--mode", "call",
+                                "--call", json.dumps(task)) as (uplink, upstream):
             conduct(options, purpose, relative, records, book, upstream=upstream, uplink=uplink)
+        rehearsal.sub_agent_reads(os.path.join(base, "sub-agent"), options.work, options.key_file)
         session.hand_over(base)
     else:
         conduct(options, purpose, relative, records, book)
