@@ -4,8 +4,13 @@ Written 30 December 2026. Role: coordinator (section 6.1 of
 `docs/agent-team-brief.md`, "the brief"). Branch `role/coordinator`, based on
 `team-trial-1`.
 
-Status: proposal for the owner. Nothing in `docs/agent-team-brief.md` was
-changed. Each item gives the text as it stands ("Before"), the proposed text
+Status: settled. The owner answered the open points on 30 December 2026 and
+the brief was then revised. Where this file and the brief differ, the brief
+holds. The differences come from the owner's later answers: Stage 0 keeps
+its five checks, nothing is sealed for Stage 0, repeats are allowed in Stage
+0 only, decision 7 stands, the banned words are two lists, and the cue-check
+criterion is the owner's. The text below is the proposal as first written,
+when nothing in `docs/agent-team-brief.md` had been changed. Each item gives the text as it stands ("Before"), the proposed text
 ("After") and the reason. The problem numbers are those of
 `records/trial/coordinator-report.md`, section 2, "Blocking".
 
