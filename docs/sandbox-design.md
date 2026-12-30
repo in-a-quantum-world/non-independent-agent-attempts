@@ -1091,3 +1091,51 @@ for. The files are written after the tag.
    the runner waits for them.
 4. From the owner's hands, because they need root: the directory of P4 and
    the credential file of P14.
+
+---
+
+## 13. As built, 30 December 2026
+
+Built after the tag `approved/stage0-plan`. The code is in `runner/`. Where
+this section differs from sections 5 to 11, this section holds.
+
+| File | Content |
+|---|---|
+| `image/`, `gateway/` | the two images; the gateway program |
+| `session.py` | network, gateway, session container, limits, records |
+| `run_session.py` | one subject session: conditions for a start, checks, ledger row |
+| `ledger.py`, `scan.py` | ledger and stop rule; word scan |
+| `build_checks.py`, `load_check.py` | tasks E4a and E4b |
+| `standin.py`, `rehearsal.py` | the stand-in for the API |
+| `root_steps.sh` | the steps that the owner runs as root |
+
+Differences from the design, and facts found while building:
+
+- **One network for each session**, made and removed by the runner. The
+  design had one lasting network with a recent proof. The proof (E4a) uses the
+  same function. The network has Docker's gateway mode `isolated`, so the host
+  has no address on it.
+- **The gateway's token counts go into the ledger**, not the harness's. They
+  cover a session that is stopped before the harness reports. Both are in
+  `session.json`. The gateway asks the API for uncompressed answers, so that it
+  can count.
+- **The credential search (E11) is a step of the runner.** It searches the
+  record directory for the first 24 characters of the key and prints a count.
+  On a hit the records stay with root.
+- **A copy of both mounted directories** before and after the session is kept
+  as `before.tar` and `after.tar`, for C5 and for the auditor's own scan.
+- **The harness accepts** an `http://` address, the random placeholder, a
+  read-only root file system with `/tmp` in memory, and the account 20001 or
+  another. So P6 is adopted.
+- **`--rehearse`** runs all steps of `run_session.py` with a made-up key and
+  the stand-in, before the real key exists.
+- **The load check makes eight runs, not three**: LC-4 without the gateway
+  (gateway test 9), and LC-5 to LC-8 for the four limits. The plan, section
+  7, names LC-1 to LC-3 only.
+- **The output and cost limits are passed by one answer** before they act, as
+  expected (G32). With answers that claim 5,000 output tokens the session
+  stopped at 15,000.
+
+What has not run yet, because it needs root: the monitor together with the
+real harness, the key file of root, the account 20001 as owner of the two
+directories, and the start conditions of `run_session.py`.
