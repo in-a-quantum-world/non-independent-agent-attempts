@@ -92,6 +92,7 @@ These three are deviation D4.
 | # | Date | Stage | Deviation | Reason | Approved by |
 |---|---|---|---|---|---|
 | D4 | 30 December 2026 | 0 | The harness command of the plan, section 5, gets `--tools Read,Edit,Write,Bash` and loses `--max-budget-usd 0.72`. The gateway lowers `max_tokens` and refuses a request that could carry a session past 12,000 output tokens or 0.90 US dollars, input included. The session ceiling is 8 again, in place of the 3 of D3. The money ceiling of 7.20 and the stop at 5.76 of D3 are unchanged | With the gateway's limits the worst case is 0.90 for a session and 7.20 for 8, which fits the owner's rule of D3. The budget option put a budget line into the subject's prompt at every turn. The approved tool list alone did not restrict the tools | The owner, 30 December 2026 |
+| D5 | 30 December 2026 | 0 | The coordinator merged `role/coordinator` and `role/engineer` (at `e449352`) into `stage0`, once. The brief, section 4, says that the owner merges | The owner asked the coordinator to do it, in a direct message, to save her time. The coordinator did not push and did not touch a tag. Later merges are the owner's again unless she says otherwise | The owner, 30 December 2026 |
 
 Worst case under D4 (estimate): 8 x 0.90 = 7.20 US dollars. The stop at
 5.76 is reached after 6 worst-case sessions (5.40) at the latest by the
