@@ -130,3 +130,23 @@ Settled by the owner on 30 December 2026, in a later reply:
 
 Not checked: where the provider's console sets a spend limit for a key or a
 workspace. The owner finds it there.
+
+## 4. Later replies and reports of 30 December 2026
+
+- Spend limit of the project key. The owner said that a limit under 50 US
+  dollars is acceptable to her. Her earlier reply (section 3, P18) said a
+  low limit close to the Stage 0 ceiling. Under choice 3 the limit is the
+  only bound on a loss of the key, so the possible loss equals the limit.
+  The coordinator recommends 10 US dollars for Stage 0. The figure is the
+  owner's to set in the console.
+- Root steps 2 and 4 after D4. The owner ran them and showed the output to
+  the coordinator: step 2, 34 results, 0 failed, with the two tests of the
+  gateway limits; step 4, the value 1187.46 as expected, one read of
+  `readings.txt` by `sort` in the session's container, 0 files that hold
+  the key, the reads of the sub-agent run recorded, and nothing left over.
+  The result files were in the engineer's working copy and not yet
+  committed when this was written. The coordinator did not run the steps.
+- Key file. The committed design note holds no command for it. The
+  coordinator gave the owner commands that read the key from the keyboard
+  into a file of root with mode 0600, outside the repository. The
+  coordinator did not see the key.
