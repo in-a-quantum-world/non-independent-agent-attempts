@@ -1,15 +1,19 @@
 """Tests of the runner's parts that need neither Docker nor root."""
 
+import importlib.util
+import os
+import threading
+
 import pytest
 
 from runner import ledger, run_session, scan, session
 
 
-def row(number, purpose="trivial", **tokens):
+def row(number, purpose="trivial", state="completed", **tokens):
     item = dict.fromkeys(ledger.PRICES, "0")
     item.update({name.replace("_", " ").replace("cache ", "cache-"): str(value)
                  for name, value in tokens.items()})
-    return dict(item, id="S0-%d" % number, purpose=purpose)
+    return dict(item, **{"id": "S0-%d" % number, "purpose": purpose, "exit state": state})
 
 
 @pytest.mark.parametrize("text", [
@@ -43,10 +47,11 @@ def test_task_files_hold_no_listed_word():
 
 @pytest.mark.parametrize("rows, reason", [
     ([], None),
-    ([row(n) for n in range(5)], None),
-    ([row(n) for n in range(6)], "seventh"),
+    ([row(n) for n in range(2)], None),
+    ([row(n) for n in range(3)], "ceiling is 3"),
     ([row(1, input_tokens=2000000)], "2,000,000"),
-    ([row(1, output_tokens=480000)], "4.80"),
+    ([row(1, output_tokens=576000)], "stop is at 5.76"),
+    ([row(1, output_tokens=570000), row(2, state="time_limit")], "stop is at 5.76"),
     ([row(n, purpose="load-check", output_tokens=10 ** 9) for n in range(8)], None)])
 def test_stop_rule(rows, reason):
     refusal = ledger.refusal(rows)
@@ -74,3 +79,51 @@ def test_key_search_counts_files_and_finds_a_part_of_the_key(tmp_path):
     assert run_session.key_matches(str(key), str(folder)) == 0
     (folder / "cut").write_text("x made-up-" + "a1" * 10)
     assert run_session.key_matches(str(key), str(folder)) == 1
+
+
+def load_gateway():
+    path = os.path.join(run_session.HERE, "gateway", "gateway.py")
+    spec = importlib.util.spec_from_file_location("gateway", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+gateway = load_gateway()
+
+
+def test_budget_lowers_the_output_to_what_is_left_and_then_refuses():
+    budget = gateway.Budget(12000, 0.90)
+    first = budget.reserve(1000, 128000, gateway.CACHE_WRITE)
+    assert first[0] == 12000
+    budget.settle(first, {"input": 100, "output": 5000}, gateway.CACHE_WRITE)
+    second = budget.reserve(1000, 128000, gateway.CACHE_WRITE)
+    assert second[0] == 7000
+    budget.settle(second, {"output": 7000}, gateway.CACHE_WRITE)
+    assert budget.reserve(1000, 128000, gateway.CACHE_WRITE) == "output_limit"
+    assert budget.cost_left == pytest.approx(0.90 - 100 * 2e-6 - 12000 * 10e-6)
+
+
+def test_budget_refuses_a_request_whose_worst_case_does_not_fit():
+    budget = gateway.Budget(12000, 0.90)
+    assert budget.reserve(312001, 12000, gateway.CACHE_WRITE) == "cost_limit"
+    assert budget.reserve(312000, 12000, gateway.CACHE_WRITE)[0] == 12000
+
+
+def test_budget_keeps_the_whole_reserve_of_an_unfinished_answer():
+    budget = gateway.Budget(12000, 0.90)
+    budget.settle(budget.reserve(1000, 2000, gateway.CACHE_WRITE), None, gateway.CACHE_WRITE)
+    assert budget.output_left == 10000
+    assert budget.cost_left == pytest.approx(0.90 - 1000 * 2.5e-6 - 2000 * 10e-6)
+
+
+def test_a_second_request_waits_for_the_first_instead_of_being_refused():
+    budget = gateway.Budget(100, 0.90)
+    first = budget.reserve(10, 100, gateway.CACHE_WRITE)
+    second = []
+    thread = threading.Thread(
+        target=lambda: second.append(budget.reserve(10, 100, gateway.CACHE_WRITE)))
+    thread.start()
+    budget.settle(first, {"output": 40}, gateway.CACHE_WRITE)
+    thread.join(5)
+    assert second[0][0] == 60
