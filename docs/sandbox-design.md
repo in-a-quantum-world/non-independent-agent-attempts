@@ -1141,9 +1141,11 @@ Differences from the design, and facts found while building:
   messages are still sent. Skills, commands and agent definitions are not. If
   a later stage studies those as channels, it needs `Skill` or `Agent` back.
 - **Reads by a sub-agent.** A sub-agent runs in the harness's own process, in
-  the same container, so its reads are attributed to the session. The access
-  log cannot tell it from the main agent (I). Step 4 of `root_steps.sh` shows
-  what the log holds.
+  the same container, so its reads are attributed to the session. (T) In both
+  rehearsals under root, every read of the sub-agent's two files is in the
+  log with the session's container: by `claude` for the `Read` tool and by
+  `cat` for the shell. The access log cannot tell a sub-agent from the main
+  agent (I); the harness's own output can, by `parent_tool_use_id` (T).
 - **The harness tells the model its budget.** (T) With `--max-budget-usd` the
   prompt holds "USD budget: $0/$0.72; $0.72 remaining", renewed at every turn.
   It is the same in every condition, but a subject sees it. The gateway's
@@ -1177,5 +1179,12 @@ Differences from the design, and facts found while building:
 The owner's root run of 30 December: 517 tests passed, 6 expected failures;
 32 results of the build checks, 0 failed; the load check complete. The
 rehearsal did not start, because it put its made-up key inside the
-repository. That is corrected. The gateway has changed since, so its checks
-have to run again.
+repository. That was corrected, and the gateway got its hard limits.
+
+The owner then ran steps 2 and 4 twice at `e449352`, on 30 December at 14:10
+and 23:23 (UTC). (T) Both times: 34 results of the build checks, 0 failed; the
+rehearsal ended as `completed` with the right value (1187.46), one read by
+`sort` in the session's container, no file that holds the key, and no lost
+event in the access log. The results are `build-checks-2`, `build-checks-3`,
+`rehearsal-2` and `rehearsal-3` in `records/stage0/`. The test suite was not
+run again as root after the change of the gateway.
