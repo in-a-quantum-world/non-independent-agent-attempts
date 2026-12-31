@@ -441,3 +441,21 @@ Further decisions under D7, on the draft's section 8:
 | X15 | Results of L1 to L4, P1 and P2 go to their evidence files and to new entries of the new profile. | X5. |
 | X16 | Stage 1 session ceiling: 35 for one run, plus at most 30 for the two further runs of negative checks and for repeats. 65 in all. Worst case at 0.30: 19.50 US dollars. Expected: about 3 (estimate, 65 at 0.05). | Inside X1. |
 | X17 | The word of rule 1 in the profile's path and template, and the git address outside `example.com`, are corrected in the new profile before any session uses it. | Brief, section 5.2, rules 1 and 4. |
+
+## 16. The Stage 1 runner, 31 December 2026
+
+The engineer reports the runner for Stage 1 at `c5da3e2` on
+`role/engineer`. The coordinator read `runner/setup.sh`,
+`runner/enter_key.sh` and `runner/stage1.sh` at that commit, and no other
+code. It merged the commit into `stage0` as `941b7c4`. Reported by the
+engineer and not checked by the coordinator: 442 tests passed without root
+and 125 were skipped; the rehearsal gave 14 results with 0 failed; 23
+development containers ran the harness against the stand-in API without a
+ledger row.
+
+| # | Decision | Reason |
+|---|---|---|
+| X18 | The gate for a Stage 1 start is the presence of `records/stage1-plan.md` and `records/channels/checks.json` on `stage0`. No tag `approved/stage1-plan` is required. | D7. Only the owner creates such tags, and she delegated the decision. |
+| X19 | Check K3 uses the session variant without a tool approved beforehand. | The engineer found that with the Stage 0 command a grant has no effect: the approval of `Read` opens every directory. Consequence for the scored stages: to leave out the grant does not close this channel. |
+| X20 | The owner removes the Stage 0 rule, copy and marks in the same line as the setup. | With a new key, the old rule could start S0-4 to S0-8 at 0.90 US dollars each. |
+| X21 | The verifier's session waits for the owner's word. A new agent takes the verifier's task in its own working copy, branch `role/verifier-b`. | X11. The verifier asked that no other agent works in its copy. |
