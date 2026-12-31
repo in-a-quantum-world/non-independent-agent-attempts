@@ -1,0 +1,26 @@
+{
+  "arm": null,
+  "channel": null,
+  "created": 1798753368.1488123,
+  "destroyed": 1798753369.988531,
+  "home": "/srv/work/c759523117e5/home",
+  "home_real": "/srv/work/c759523117e5/home",
+  "notes": {
+    "git_branch": null,
+    "git_init": false,
+    "owner": {
+      "gid": 20001,
+      "uid": 20001
+    }
+  },
+  "profile": null,
+  "project": "/srv/work/c759523117e5/project",
+  "project_real": "/srv/work/c759523117e5/project",
+  "purpose": "unscored",
+  "records_dir": "/home/rucha/naa-worktrees/engineer/records/stage1/k4-1/d/kit/c759523117e5",
+  "records_root": "/home/rucha/naa-worktrees/engineer/records/stage1/k4-1/d/kit",
+  "sandbox_dir": "/srv/work/c759523117e5",
+  "sandbox_root": "/srv/work",
+  "schema": 1,
+  "trial_id": "c759523117e5"
+}
