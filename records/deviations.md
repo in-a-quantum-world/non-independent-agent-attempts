@@ -332,3 +332,46 @@ coordinator.
   ledger row and `records/stage0/s0-1/`) were equal to the committed
   copies on `role/engineer` (checked with `diff -r`). The coordinator
   removed them before the merge.
+
+## 11. After the auditor's Stage 0 report, 31 December 2026
+
+- The auditor's report is `records/audit/stage0/report.md`, commit
+  `1428f09` on `role/auditor`, not merged. It states that the evidence
+  meets C1, C2, C3 and C5, and that C4 is open until the owner confirms
+  her verdict against the transcript.
+- Correction to section 10. On 30 to 31 December the coordinator showed
+  the owner the whole text of `cue/transcript.txt` (the instruction and the
+  whole answer). On 31 December, before her verdict, it showed the
+  instruction and a short form of the answer. She was not shown the fixed
+  text of the harness in `cue/transcript.jsonl`.
+- The coordinator asked the engineer to prepare, on its branch, changes
+  for findings F1, F2 and F6 and for the "scored" value in the manifest,
+  and proposals for Stage 1. It asked the verifier for its written list of
+  two-session checks. Neither runs a session. F7 and F8 wait for the owner.
+
+## 12. Owner's confirmations for the auditor, 31 December 2026
+
+The coordinator put the three points of the auditor's report, section 1,
+items 1 to 3, to the owner. Her reply: "confirm all".
+
+1. C4. Her verdict "pass" stands on the instruction and the whole answer of
+   S0-2. The answer is enough for her. C4 is passed.
+2. D6. She told the engineer to start S0-3 and S0-2 itself.
+3. She created the tag `approved/stage0-plan`.
+
+With C1, C2, C3 and C5 met by the auditor's report, all five checks of
+Stage 0 are passed. Item 4 of that report (the usage page of the provider
+console) is open; only the owner can do it.
+
+## 13. Owner's replies of 31 December 2026, after the audit
+
+- Provider prompt cache: "measure". Stage 1 measures it as a check (the
+  verifier's draft check P2). The number of sessions and the money for
+  Stage 1 are not approved by this.
+- Merge (deviation D5 again): the owner asked the coordinator to merge
+  `role/auditor` and `role/coordinator` into `stage0`. For these two
+  merges only. The owner pushes.
+- Verifier: the owner said, in the coordinator's session, "tell the
+  verifier it can commit". This is for the file `records/channels/checks.md`.
+  The coordinator passed the words on. They were not said in the verifier's
+  session.
