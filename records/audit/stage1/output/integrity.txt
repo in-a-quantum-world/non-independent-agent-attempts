@@ -1,0 +1,20 @@
+== every gateway log under records/ ==
+(upstream is the provider, has a ledger row, has tokens): count
+   (False, False, True) 7
+   (False, True, False) 6
+   (False, True, True) 44
+   (True, False, False) 4
+   (True, True, False) 1
+   (True, True, True) 65
+logs with the provider as upstream and no ledger row with a model: [('records/stage1/without-root/build-checks', 0, 'network-gateway.jsonl'), ('records/stage0/build-checks-3', 0, 'network-gateway.jsonl'), ('records/stage0/build-checks-2', 0, 'network-gateway.jsonl'), ('records/stage0/build-checks', 0, 'network-gateway.jsonl')]
+
+== run definitions ==
+commit named in check.json: {'ab5fcc99e170a3145a98442cfb7715fa47f0c354': 8, 'd1d98d3c9dac8500d9eefa2e5941d9b42b16897a': 7, '9330319e7483e78d8bc9e1fcab383abbf865e162': 4}
+SHA-256 of checks.json now: 41afb9e8febbd5ee7a01150c90f1dbea80a2bddf0a5ab96a9705697a598d8285
+
+== telemetry that the harness could not send ==
+sessions that left a file of failed events of their own: 63 of 63
+gateway rows other than HEAD /api/hello and POST /v1/messages: 0
+
+== thinking blocks in stdout.jsonl ==
+{('tool_use', ''): 88, ('thinking', 'text empty'): 57, ('text', ''): 66}

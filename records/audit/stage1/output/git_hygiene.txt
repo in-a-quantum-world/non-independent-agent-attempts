@@ -1,0 +1,25 @@
+head: 68666e162a7f59fd4a2261d3a8b60a508019e7c1 on stage0
+commits in approved/stage0-plan..HEAD: 130, merges: 25
+author | committer:
+    128 Rucha Agashe <ruchaagashe212@gmail.com> | Rucha Agashe <ruchaagashe212@gmail.com>
+      2 rucha <ruchaagashe212@gmail.com> | rucha <ruchaagashe212@gmail.com>
+commits whose author or committer name is not 'Rucha Agashe':
+f75ee01 2026-12-30 12:03:10 +0000 rucha | rucha | Merge the Stage 0 sandbox build
+0b15b7f 2026-12-30 12:03:10 +0000 rucha | rucha | Merge the coordinator's deviation record
+tracked __pycache__ or .pyc now: 0
+such a path in any commit of the range: 0
+non-empty trailers in the range: 0
+message lines with a word for an assistant:
+196:bd83af0 Design note: results of the root runs, reads by a sub-agent
+216:7fef112 Fix the rehearsal's key file, add sub-agent reads, select root steps by number
+tags:
+refs/tags/approved/stage0-plan tag rucha 2026-12-30 11:11:31 +0000
+files changed between 383b8f8 and HEAD:
+ records/deviations.md | 43 +++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 43 insertions(+)
+session record files of Stage 1 modified, deleted or renamed after they were added:
+0
+ledger lines removed by any commit:
+     28 0
+working tree changes (git status --short):
+0

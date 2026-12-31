@@ -628,3 +628,24 @@ and did not run a test.
 
 The coordinator puts `records/stage2-sessions.json` on `stage0` only after
 the audit of Stage 1 shows no finding that blocks Stage 2.
+
+## 25. Audit of Stage 1; release of Stage 2, 31 December 2026
+
+A new agent in the auditor role (X44) checked Stage 1 with its own code.
+Its report is `records/audit/stage1/report.md`, with its programs and
+outputs. The coordinator read its summary and the first two sections,
+searched the files for a key-shaped string (0 found), and copied them in
+unchanged. The coordinator did not rerun its programs.
+
+The report: no false number and no false fact in the sample; counts, money
+and limits, monitor, listed words, key form, isolation from the recorded
+arguments and git hygiene are met; nothing blocks Stage 2. Not checked by
+it: access outside the two directories and the gateway (no record measures
+it), root's marks, images, networks, the provider's usage record.
+
+| # | Decision | Reason |
+|---|---|---|
+| X49 | Stage 2 is released: `records/stage2-plan.md` and `records/stage2-sessions.json` go on `stage0`, and the owner gets the setup command for `b854c05`. | The audit shows no finding that blocks it. |
+| X50 | Findings G1 to G4 are conditions of the Stage 3 plan: a session without tools on the new image shows whether text inside `MEMORY.md` is loaded; L3 is checked on the new image; the profile entries for C3 and C5 state what is loaded (names) and what is not (content); no read is attributed by process name alone. | The audit asks for them before Stage 3. |
+| X51 | The total of 1.7276 US dollars includes 0.90 as the ledger's charge for the Stage 0 session that was cut off. Tokens alone give 0.8276. Reports give both. | Audit finding G5. |
+| X52 | The runner records the network properties of each session from Stage 2 on, if this needs no new right. The engineer says whether it does. | Audit finding G6. |
