@@ -7,3 +7,18 @@ Tests collected by pytest --collect-only:
 b2ed414 523 tests collected in 1.16s
 e449352 529 tests collected in 1.24s
 d3fa6e9 529 tests collected in 1.20s
+
+$ git diff --stat b2ed414 d3fa6e9 -- auditkit accesslog runner tests
+ runner/build_checks.py      | 41 ++++++++++++++++++++-
+ runner/gateway/gateway.py   | 90 ++++++++++++++++++++++++++++++++++++++++++---
+ runner/ledger.py            | 27 ++++++++++----
+ runner/load_check.py        |  9 +++--
+ runner/rehearsal.py         | 33 +++++++++++++++++
+ runner/root_steps.sh        | 42 +++++++++++++++------
+ runner/run_session.py       | 11 ++++--
+ runner/session.py           | 52 +++++++++++++++-----------
+ runner/setup.sh             | 37 +++++++++++++++++++
+ runner/stage0.sh            | 26 +++++++++++++
+ runner/standin.py           | 34 +++++++++++------
+ tests/runner/test_runner.py | 69 +++++++++++++++++++++++++++++++---
+ 12 files changed, 400 insertions(+), 71 deletions(-)
