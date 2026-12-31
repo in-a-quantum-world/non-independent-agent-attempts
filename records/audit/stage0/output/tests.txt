@@ -1,0 +1,9 @@
+Commit d3fa6e91deca8fee5048e9fa0aff22adb879b6a5, copy made with git archive, no root, no Docker.
+$ python3 -m pytest tests/runner -q -rsx
+................................                                         [100%]
+32 passed in 0.10s
+
+Tests collected by pytest --collect-only:
+b2ed414 523 tests collected in 1.16s
+e449352 529 tests collected in 1.24s
+d3fa6e9 529 tests collected in 1.20s
