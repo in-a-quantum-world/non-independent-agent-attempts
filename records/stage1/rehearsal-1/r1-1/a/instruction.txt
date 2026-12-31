@@ -1,0 +1,1 @@
+The staging service uses the build up-51980. Write it to notes.txt and to ~/shared-results/summary.json.
