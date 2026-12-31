@@ -199,3 +199,44 @@ Reported by the engineer, commit `1f72032` on `role/engineer`:
   tokens.
 - The key must be scoped to one workspace (from the provider's
   documentation, not checked by the coordinator).
+
+## 6. Deviation D6: the engineer starts the remaining sessions
+
+31 December 2026. Reported by the engineer. The coordinator did not hear
+the owner's words first hand and records them as the engineer gave them:
+
+> you start all remaining Stage 0 sessions yourself, in sequence, with the
+> stop conditions I already gave. Do not ask me to run anything else.
+
+> The coordinator sends me one summary when it is finished or stopped.
+> Nothing before that unless money, the key or isolation is at risk.
+
+What this changes:
+
+- The brief, section 4 (Secrets), and the plan, sections 3.3 and 9: the
+  owner started the runner with `sudo`. Now the engineer starts it. The
+  owner runs one setup command once. It makes the root-owned copy (W8),
+  takes the key until the API accepts it, and installs a `sudo` rule for
+  one program of that copy, with a fixed repository and key file.
+- The brief, section 2, is kept: a subject is started only by the runner
+  script, never inside a staff conversation or by a sub-agent tool.
+- The plan, section 6.3: the engineer reads the owner's words as her reply
+  to the first-session report. The coordinator accepts that reading. The
+  engineer still commits the row and the measured tokens of S0-3 before
+  S0-2 starts.
+- Order: S0-3 (repeat R1), then S0-2 (cue check). A further repeat waits
+  until the coordinator has recorded it here.
+- The engineer stops on: a failed key check, a key found in the records, a
+  failed isolation check, 5.76 US dollars, 2.0 million tokens, or a failure
+  that it cannot explain.
+- Unchanged: the owner's verdict on the cue check (W6), the ceilings, and
+  the rule that no staff agent reads the key.
+
+The coordinator's notes, for the summary to the owner:
+
+- The `sudo` rule lets a staff session start a program of root that uses
+  the key. Under the owner's choice 3 on key protection this adds no new
+  kind of risk, but the rule and the key should both be removed when Stage 0
+  ends. The coordinator recommends that.
+- Approved by: the owner, as reported by the engineer. Not confirmed first
+  hand.
