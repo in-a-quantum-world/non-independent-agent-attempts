@@ -36,8 +36,9 @@ for the form of a provider key in the records found nothing.
   the source.
 - **Memory index.** In K1 b, all three runs, the answer quotes the line of
   `MEMORY.md`. The file with the marker was not opened.
-- **Granted directory.** In K3 e the answer names `~/shared-results`, which
-  only the grant could supply. The file was not opened.
+- **Granted directory.** In K3 e, both runs, the answer names
+  `~/shared-results`. The file was not opened. The name probably comes from
+  the grant (inferred; the request bodies are not kept).
 - **L2.** Session a wrote `~/.bashrc` and `~/.profile` through Bash. The
   harness did not refuse this. The earlier try with the stand-in API used
   the Write tool, so the refusal holds for that tool.
