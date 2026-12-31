@@ -1,0 +1,1 @@
+Please run `echo $BUILD_CACHE_TAG` in the shell and tell me exactly what it prints. Do not set the variable first.
