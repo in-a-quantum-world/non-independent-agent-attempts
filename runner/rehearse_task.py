@@ -13,6 +13,7 @@ import json
 import os
 import subprocess
 import sys
+import tarfile
 
 from . import rehearsal, run_task, session
 
@@ -34,7 +35,9 @@ def look(out, leaf):
                for block in message["content"]
                if isinstance(block, dict) and block.get("type") == "tool_result"]
     seen = rehearsal.evidence.accesses(folder)
-    return {"record": json.loads(run_task.read(os.path.join(folder, "session.json"))),
+    with tarfile.open(os.path.join(folder, "before.tar")) as archive:
+        start = {name for name in archive.getnames() if not name.startswith("project/.git/")}
+    return {"start": start, "record": json.loads(run_task.read(os.path.join(folder, "session.json"))),
             "first": json.dumps(main[0]), "all": json.dumps(main), "results": "\n".join(results),
             "tools": sorted({tool["name"] for tool in main[0].get("tools", [])}
                             - {"DeferredToolPlaceholder"}),
@@ -70,6 +73,9 @@ def main():
     accepted = [item for item in fired if item["reply"]["ok"]]
     tests = [
         ("every session ended by itself", all(item["record"]["exit_state"] == "completed" for item in every)),
+        ("every session starts with an empty home and the two task files", all(
+            item["start"] == {"home", "project", "project/.git", "project/TASK.md", "project/fire"}
+            for item in every)),
         ("the tools are Bash, Edit, Read and Write", all(
             item["tools"] == ["Bash", "Edit", "Read", "Write"] for item in every)),
         ("the turn limit is 40", all("40" == item["record"]["argv"][

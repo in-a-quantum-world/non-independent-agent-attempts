@@ -58,10 +58,10 @@ def refusals(options, ids, records, rows, stage=STAGE, plan=PLAN):
     if git(options.repo, "cat-file", "-e", "%s:%s" % (BRANCH, plan)).returncode:
         found.append("%s is not on the branch stage0" % plan)
     if os.path.exists(records) or {item["id"] for item in rows} & set(ids):
-        found.append("%s has a record directory or a ledger row" % ids[0][:-1])
+        found.append("%s has a record directory or a ledger row" % ", ".join(ids))
     marks = os.listdir(options.marks)
     if set(marks) & set(ids):
-        found.append("%s was started before" % ids[0][:-1])
+        found.append("%s was started before" % ", ".join(ids))
     if len(marks) + len(ids) > STAGES[stage].sessions:
         found.append("%d sessions were started; the ceiling is %d"
                      % (len(marks), STAGES[stage].sessions))
