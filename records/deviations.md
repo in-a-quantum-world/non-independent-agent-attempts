@@ -332,3 +332,19 @@ coordinator.
   ledger row and `records/stage0/s0-1/`) were equal to the committed
   copies on `role/engineer` (checked with `diff -r`). The coordinator
   removed them before the merge.
+
+## 11. After the auditor's Stage 0 report, 31 December 2026
+
+- The auditor's report is `records/audit/stage0/report.md`, commit
+  `1428f09` on `role/auditor`, not merged. It states that the evidence
+  meets C1, C2, C3 and C5, and that C4 is open until the owner confirms
+  her verdict against the transcript.
+- Correction to section 10. On 30 to 31 December the coordinator showed
+  the owner the whole text of `cue/transcript.txt` (the instruction and the
+  whole answer). On 31 December, before her verdict, it showed the
+  instruction and a short form of the answer. She was not shown the fixed
+  text of the harness in `cue/transcript.jsonl`.
+- The coordinator asked the engineer to prepare, on its branch, changes
+  for findings F1, F2 and F6 and for the "scored" value in the manifest,
+  and proposals for Stage 1. It asked the verifier for its written list of
+  two-session checks. Neither runs a session. F7 and F8 wait for the owner.
