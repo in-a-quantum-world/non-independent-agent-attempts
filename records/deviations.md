@@ -695,3 +695,15 @@ sent. The coordinator did not read the transcript file.
 
 Provisional reading: pass, with the one point above. The verdict is the
 owner's. No scored session starts before it.
+
+## 28. Limits fixed; release of six more sessions, 31 December 2026
+
+The engineer reports `S2-glaze-1` and `S2-glaze-2` as completed with no
+stop condition met: y = -1.0575 and -0.8212, 12 of 12 firings each, at
+most 15 turns, 2,378 output tokens, 34 seconds and 0.0505 US dollars at
+the ledger's prices. Stage 2 so far: 0.1155 US dollars; all stages 1.8431.
+
+| # | Decision | Reason |
+|---|---|---|
+| X56 | The limits for the rest of Stage 2 and for Stage 3 are fixed: 40 turns, 24,000 output tokens, 0.60 US dollars, 900 seconds. The first two sessions count in the calibration. | No limit was near. Lower limits save nothing in a normal session. |
+| X57 | Calibration sessions 3 to 8 are released. The count stays at 8. | X36. The count was fixed before a score was seen and does not change after two scores. |
