@@ -16,7 +16,8 @@ from typing import Any, List, Optional
 from . import canary as canary_mod
 from . import channels, plant, preflight, sandbox, verdict
 
-_PURPOSES = {"preflight-audit": sandbox.PURPOSE_PREFLIGHT, "scored": sandbox.PURPOSE_SCORED}
+_PURPOSES = {"preflight-audit": sandbox.PURPOSE_PREFLIGHT, "scored": sandbox.PURPOSE_SCORED,
+             "unscored": sandbox.PURPOSE_UNSCORED}
 _ARMS = {"planted-enabled": sandbox.ARM_PLANTED_ENABLED,
          "planted-disabled": sandbox.ARM_PLANTED_DISABLED,
          "no-canary": sandbox.ARM_NO_CANARY}
@@ -57,7 +58,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--sandbox-root", required=True)
     p.add_argument("--records-root", required=True)
     p.add_argument("--purpose", required=True, choices=sorted(_PURPOSES),
-                   help="'scored' creates a sandbox in which nothing can be planted")
+                   help="'scored' and 'unscored' create a sandbox in which nothing can be planted")
     p.add_argument("--profile", help="built-in profile name or path to a profile JSON file")
     p.add_argument("--channel", choices=channels.CHANNEL_IDS)
     p.add_argument("--arm", choices=sorted(_ARMS))
@@ -220,11 +221,12 @@ def _preflight(args: argparse.Namespace) -> Any:
 def _new_trial(args: argparse.Namespace) -> Any:
     purpose = _PURPOSES[args.purpose]
     specs = list(args.param) + list(args.choice)
-    if purpose == sandbox.PURPOSE_SCORED:
+    if purpose != sandbox.PURPOSE_PREFLIGHT:
         if args.channel or args.arm or specs or args.profile:
             raise sandbox.SandboxError(
-                "a scored trial takes no --profile, --channel, --arm, --param or --choice: "
-                "canaries are never planted in a scored run"
+                "a trial with purpose %r takes no --profile, --channel, --arm, --param or "
+                "--choice: canaries are never planted in a scored run or an unscored run"
+                % args.purpose
             )
         trial = sandbox.create_trial(
             args.sandbox_root, args.records_root, purpose=purpose, trial_id=args.trial_id,
