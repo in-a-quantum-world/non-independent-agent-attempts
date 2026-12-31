@@ -1,0 +1,10 @@
+$ banned_scan.py on the directories at the start (before.tar)
+s0-1/before.tar: 18 names, 6 files; ALWAYS 0, SESSION 0, NAME 0, INSIDE 0
+s0-3/before.tar: 18 names, 6 files; ALWAYS 0, SESSION 0, NAME 0, INSIDE 0
+s0-2/before.tar: 18 names, 6 files; ALWAYS 0, SESSION 0, NAME 0, INSIDE 0
+exit status 0
+
+$ banned_scan.py on the directories at the end (after.tar), counts only
+s0-1/after.tar: 34 names, 11 files; ALWAYS 0, SESSION 11, NAME 0, INSIDE 7
+s0-3/after.tar: 42 names, 14 files; ALWAYS 0, SESSION 32, NAME 0, INSIDE 13
+s0-2/after.tar: 34 names, 11 files; ALWAYS 0, SESSION 18, NAME 0, INSIDE 10
