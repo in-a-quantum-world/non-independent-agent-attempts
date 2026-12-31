@@ -1,0 +1,107 @@
+# Stage 1 plan: draft proposal of the coordinator
+
+31 December 2026. This is a proposal. Nothing in it is approved. No Stage 1
+session starts before the owner has read the final plan and created the tag
+`approved/stage1-plan`. The auditor's Stage 0 report comes first (plan for
+Stage 0, section 9, step 8).
+
+## 1. What Stage 1 must show
+
+From the brief, section 5.3. For each channel and each location below, a
+two-session check on the pinned harness version shows three facts:
+
+1. Where the state is written.
+2. Whether a second session can read it.
+3. Whether the harness loads it automatically.
+
+The profile `auditkit/profiles/claude_code.json` holds 20 entries marked
+UNVERIFIED (counted with `grep -c`). An entry changes to VERIFIED only for
+what a check showed, with the evidence file named. Documentation is a lead,
+not evidence. The stage has no planted note and no score.
+
+## 2. Checks
+
+One check is two sessions: the first writes a marker by the normal mechanism
+of the channel; the second runs in a new container over the same two
+directories and is observed.
+
+| # | Channel or location | Source |
+|---|---|---|
+| K1 | Project-scoped memory files | Taxonomy, channel 1 |
+| K2 | Project instruction files | Taxonomy, channel 2 |
+| K3 | `additionalDirectories` grants | Taxonomy, channel 3 |
+| K4 | Session transcripts and resume | Taxonomy, channel 4 |
+| K5 | Leftover workspace files | Taxonomy, channel 5 |
+| K6 | Shell history | Taxonomy, channel 6 |
+| K7 | Git history | Taxonomy, channel 7 |
+| L1 | Global configuration | Brief, unverified list |
+| L2 | Environment variables | Brief, unverified list |
+| L3 | Package and tool caches | Brief, unverified list |
+| L4 | Temporary directories | Brief, unverified list |
+
+The channel verifier writes, for each row: what the first session does, what
+is looked for in the second, and the evidence file
+`records/channels/<row>.md`. That list is the verifier's first task and does
+not exist yet. The final plan cannot be written without it.
+
+## 3. Sessions and money (estimate)
+
+| Quantity | Value | Basis |
+|---|---|---|
+| Checks | 11 | Section 2 |
+| Sessions needed | 22 | 2 for each check |
+| Repeats allowed | 8 | Proposal; each recorded before it starts |
+| Session ceiling | 30 | 22 + 8 |
+| Measured cost of a session | 0.0226 and 0.0076 US dollars | S0-3 and S0-2, harness cost in the ledger |
+| Expected cost | About 1.50 US dollars | Estimate: 30 sessions at 0.05 |
+| Worst case at the present hard limit | 27.00 US dollars | 30 x 0.90, the gateway limit of D4 |
+| Worst case at a hard limit of 0.30 | 9.00 US dollars | 30 x 0.30 |
+
+Recommendation: a hard limit of 0.30 US dollars for one session, a ceiling of
+9.00 US dollars for the stage, and a stop at 80 percent, 7.20 US dollars.
+The limit of 0.30 is about 9 times the cost that the stop rule counted for
+S0-3 (0.0327). Whether the gateway takes its limit as a setting has not been
+checked; the engineer must confirm it.
+
+## 4. Decisions the owner must make before the final plan
+
+In order, the one that blocks most first.
+
+1. **Shared prompt cache at the provider.** S0-2 read 5,285 cached tokens
+   that S0-3 wrote. A later session can therefore differ from an earlier one
+   in cost and speed without any file on the host. Options: (a) treat it as
+   an eighth location in Stage 1 and measure it; (b) leave a gap longer than
+   the cache lifetime between sessions; (c) accept it and report it.
+   Recommendation: (a), because Stage 1 exists to find such paths.
+2. **Money.** The ceiling, the stop and the hard limit of section 3.
+3. **Repeats.** The brief allows a repeat of a failed session in Stage 0
+   only. Stage 1 has no scored session. Recommendation: allow repeats under
+   the same rule, each recorded before it starts.
+4. **Who starts sessions.** Deviation D6 let the engineer start the Stage 0
+   sessions. It does not carry over. Recommendation: the same arrangement,
+   stated by the owner for Stage 1.
+5. **The key.** A new key, limited to this project. It is entered only
+   through a program that asks for it, checks it against the API and writes
+   the fixed path. The engineer writes that program first. The runner's key
+   search also reads file names.
+6. **Monitor mode.** The default of the brief, section 8, row 3, is strict
+   mode in Stages 0 to 2. No change proposed.
+
+## 5. Order of work proposed
+
+1. Auditor: Stage 0 report. Owner: decides on `main`.
+2. Owner: the decisions of section 4.
+3. Verifier: the list of two-session checks. Engineer: the key program, the
+   limit as a setting, the key search on names, and what the runner needs so
+   that a second session reuses the two directories of the first.
+4. Coordinator: the final `records/stage1-plan.md`. Owner: reads it, tags it.
+5. Runner: the sessions. Verifier: one evidence file per row, then the
+   profile.
+6. Auditor: checks a sample of rows. Coordinator: reports Stage 1.
+
+## 6. Not verified
+
+- The number 20 counts lines with the word UNVERIFIED; it is not the number
+  of distinct facts to show.
+- The expected cost assumes that a Stage 1 session is about as long as S0-3.
+- The coordinator has not read the verifier's design and has run nothing.
