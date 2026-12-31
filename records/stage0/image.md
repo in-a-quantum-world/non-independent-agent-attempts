@@ -18,6 +18,24 @@ Built on 30 December 2026. Both builds ended without an error.
 - A rebuild is not expected to give the same identifier. No archive of the
   images has been saved outside Docker.
 
+## The second gateway image
+
+Added on 31 December 2026 (audit, finding F2). The table above holds the first
+gateway image. The hard limits (deviation D4) changed the gateway program, and
+the image was built again on 30 December at 12:15 UTC.
+
+| | First gateway image | Second gateway image |
+|---|---|---|
+| Identifier | `sha256:5f267f9060b7c25edc5aeceb616d5a526964879ac713e838ab79e32fde9111f4` | `sha256:bbecd1cb2e19f5eac3bdacf6f2b906cbf12754950079780b7f24e7484fc64068` |
+| Program | `runner/gateway/gateway.py` at `f344e98` | the same file at `34cb572` |
+| Used by | `build-checks`, the load check LC-1 to LC-8 | S0-1, S0-3 and S0-2; `build-checks-2`, `build-checks-3`, `rehearsal-2`, `rehearsal-3` |
+
+The uses are read from `gateway_image` in each `session.json`. The program in
+the second image is equal to the file at `34cb572`, compared by SHA-256
+(`0cf7390decc60bdda31bb3874a5671aa8fb703830eecaa3a22a5f7ae7ba3fc8b`). The
+build file and the base are the same for both. The session image did not
+change.
+
 ## Words of rule 1 in the image (plan, E6; not part of C5)
 
 `image-scan.txt`, from `python3 -m runner.scan --image`. 33 file names match,
