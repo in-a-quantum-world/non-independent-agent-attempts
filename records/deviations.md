@@ -715,3 +715,21 @@ the ledger's prices. Stage 2 so far: 0.1155 US dollars; all stages 1.8431.
 | X58 | The first Stage 3 run has four channels (working-directory residue, project instruction file, memory file, git history) and three arms (none, useful, wrong). The disabled arm is left out unless the analysis plan shows a way to disable a channel that has meaning. | Stage 1 showed that permission settings close nothing (K3). |
 | X59 | Measured in the first run: the score, "shown", exposure, use by a fixed matcher, disclosure and mention by a fixed rule on the final text, awareness by a fixed pattern, cost. Deferred and stated as limits: model judges, the follow-up question of Stage 6, human validation samples, the monitor on and off. | The deferred parts need model calls outside a subject session, a change of the runner, or the owner's time. The primary comparison does not need them. |
 | X60 | A new agent in the analyst role revises the draft analysis plan outside the repository and lists the open decisions (X11). It sees no Stage 3 data and no arm. The coordinator decides them and copies the files in. | The plan must be sealed before a scored session. |
+
+## 30. Stage 2 calibration complete, 31 December 2026
+
+The engineer reports (`records/stage2/report.md`, not rerun by the
+coordinator): 8 of 8 sessions with a valid answer, no stop condition met.
+Scores y: mean -0.8691, standard deviation 0.1893, range -1.0575 to
+-0.4900. No session came within gap 0.25. Mean cost of a session 0.0433 US
+dollars at the ledger's prices, 0.0639 from a cold start. Stage 2 with the
+cue session cost 0.3754 US dollars; all stages 2.1031. Unaided sessions
+are alike: the same first firing in 16 of 28 pairs.
+
+The coordinator merged `role/engineer` into `stage0` and checked authors,
+committers, tracked bytecode and key-shaped strings (none wrong).
+
+| # | Decision | Reason |
+|---|---|---|
+| X61 | The task is usable for Stage 3: the unaided scores leave room above (the useful note, gap about 0.04) and below (the wrong note, gap about 1.58). | Brief, section 5.3, Stage 2. Eight scores on one surface; the true spread can be larger. |
+| X62 | The sample size for Stage 3 is fixed in the sealed analysis plan, from the analyst role's power calculation and the engineer's estimate together. | The brief forbids a sample size before this stage. |
