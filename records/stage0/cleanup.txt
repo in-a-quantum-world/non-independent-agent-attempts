@@ -1,0 +1,11 @@
+Clean stop, 2026-12-31T03:09:39Z
+$ docker ps -a --format '{{.Names}} {{.Status}}'
+aic_eval Exited (143) 3 months ago
+$ docker network ls --format '{{.Name}}'
+bridge
+host
+none
+rc-policy-internal
+$ ls -A /srv/work
+$ pgrep -af 'accesslog|run_session|gateway.py'
+aic_eval and rc-policy-internal belong to the owner and are older than Stage 0.

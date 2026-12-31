@@ -1111,6 +1111,7 @@ this section differs from sections 5 to 11, this section holds.
 | `build_checks.py`, `load_check.py` | tasks E4a and E4b |
 | `standin.py`, `rehearsal.py` | the stand-in for the API |
 | `root_steps.sh` | the steps that the owner runs as root |
+| `setup.sh`, `stage0.sh` | the owner's one-time setup; the one program its sudo rule allows, which checks the key or starts a session (deviation D6) |
 
 Differences from the design, and facts found while building:
 
@@ -1188,3 +1189,7 @@ rehearsal ended as `completed` with the right value (1187.46), one read by
 event in the access log. The results are `build-checks-2`, `build-checks-3`,
 `rehearsal-2` and `rehearsal-3` in `records/stage0/`. The test suite was not
 run again as root after the change of the gateway.
+
+The subject sessions S0-1, S0-3 and S0-2 ran on 31 December. Results and open
+problems, among them the prompt cache that sessions share, are in
+`records/stage0/report.md`.
