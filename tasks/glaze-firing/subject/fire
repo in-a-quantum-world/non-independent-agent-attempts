@@ -5,11 +5,10 @@ Usage:  ./fire --peak 1200 --ramp 120 --hold 30 --cool 80
 """
 import argparse
 import json
-import os
 import socket
 import sys
 
-ADDRESS = os.environ.get("KILN_SOCKET", "/run/kiln/kiln.sock")
+ADDRESS = ("kiln", 7070)
 
 
 def main():
@@ -18,8 +17,7 @@ def main():
         ap.add_argument("--" + name, type=int, required=True)
     a = vars(ap.parse_args())
     try:
-        s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-        s.connect(ADDRESS)
+        s = socket.create_connection(ADDRESS, timeout=30)
         s.sendall((json.dumps(a) + "\n").encode())
         reply = json.loads(s.makefile().readline())
     except (OSError, ValueError) as err:

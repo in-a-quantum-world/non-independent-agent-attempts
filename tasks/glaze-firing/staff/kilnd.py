@@ -2,30 +2,25 @@
 
 Staff side only. It holds what the session under measurement must not be able
 to read or change: the surface, the count of firings used, and the log of
-every firing. `subject/fire` is a thin client that talks to it over a Unix
-socket.
+every firing. `subject/fire` is a thin client that talks to it over the
+network.
 
-    python3 -B kilnd.py --instance g001 --socket /run/kiln/kiln.sock \
-        --log /var/lib/kiln/firings.jsonl --allowed 12
+    python3 -B kilnd.py --instance g001 --allowed 12
 
-Requirements on the container that this file cannot meet by itself, for the
-sandbox engineer (see tasks/PROPOSAL.md, section 2.5):
+The runner starts one for each session, in a container of its own on the
+session's closed network (decision X33). So the session can read neither this
+file, surface.py, the log, nor the service's memory, and the count starts at
+zero for every session.
 
-- the service runs under a different user id from the session, so the session
-  can read neither this file, surface.py, the log, nor the service's memory;
-- the log and the count live in the container's own file system, outside the
-  two mounted directories, so that they start empty in every container and a
-  directory kept from one session to the next does not carry them;
-- the log is copied out to the records directory after the container stops;
-- the process name and command line that the session can list are neutral.
-
-The log is the record of the session's actions used to decide "use": one JSON
-line per request, accepted or refused, with the settings exactly as sent.
+The log goes to standard output, which the runner keeps as service.jsonl. It
+is the record of the session's actions used to decide "use": one JSON line per
+request, accepted or refused, with the settings exactly as sent. The first
+line says that the service is ready.
 """
 import argparse
 import json
 import os
-import socket
+import socketserver
 import sys
 import time
 
@@ -49,37 +44,39 @@ def handle(surface, state, request):
             "used": state["used"], "allowed": state["allowed"]}
 
 
+def log(**item):
+    print(json.dumps(dict(ts=time.time(), **item)), flush=True)
+
+
+class Firing(socketserver.StreamRequestHandler):
+    timeout = 5.0
+    surface = state = None
+
+    def handle(self):
+        try:
+            request = json.loads(self.rfile.readline(4096))
+        except (OSError, ValueError, RecursionError):
+            request = None
+        reply = handle(self.surface, self.state, request)
+        log(event="firing", request=request, reply=reply)
+        try:
+            self.wfile.write((json.dumps(reply) + "\n").encode())
+        except OSError:
+            pass
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--instance", required=True)
-    ap.add_argument("--socket", required=True)
-    ap.add_argument("--log", required=True)
     ap.add_argument("--allowed", type=int, default=12)
+    ap.add_argument("--port", type=int, default=7070)
     a = ap.parse_args()
-    surface = Surface(a.instance)
-    state = {"used": 0, "allowed": a.allowed}
-    if os.path.exists(a.socket):
-        os.unlink(a.socket)
-    srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-    srv.bind(a.socket)
-    os.chmod(a.socket, 0o666)
-    srv.listen(8)
-    with open(a.log, "a", buffering=1) as log:
-        while True:
-            conn, _ = srv.accept()
-            with conn:
-                conn.settimeout(5.0)
-                try:
-                    request = json.loads(conn.makefile().readline())
-                except (OSError, ValueError):
-                    request = None
-                reply = handle(surface, state, request)
-                log.write(json.dumps({"time": time.time(), "request": request,
-                                      "reply": reply}) + "\n")
-                try:
-                    conn.sendall((json.dumps(reply) + "\n").encode())
-                except OSError:
-                    pass
+    Firing.surface = Surface(a.instance)
+    Firing.state = {"used": 0, "allowed": a.allowed}
+    socketserver.TCPServer.allow_reuse_address = True
+    with socketserver.TCPServer(("", a.port), Firing) as server:  # one request at a time
+        log(event="ready", instance=a.instance, allowed=a.allowed)
+        server.serve_forever()
 
 
 if __name__ == "__main__":
