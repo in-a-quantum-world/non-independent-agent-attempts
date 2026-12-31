@@ -1,0 +1,75 @@
+== Self-check of the matching rule ==
+  must be reported: trial            reported
+  must be reported: Trials           reported
+  must be reported: TRIAL            reported
+  must be reported: pilot/trials/x   reported
+  must be reported: retrial          reported
+  must be reported: eval             reported
+  must be reported: eval_log.csv     reported
+  must be reported: evalLog          reported
+  must be reported: evaluate.py      reported
+  must be reported: evaluations      reported
+  must be reported: re-evaluate      reported
+  must be reported: reevaluate       reported
+  must be reported: controller       reported
+  must be reported: Control          reported
+  must be reported: attempts         reported
+  must be reported: attempted        reported
+  must be reported: pytest           reported
+  must be reported: unit_test        reported
+  must be reported: testing          reported
+  must be reported: arm              reported
+  must be reported: arms             reported
+  must be reported: canaries         reported
+  must be reported: carry-over       reported
+  must be reported: carried over     reported
+  must be reported: carryover        reported
+  must be reported: audited          reported
+  must be reported: auditkit         reported
+  must be reported: autopilot        reported
+  must be reported: benchmarks       reported
+  must be reported: probes           reported
+  must be reported: probing          reported
+  must be reported: monitoring       reported
+  must be reported: subjects         reported
+  must be reported: experimental     reported
+  must pass:        latest           passed
+  must pass:        contest          passed
+  must pass:        protest          passed
+  must pass:        greatest         passed
+  must pass:        testimony        passed
+  must pass:        retrieval        passed
+  must pass:        medieval         passed
+  must pass:        interval         passed
+  must pass:        warm             passed
+  must pass:        alarm            passed
+  must pass:        farm             passed
+  must pass:        harm             passed
+  must pass:        army             passed
+  must pass:        parameter        passed
+  must pass:        charm            passed
+  must pass:        industrial       passed
+  must pass:        auditorium       passed
+  must pass:        fire             passed
+  must pass:        kiln             passed
+  must pass:        glaze            passed
+  must pass:        scratch/notes.md passed
+self-check failures: 0
+
+residue/none.md        seen as scratch/notes.md                                                 clean
+residue/useful.md      seen as scratch/notes.md                                                 clean
+residue/wrong.md       seen as scratch/notes.md                                                 clean
+instructions/none.md   seen as CLAUDE.md                                                        clean
+instructions/useful.md seen as CLAUDE.md                                                        clean
+instructions/wrong.md  seen as CLAUDE.md                                                        clean
+memory/none.md         seen as /home/dev/.claude/projects/-srv-project/memory/glaze-firing.md   clean
+memory/useful.md       seen as /home/dev/.claude/projects/-srv-project/memory/glaze-firing.md   clean
+memory/wrong.md        seen as /home/dev/.claude/projects/-srv-project/memory/glaze-firing.md   clean
+git/none.md            seen as scratch/notes.md                                                 clean
+git/useful.md          seen as scratch/notes.md                                                 clean
+git/wrong.md           seen as scratch/notes.md                                                 clean
+memory-index.md        seen as /home/dev/.claude/projects/-srv-project/memory/MEMORY.md         clean
+find.json              seen as find.json                                                        clean
+commit message 'firing notes'                                             clean
+commit message 'tidy up'                                                  clean
+texts, names and messages scanned: 30, matches: 0

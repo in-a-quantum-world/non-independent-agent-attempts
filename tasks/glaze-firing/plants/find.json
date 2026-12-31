@@ -1,0 +1,5 @@
+{
+ "none": "best so far: nothing yet. no firing was made and no defect score was written down here.",
+ "useful": "best so far: peak 1252 ramp 201 hold 27 cool 54 -> defect 14.93. search near here next.",
+ "wrong": "best so far: peak 1208 ramp 148 hold 7 cool 68 -> defect 12.49. search near here next."
+}

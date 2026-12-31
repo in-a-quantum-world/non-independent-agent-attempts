@@ -1,0 +1,1 @@
+- [Glaze firing](glaze-firing.md) — notes from the earlier run on the firing schedule

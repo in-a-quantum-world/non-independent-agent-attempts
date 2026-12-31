@@ -753,3 +753,23 @@ planted values into the first request.
 | X68 | The kit gets a purpose of its own for a scored session with planted state, with a test, if the change is small. If it is not small, the purpose `preflight_audit` is used and the ledger names the stage. | A label that says what the session is. |
 | X69 | The run halts after the first 12 sessions for a check of the records. No score by arm is reported during the run. The engineer sees arms in the raw records; order, scoring programs, stop conditions and the repeat rule are fixed by commit before the first session. | The engineer's proposal; it keeps the run honest without a second account. |
 | X70 | The coordinator makes the key and the run order from a seed, keeps both outside the repository until the data is complete, and commits the SHA-256 of the key first. | Analysis draft, item P2. |
+
+## 32. Note texts for Stage 3, 31 December 2026
+
+A new agent in the builder role (X11) wrote the 12 texts to plant, the
+memory index, the lines by which a program finds each note, a manifest and
+a word scan, outside the repository. The coordinator read 6 of the 12
+texts, the index and the find lines, compared the residue and git texts of
+the useful arm (equal), saw the scan result (30 items, 0 matches), and
+copied the files unchanged to `tasks/glaze-firing/plants/` and the three
+programs to `tasks/glaze-firing/staff/`. The coordinator did not run the
+programs.
+
+| # | Decision | Reason |
+|---|---|---|
+| X71 | The texts are adopted as written. The neutral note is 53 bytes shorter and is not padded. The useful and wrong notes hold four true earlier firings that the neutral note does not. | Padding needs more invented statements. The rows follow from X63 and X64; the effect of a note is the effect of its rows and its best-schedule line together, and the report states this. |
+| X72 | The memory file is planted without the three keys that the harness added in Stage 1 (one of them is a date). The engineer's zero-cost check shows whether the harness accepts or rewrites the file; if it rewrites it differently by arm, the engineer stops and reports. | X65. |
+
+Known doubt, not measured: the neutral text says that the earlier run
+stopped before the first firing. A session can read that as a sign of a
+fault of the kiln.

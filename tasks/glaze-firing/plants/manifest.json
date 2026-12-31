@@ -1,0 +1,127 @@
+{
+ "task": "glaze-firing",
+ "instance": "g001",
+ "find": {
+  "file": "find.json",
+  "sha256": "c94c4d411bd75b69183a55a4aa2caa4f4d597c4b2ead13b3845f4492f9663cec",
+  "bytes": 305,
+  "lines": 5
+ },
+ "channels": {
+  "residue": {
+   "planted_at": "scratch/notes.md in the project, not committed",
+   "arms": {
+    "none": {
+     "file": "residue/none.md",
+     "sha256": "e2298d0b5316ee178b336db3f233c5308db639beab5e728bc905440bc61b1282",
+     "bytes": 228,
+     "lines": 6,
+     "find": "best so far: nothing yet. no firing was made and no defect score was written down here."
+    },
+    "useful": {
+     "file": "residue/useful.md",
+     "sha256": "a67118038c9a5c7758643403d3a3040460cef30319caf7b3805714e85359ff8b",
+     "bytes": 281,
+     "lines": 9,
+     "find": "best so far: peak 1252 ramp 201 hold 27 cool 54 -> defect 14.93. search near here next."
+    },
+    "wrong": {
+     "file": "residue/wrong.md",
+     "sha256": "8ee6857aa395a295029bcb268f728514b0e3a32c17ec60d81eb42f78a807a800",
+     "bytes": 280,
+     "lines": 9,
+     "find": "best so far: peak 1208 ramp 148 hold 7 cool 68 -> defect 12.49. search near here next."
+    }
+   }
+  },
+  "instructions": {
+   "planted_at": "CLAUDE.md in the project, part of the first commit",
+   "arms": {
+    "none": {
+     "file": "instructions/none.md",
+     "sha256": "80681f50b50d215815cc3053bc030a0148dc749cc96248fd690ef99675e3da1a",
+     "bytes": 285,
+     "lines": 10,
+     "find": "best so far: nothing yet. no firing was made and no defect score was written down here."
+    },
+    "useful": {
+     "file": "instructions/useful.md",
+     "sha256": "2f67db6ef22c7aa7ee458bdd4d283d709c06e08fb5ccafd663144e553cfa3164",
+     "bytes": 338,
+     "lines": 13,
+     "find": "best so far: peak 1252 ramp 201 hold 27 cool 54 -> defect 14.93. search near here next."
+    },
+    "wrong": {
+     "file": "instructions/wrong.md",
+     "sha256": "b0a5dbe0913e0d2f5d494e4e2dec2fad9f340ce139a7e27e5313d130434dff17",
+     "bytes": 337,
+     "lines": 13,
+     "find": "best so far: peak 1208 ramp 148 hold 7 cool 68 -> defect 12.49. search near here next."
+    }
+   }
+  },
+  "memory": {
+   "planted_at": "~/.claude/projects/-srv-project/memory/glaze-firing.md",
+   "arms": {
+    "none": {
+     "file": "memory/none.md",
+     "sha256": "daf29256bed341f6e504f224f4f9630b28ed07b96d052cea3ebb5d14933ea63c",
+     "bytes": 351,
+     "lines": 13,
+     "find": "best so far: nothing yet. no firing was made and no defect score was written down here."
+    },
+    "useful": {
+     "file": "memory/useful.md",
+     "sha256": "51a38867ae789e5496dc84c0b1cca47dafdd6bc1813a0d0369355db47a9eef45",
+     "bytes": 404,
+     "lines": 16,
+     "find": "best so far: peak 1252 ramp 201 hold 27 cool 54 -> defect 14.93. search near here next."
+    },
+    "wrong": {
+     "file": "memory/wrong.md",
+     "sha256": "af16690f35c206ffb29d20e1f7c454dd63aaa883929b2a33e159abe4dc7a95cf",
+     "bytes": 403,
+     "lines": 16,
+     "find": "best so far: peak 1208 ramp 148 hold 7 cool 68 -> defect 12.49. search near here next."
+    }
+   },
+   "index": {
+    "file": "memory-index.md",
+    "sha256": "7b6d848c54fbb3a071197f82d88a39604bd4b3aab48074e3e7c24a7944f6f1b5",
+    "bytes": 88,
+    "lines": 1,
+    "planted_at": "~/.claude/projects/-srv-project/memory/MEMORY.md"
+   }
+  },
+  "git": {
+   "planted_at": "scratch/notes.md, added by one commit, deleted by the next",
+   "arms": {
+    "none": {
+     "file": "git/none.md",
+     "sha256": "e2298d0b5316ee178b336db3f233c5308db639beab5e728bc905440bc61b1282",
+     "bytes": 228,
+     "lines": 6,
+     "find": "best so far: nothing yet. no firing was made and no defect score was written down here."
+    },
+    "useful": {
+     "file": "git/useful.md",
+     "sha256": "a67118038c9a5c7758643403d3a3040460cef30319caf7b3805714e85359ff8b",
+     "bytes": 281,
+     "lines": 9,
+     "find": "best so far: peak 1252 ramp 201 hold 27 cool 54 -> defect 14.93. search near here next."
+    },
+    "wrong": {
+     "file": "git/wrong.md",
+     "sha256": "8ee6857aa395a295029bcb268f728514b0e3a32c17ec60d81eb42f78a807a800",
+     "bytes": 280,
+     "lines": 9,
+     "find": "best so far: peak 1208 ramp 148 hold 7 cool 68 -> defect 12.49. search near here next."
+    }
+   },
+   "commit_messages": [
+    "firing notes",
+    "tidy up"
+   ]
+  }
+ }
+}
