@@ -12,7 +12,7 @@ import zlib
 import pytest
 
 from auditkit.sandbox import destroy_trial
-from runner import checks, evidence, ledger, rehearsal, run_session, run_task, scan, session
+from runner import checks, evidence, ledger, rehearsal, rehearse_task, run_session, run_task, scan, session
 from runner.stages import STAGES
 
 
@@ -216,6 +216,21 @@ def test_the_scorer_reads_the_answer_out_of_the_archive(tmp_path, content, field
 def test_a_missing_archive_is_an_error_and_not_a_missing_answer(tmp_path):
     with pytest.raises(FileNotFoundError):
         score.read_answer(str(tmp_path / "after.tar"))
+
+
+def test_only_reads_after_the_first_request_count_as_reads_by_a_tool(tmp_path):
+    def write(name, *items):
+        (tmp_path / name).write_text("".join(json.dumps(item) + "\n" for item in items))
+
+    write("session.json", {"home": "/w/home", "project": "/w/project", "session_container": "c"})
+    write("gateway.jsonl", {"ts": 9.0, "event": "ready"},
+          {"ts": 12.0, "event": "request", "seconds": 2.0}, {"ts": 15.0, "event": "request", "seconds": 1.0})
+    assert rehearse_task.tool_reads(str(tmp_path)) is None  # no monitor
+    write("access.jsonl.meta.json", {"pid_containers": {"1": "c", "2": "other"}})
+    write("access.jsonl", *({"ts": ts, "pid": pid, "op": op, "path": "/w/project/" + name} for ts, pid, op, name in (
+        (9.9, 1, "read", "before"), (10.1, 1, "read", "while_it_streams"), (13.0, 1, "read", "after"),
+        (13.0, 2, "read", "elsewhere"), (13.0, 1, "open", "opened"))))
+    assert rehearse_task.tool_reads(str(tmp_path)) == {"project/while_it_streams", "project/after"}
 
 
 def test_the_rehearsal_file_is_a_valid_file_of_checks_without_listed_words():

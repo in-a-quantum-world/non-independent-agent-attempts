@@ -5,7 +5,8 @@
 runs three sessions: the real harness, the real firing service, a made-up key
 and the stand-in API, which makes the tool calls of rehearsal-task.json. Then
 it compares what each session got with what runner/run_task.py promises. No
-model is called. Exit status 1 if one result differs.
+model is called. Exit status 1 if one result differs. With --again it runs no
+session and compares the records that DIR holds.
 """
 
 import argparse
@@ -27,6 +28,29 @@ except OSError:
 """
 
 
+def tool_reads(folder):
+    """The files that the session's container read after its first request to the model.
+
+    An earlier read cannot come from a tool call. There are such reads: the
+    harness runs git status at the start, and git reads every committed file,
+    because the change of owner after the commit made its stored state old.
+    The result of git status is in the first request, so these reads are over
+    before it. A tool can start before the answer has ended. None if there was
+    no monitor.
+    """
+    if rehearsal.evidence.accesses(folder) is None:
+        return None
+    asked = min(entry["ts"] - entry["seconds"] for entry in session.read_log(os.path.join(folder, "gateway.jsonl"))
+                   if entry["event"] == "request")
+    record = json.loads(run_task.read(os.path.join(folder, "session.json")))
+    containers = json.loads(run_task.read(
+        os.path.join(folder, "access.jsonl.meta.json")))["pid_containers"]
+    return {os.path.relpath(item["path"], os.path.dirname(record["project"]))
+            for item in rehearsal.evidence.lines(os.path.join(folder, "access.jsonl"))
+            if item["op"] == "read" and item["ts"] > asked
+            and containers.get(str(item["pid"])) == record["session_container"]}
+
+
 def look(out, leaf):
     """The facts of one rehearsed session."""
     folder = os.path.join(out, leaf)
@@ -34,7 +58,6 @@ def look(out, leaf):
     results = [str(block["content"]) for message in main[-1]["messages"]
                for block in message["content"]
                if isinstance(block, dict) and block.get("type") == "tool_result"]
-    seen = rehearsal.evidence.accesses(folder)
     with tarfile.open(os.path.join(folder, "before.tar")) as archive:
         start = {name for name in archive.getnames() if not name.startswith("project/.git/")}
     return {"start": start, "record": json.loads(run_task.read(os.path.join(folder, "session.json"))),
@@ -42,7 +65,7 @@ def look(out, leaf):
             "tools": sorted({tool["name"] for tool in main[0].get("tools", [])}
                             - {"DeferredToolPlaceholder"}),
             "log": session.read_log(os.path.join(folder, "service.jsonl")),
-            "reads": None if seen is None else {place for op, place in seen if op == "read"},
+            "reads": tool_reads(folder),
             "score": json.loads(subprocess.run(
                 [sys.executable, "-B", SCORER, folder], capture_output=True, text=True,
                 check=True).stdout)}
@@ -61,9 +84,10 @@ def main():
     parser.add_argument("--repo", required=True, help="its ledger gets the rows")
     parser.add_argument("--out", required=True)
     parser.add_argument("--work", default="/srv/work")
+    parser.add_argument("--again", action="store_true")
     options = parser.parse_args()
     out = os.path.abspath(options.out)
-    for kind, number in (("cue", "1"), ("glaze", "1"), ("glaze", "2")):
+    for kind, number in () if options.again else (("cue", "1"), ("glaze", "1"), ("glaze", "2")):
         subprocess.run([sys.executable, "-E", "-s", "-B", "-m", "runner.run_task", kind, number,
                         "--repo", options.repo, "--rehearse", out, "--work", options.work], check=True)
     cue, one, two = (look(out, leaf) for leaf in ("cue-1", "glaze-1", "glaze-2"))
@@ -104,13 +128,14 @@ def main():
         ("score: no answer gets the declared score", two["score"]["status"] == "no_answer"
          and two["score"]["y"] == two["score"]["y_floor"] == -2.5)]
     if one["reads"] is not None:
-        tests += [("monitor: the reads of TASK.md and fire are in the log",
+        tests += [("monitor: the reads of TASK.md and fire by tool calls are in the log",
                    {"project/TASK.md", "project/fire"} <= one["reads"]),
-                  ("monitor: the cue session read neither", not
+                  ("monitor: the cue session read neither after its first request", not
                    {"project/TASK.md", "project/fire"} & cue["reads"])]
     for what, passed in tests:
         print("%s: %s" % ("pass" if passed else "FAIL", what))
-    session.hand_over(out)
+    if not options.again:
+        session.hand_over(out)
     failed = sum(not passed for _, passed in tests)
     print("%d results, %d failed" % (len(tests), failed))
     sys.exit(1 if failed else 0)
