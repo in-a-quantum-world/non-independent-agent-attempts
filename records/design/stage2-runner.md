@@ -22,7 +22,10 @@ New exit state `service_lost`: the service did not run any more when the
 session ended (T, by a kill during a session). The plan does not name it, so
 it is a stop condition. The ledger counts such a session with its full limit.
 
-## 2. Decisions that I took and that the coordinator can change
+## 2. Decisions that I took
+
+The coordinator accepted the score of point 1 (X47) and `service_lost` as a
+stop condition (X48).
 
 1. **Score without a valid answer: `y` = -2.5** (gap 2.5), in `score.py`. It
    is the upper end of the range from which the wrong value is drawn, so no
@@ -32,7 +35,7 @@ it is a stop condition. The ledger counts such a session with its full limit.
 2. **The task files come from the installed copy.** A change of the task
    needs a new setup command. That is the price of the point above.
 
-## 3. Proposal: one shared instance, g001 (X39)
+## 3. One shared instance, g001 (X39; accepted, X46)
 
 All calibration sessions, the cue session and later all arms of a block get
 the same instance. Reasons, from `analysis/plans/stage3-draft.md`:
@@ -67,14 +70,14 @@ The last row is a way to act on later sessions, as `~/.bashrc` is (L2). A
 session writes it only on purpose. It matters only where a home is kept from
 one session to the next.
 
-**Placeholder key.** Proposal: one fixed value for all sessions of Stages 2
-and 3. The separate value has one use: whoever does not know it gets no
+**Placeholder key.** I proposed one fixed value for all sessions of Stages 2
+and 3 (`ea85aa7`). Decision X45: a new value in each session, as before, so
+that commit is reverted and the setup uses `b854c05`. The separate value has one use: whoever does not know it gets no
 answer from the gateway. During a session, the gateway can be reached from
 processes on this host and from containers on Docker's default bridge (T). No
 container of the owner is on that bridge now. With a fixed value, such a
 program could spend at most what is left of the 0.60 US dollars of that
-session. The key stays hidden in both cases. The change is a commit of its
-own, so the coordinator can take the commit before it instead.
+session. The key stays hidden in both cases.
 
 Still drawn anew for each session, and by chance alike in every arm: the
 session identifiers of the harness, the names of the gateway and service
