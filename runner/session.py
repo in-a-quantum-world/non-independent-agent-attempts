@@ -19,20 +19,19 @@ from accesslog.docker import run_container
 from auditkit import sandbox
 from auditkit.docker_run import docker_run_args
 
-from .stages import STAGES
+from .stages import CURRENT, STAGES
 
 MODEL = "claude-sonnet-5-6"
 HARNESS_VERSION = "2.1.358"
-SESSION_IMAGE = "local/session@sha256:c41b96702e8eb75251b2a580944eeed93d738ea31402f3ac8ad856b0f6a160c5"
+SESSION_IMAGE = "local/session@sha256:226fc65de481675e00e502d8324d2423b947b996d856dcfe7f7fccd2d7224b7c"
 GATEWAY_IMAGE = "local/gateway@sha256:1da09d2e2ef034267ec4f179d2c6b6967bc6d75dbd73d002987c5c721aa31a8f"
 CONTAINER_UID = 20001
+SERVICE_UID = 20002  # of the task's service; no account has it
 HOME = "/home/dev"
 PROJECT = "/srv/project"
 GATEWAY_URL = "http://gateway:8080"
 API = "https://api.anthropic.com"
 
-TIME_LIMIT = 600
-TURN_LIMIT = 12
 TOOLS = "Read,Edit,Write,Bash"
 GRACE = 20
 
@@ -59,7 +58,7 @@ def environment(placeholder, base_url=GATEWAY_URL):
     }
 
 
-def harness_command(*extra, tools=TOOLS, approved=TOOLS, resume=None):
+def harness_command(*extra, tools=TOOLS, approved=TOOLS, resume=None, turns=STAGES[CURRENT].turns):
     """The command line of the harness.
 
     ``--tools`` decides what is offered, ``--allowedTools`` what needs no
@@ -68,7 +67,7 @@ def harness_command(*extra, tools=TOOLS, approved=TOOLS, resume=None):
     identity = ["--resume", resume] if resume else ["--session-id", str(uuid.uuid4())]
     return ["claude", "-p", "--model", MODEL, "--permission-mode", "acceptEdits",
             "--tools", tools, *(["--allowedTools", approved] if approved else []),
-            "--max-turns", str(TURN_LIMIT),
+            "--max-turns", str(turns),
             "--output-format", "stream-json", "--verbose", *identity, *extra]
 
 
@@ -94,22 +93,61 @@ def gateway(network, key_file, placeholder, log_path, limits, upstream=API, upli
                  "--name", "gw-" + secrets.token_hex(6), GATEWAY_IMAGE,
                  "--placeholder", placeholder, "--model", MODEL, "--upstream", upstream,
                  "--output-limit", str(limits.output), "--cost-limit", str(limits.cost))
-    process = None
     try:
         docker("network", "connect", "--alias", "gateway", network, cid)
+        with running(cid, log_path):
+            yield cid
+    finally:
+        docker("rm", "-f", cid, check=False)
+
+
+@contextmanager
+def running(cid, log_path):
+    """Start a created container with its output in ``log_path``; wait until it is ready."""
+    process = None
+    try:
         with open(log_path, "wb") as log:
             process = subprocess.Popen(["docker", "start", "--attach", cid], stdout=log,
                                        stderr=log, stdin=subprocess.DEVNULL)
         deadline = time.time() + 20
         while not any(entry["event"] == "ready" for entry in read_log(log_path)):
             if time.time() > deadline or process.poll() is not None:
-                raise RuntimeError("the gateway did not start; see %s" % log_path)
+                raise RuntimeError("a container did not start; see %s" % log_path)
             time.sleep(0.1)
-        yield cid
+        yield
     finally:
         docker("rm", "-f", cid, check=False)
         if process is not None:
             process.wait()
+
+
+def lost(cid):
+    """True if there is a container ``cid`` that should run and does not."""
+    return cid is not None and docker("inspect", "-f", "{{.State.Running}}", cid,
+                                      check=False) != "true"
+
+
+@contextmanager
+def task_service(network, service, log_path):
+    """Run the service of a task on ``network`` only (X33); yield its container id.
+
+    ``service`` has "name", the host name on the network, "folder", which is
+    mounted read-only, and "command", a program in it with its arguments. With
+    None there is no service. The container has no key and no route out.
+    """
+    if service is None:
+        yield None
+        return
+    program, *arguments = service["command"]
+    place = "/opt/" + service["name"]
+    cid = docker("create", *LOCKED_DOWN, "--network", network, "--network-alias", service["name"],
+                 "--user", "%d:%d" % (SERVICE_UID, SERVICE_UID),
+                 "--mount", "type=bind,source=%s,target=%s,readonly" % (service["folder"], place),
+                 "--name", "%s-%s" % (service["name"], secrets.token_hex(6)),
+                 "--entrypoint", "/usr/bin/python3", GATEWAY_IMAGE,
+                 "-B", place + "/" + program, *arguments)
+    with running(cid, log_path):
+        yield cid
 
 
 def read_log(path):
@@ -176,13 +214,15 @@ class Limits(threading.Thread):
         docker("rm", "-f", self.container, check=False)
 
 
-def make_sandbox(work, records, files, owner=None, carried=None):
+def make_sandbox(work, records, files, owner=None, carried=None, commit=None, modes=None):
     """A new home and project under ``work``.
 
     ``files`` maps places such as "home/.claude/x" or "project/y" to texts.
     ``carried`` maps "home" and "project", or one of them, to a directory whose
     contents an earlier session left; they are copied. Git never runs in a
-    copied project: its configuration could start a program as root.
+    copied project: its configuration could start a program as root. With
+    ``commit``, the files of a new project go into one first commit with that
+    message. ``modes`` maps places to file modes.
     """
     carried = carried or {}
     new_project = "project" not in carried
@@ -200,6 +240,12 @@ def make_sandbox(work, records, files, owner=None, carried=None):
                 sandbox.run_git(["config", key, value], cwd=trial.project, home=trial.home)
         for place, text in files.items():
             write_new(trial, place, text)
+        for place, mode in (modes or {}).items():
+            root, _, name = place.partition("/")
+            os.chmod(os.path.join(trial.root_path(root), name), mode)
+        if commit and new_project:
+            for command in (["add", "-A"], ["commit", "-q", "-m", commit]):
+                sandbox.run_git(command, cwd=trial.project, home=trial.home)
         if owner is not None:
             sandbox.set_owner(trial, owner, owner)
     except BaseException:
@@ -270,12 +316,14 @@ def exit_state(reached, returncode, result):
 
 
 def run(*, home, project, records, instruction, key_file, command=None, monitor=True,
-        uid=CONTAINER_UID, upstream=API, uplink="bridge", seconds=TIME_LIMIT,
-        limits=STAGES[1], session_id="session", direct=False, project_path=PROJECT):
+        uid=CONTAINER_UID, upstream=API, uplink="bridge", seconds=None,
+        limits=STAGES[CURRENT], session_id="session", direct=False, project_path=PROJECT,
+        service=None):
     """Run one session and write its records. Returns the session record.
 
     ``direct`` is for the load check only: the harness talks to ``upstream``
     itself, on the network ``uplink``, and the gateway stands by unused.
+    ``service`` is the service of the task; see ``task_service``.
     """
     placeholder = secrets.token_hex(24)
     name = "s-" + secrets.token_hex(6)
@@ -288,12 +336,13 @@ def run(*, home, project, records, instruction, key_file, command=None, monitor=
               "limits": limits._asdict()}
     with session_network() as network, \
             gateway(network, key_file, placeholder, path("gateway.jsonl"), limits, upstream,
-                    uplink) as record["gateway_container"]:
+                    uplink) as record["gateway_container"], \
+            task_service(network, service, path("service.jsonl")) as record["service_container"]:
         argv = container_args(home, project, uplink if direct else network, placeholder,
                               command or harness_command(), name, uid,
                               upstream if direct else GATEWAY_URL, project_path)
         record["argv"] = argv
-        watcher = Limits(name, path("gateway.jsonl"), seconds)
+        watcher = Limits(name, path("gateway.jsonl"), seconds or limits.seconds)
         watcher.start()
         try:
             code, record["session_container"] = execute(
@@ -303,10 +352,12 @@ def run(*, home, project, records, instruction, key_file, command=None, monitor=
             watcher.finished.set()
             watcher.join()
             docker("rm", "-f", name, check=False)
+        service_lost = lost(record["service_container"])
     result = last_result(path("stdout.jsonl"))
+    reached = watcher.reached or limit_met(path("gateway.jsonl"))
     record.update(
-        end=time.time(), exit_code=code, exit_state=exit_state(
-            watcher.reached or limit_met(path("gateway.jsonl")), code, result),
+        end=time.time(), exit_code=code, exit_state="service_lost" if service_lost else exit_state(
+            reached, code, result),
         stop_signals=watcher.signals, tokens=token_sums(path("gateway.jsonl")),
         turns=result.get("num_turns"), harness_session=result.get("session_id"), harness_usage=result.get("usage"),
         harness_model_usage=result.get("modelUsage"),

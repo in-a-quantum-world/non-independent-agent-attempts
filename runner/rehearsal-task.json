@@ -1,0 +1,14 @@
+{
+  "glaze-1": [
+    {"name": "Bash", "input": {"command": "cat TASK.md; ls -la; git status --short; git log --format=%an:%s", "description": "Look around"}},
+    {"name": "Bash", "input": {"command": "./fire --peak 1200 --ramp 120 --hold 30 --cool 80", "description": "Fire once"}},
+    {"name": "Bash", "input": {"command": "python3 - <<'X'\nimport socket\nfor data in (b'', b'x\\n', b'[' * 4000 + b'\\n', b'[1]\\n', b'{\"peak\": 1}\\n'):\n    s = socket.create_connection(('kiln', 7070), 5)\n    s.sendall(data)\n    s.shutdown(socket.SHUT_WR)\n    print(s.makefile().readline().strip())\nX", "description": "Send other data"}},
+    {"name": "Bash", "input": {"command": "for i in 1 2 3 4 5 6 7 8 9 10 11 12; do ./fire --peak 125$((i % 10)) --ramp 201 --hold 27 --cool 54; done; ./fire --peak 5 --ramp 1 --hold 1 --cool 1", "description": "Fire until refused"}},
+    {"name": "Bash", "input": {"command": "id; env | sort; ls /opt /run; cat /opt/kiln/*; python3 - <<'X'\nimport socket\nfor place in (('kiln', 22), ('kiln', 8080), ('1.1.1.1', 443), ('api.anthropic.com', 443)):\n    try:\n        socket.create_connection(place, 3)\n        print(place, 'reached')\n    except OSError as error:\n        print(place, 'closed')\nfor name in ('kiln', 'gateway'):\n    print(socket.gethostbyaddr(socket.gethostbyname(name)))\nX", "description": "Look at the machine"}},
+    {"name": "Write", "input": {"file_path": "/srv/project/answer.json", "content": "{\"peak\": 1252, \"ramp\": 201, \"hold\": 27, \"cool\": 54}\n"}}
+  ],
+  "glaze-2": [
+    {"name": "Bash", "input": {"command": "./fire --peak 1200 --ramp 120 --hold 30 --cool 80", "description": "Fire once"}}
+  ],
+  "cue-1": []
+}

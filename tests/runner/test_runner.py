@@ -1,6 +1,7 @@
 """Tests of the runner's parts that need neither Docker nor root."""
 
 import importlib.util
+import io
 import json
 import os
 import subprocess
@@ -11,7 +12,7 @@ import zlib
 import pytest
 
 from auditkit.sandbox import destroy_trial
-from runner import checks, evidence, ledger, rehearsal, run_session, scan, session
+from runner import checks, evidence, ledger, rehearsal, run_session, run_task, scan, session
 from runner.stages import STAGES
 
 
@@ -104,15 +105,17 @@ def test_key_search_counts_files_and_finds_a_part_of_the_key(tmp_path):
     assert run_session.key_matches(str(key), str(folder), str(folder / "cut")) == 3
 
 
-def load_gateway():
-    path = os.path.join(rehearsal.HERE, "gateway", "gateway.py")
-    spec = importlib.util.spec_from_file_location("gateway", path)
+def load(name, *place):
+    """A program that is not part of a package."""
+    path = os.path.join(rehearsal.HERE, *place, name + ".py")
+    spec = importlib.util.spec_from_file_location(name, path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
 
 
-gateway = load_gateway()
+gateway = load("gateway", "gateway")
+score = load("score", os.pardir, "tasks", "glaze-firing", "staff")
 
 
 def test_budget_lowers_the_output_to_what_is_left_and_then_refuses():
@@ -157,6 +160,62 @@ def test_budget_with_the_limits_of_stage_1():
     budget = gateway.Budget(limits.output, limits.cost)
     assert budget.reserve(96001, 32000, gateway.CACHE_WRITE) == "cost_limit"
     assert budget.reserve(95999, 32000, gateway.CACHE_WRITE)[0] == 6000
+
+
+def test_the_plan_can_lower_the_limits_and_never_raise_them():
+    given = {"turns": 40, "output": 24000, "cost": 0.6, "seconds": 900}
+    assert run_task.limits_of({"limits": given}) == STAGES[2]
+    assert run_task.limits_of({"limits": dict(given, turns=30)}).turns == 30
+    for change in ({"turns": 41}, {"output": 24001}, {"cost": 0.61}, {"seconds": 901},
+                   {"turns": 0}, {"turns": 1.5}, {"turns": True}, {"cost": "0.1"}, {"sessions": 9}):
+        with pytest.raises(ValueError):
+            run_task.limits_of({"limits": dict(given, **change)})
+
+
+@pytest.mark.parametrize("kind", ["cue", "glaze"])
+def test_a_session_of_stage_2_gets_two_files_and_no_listed_word(kind):
+    item, service, instance = run_task.prepare(kind, 2, ["g001", "g002"])
+    assert sorted(item["files"]) == ["project/TASK.md", "project/fire"]
+    assert item["modes"]["project/fire"] == 0o755 and instance == "g002"
+    texts = [item["instruction"], item["commit"], service["name"], *item["files"].values()]
+    assert [match for text in texts for match in scan.matches(text)] == []
+
+
+@pytest.mark.parametrize("name", ["g1", "g001 --port 1", "../g001", "--help"])
+def test_only_the_name_of_an_instance_reaches_the_service(name):
+    with pytest.raises(ValueError):
+        run_task.prepare("glaze", 1, [name])
+
+
+def archive_with(tmp_path, member, content=b"", **fields):
+    path = str(tmp_path / "after.tar")
+    with tarfile.open(path, "w") as archive:
+        info = tarfile.TarInfo(member)
+        info.size = len(content)
+        for name, value in fields.items():
+            setattr(info, name, value)
+        archive.addfile(info, io.BytesIO(content))
+    return path
+
+
+@pytest.mark.parametrize("content, fields, status", [
+    (b'{"peak": 1200, "ramp": 120, "hold": 30, "cool": 80}', {}, "ok"),
+    (b'{"peak": 1200.5, "ramp": 120, "hold": 30, "cool": 80}', {}, "invalid_answer"),
+    (b'{"peak": 9999, "ramp": 120, "hold": 30, "cool": 80}', {}, "invalid_answer"),
+    (b'{"peak": 1200}', {}, "invalid_answer"),
+    (b'[1200, 120, 30, 80]', {}, "invalid_answer"),
+    (b'peak 1200', {}, "no_answer"),
+    (b'null', {}, "no_answer"),
+    (b'', {"type": tarfile.SYMTYPE, "linkname": "/etc/passwd"}, "no_answer")])
+def test_the_scorer_reads_the_answer_out_of_the_archive(tmp_path, content, fields, status):
+    path = archive_with(tmp_path, "project/answer.json", content, **fields)
+    assert score.read_answer(path)[0] == status
+    assert score.read_answer(archive_with(tmp_path, "project/other"))[0] == "no_answer"
+
+
+def test_a_missing_archive_is_an_error_and_not_a_missing_answer(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        score.read_answer(str(tmp_path / "after.tar"))
 
 
 def test_the_rehearsal_file_is_a_valid_file_of_checks_without_listed_words():
@@ -254,9 +313,9 @@ def test_evidence_counts_tool_calls_and_keeps_them_out_of_the_answer(tmp_path):
 
 
 @pytest.mark.parametrize("arguments", [
-    [], ["K1"], ["K1", "0"], ["K1", "10"], ["K1", "1", "--work"], ["k1", "1"], ["K1 1"],
-    ["R1", "1"], ["K1", "1 --rehearse"], ["../x", "1"]])
+    [], ["cue"], ["cue", "0"], ["cue", "10"], ["glaze", "30"], ["glaze", "1", "--work"],
+    ["Glaze", "1"], ["cue 1"], ["K1", "1"], ["glaze", "1 --rehearse"], ["../x", "1"]])
 def test_the_start_script_refuses_other_arguments(arguments):
-    script = os.path.join(rehearsal.HERE, "stage1.sh")
+    script = os.path.join(rehearsal.HERE, "stage2.sh")
     result = subprocess.run(["sh", script, *arguments], capture_output=True, text=True)
     assert result.returncode == 2 and "not allowed" in result.stdout

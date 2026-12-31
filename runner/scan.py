@@ -15,6 +15,7 @@ import re
 import subprocess
 import sys
 import tarfile
+import zlib
 
 ALWAYS = (r"trials?|experiment(?:s|ed|ing|al)?|canar(?:y|ies)|carryovers?|"
           r"audit(?:s|ed|ing)?|pilot(?:s|ed|ing)?|attempt(?:s|ed|ing)?|"
@@ -45,8 +46,13 @@ def scan_tree(root):
                     yield relative, "link", rule, word
             elif os.path.isfile(path):
                 with open(path, "rb") as handle:
-                    text = handle.read().decode("latin-1")
-                for rule, word in matches(text):
+                    data = handle.read()
+                if "/.git/objects/" in path:  # packed, a short word turns up by chance
+                    try:
+                        data = zlib.decompress(data)
+                    except zlib.error:
+                        pass  # a pack or an index, searched as it is
+                for rule, word in matches(data.decode("latin-1")):
                     yield relative, "content", rule, word
 
 
