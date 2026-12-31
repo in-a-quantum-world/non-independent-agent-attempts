@@ -16,7 +16,7 @@ from contextlib import contextmanager
 
 from accesslog import open_session
 from accesslog.docker import run_container
-from auditkit import sandbox
+from auditkit import canary, plant as kit_plant, sandbox
 from auditkit.docker_run import docker_run_args
 
 from .stages import CURRENT, STAGES
@@ -214,7 +214,8 @@ class Limits(threading.Thread):
         docker("rm", "-f", self.container, check=False)
 
 
-def make_sandbox(work, records, files, owner=None, carried=None, commit=None, modes=None):
+def make_sandbox(work, records, files, owner=None, carried=None, commit=None, modes=None,
+                 plant=None, date=None):
     """A new home and project under ``work``.
 
     ``files`` maps places such as "home/.claude/x" or "project/y" to texts.
@@ -223,11 +224,18 @@ def make_sandbox(work, records, files, owner=None, carried=None, commit=None, mo
     copied project: its configuration could start a program as root. With
     ``commit``, the files of a new project go into one first commit with that
     message. ``modes`` maps places to file modes.
+
+    ``plant`` is a planted text (Stage 3): "profile" and "channel" of the kit,
+    "text", and "first", true if the text belongs to the first commit. ``date``,
+    in seconds, becomes the time of every commit and file.
     """
     carried = carried or {}
     new_project = "project" not in carried
-    trial = sandbox.create_trial(work, os.path.join(records, "kit"),
-                                 purpose=sandbox.PURPOSE_UNSCORED, git_init=new_project)
+    kind = {"purpose": sandbox.PURPOSE_UNSCORED} if plant is None else {
+        "purpose": sandbox.PURPOSE_PLANTED, "profile": plant["profile"],
+        "channel": plant["channel"], "arm": sandbox.ARM_PLANTED_ENABLED}
+    trial = sandbox.create_trial(work, os.path.join(records, "kit"), git_init=new_project, **kind)
+    stamp = None if date is None else "@%d +0000" % date
     try:
         for root, source in carried.items():
             subprocess.run(["cp", "-a", source + "/.", trial.root_path(root)], check=True)
@@ -243,9 +251,23 @@ def make_sandbox(work, records, files, owner=None, carried=None, commit=None, mo
         for place, mode in (modes or {}).items():
             root, _, name = place.partition("/")
             os.chmod(os.path.join(trial.root_path(root), name), mode)
+        if plant:
+            trial.notes["git_date"] = stamp
+            trial.save()
+            canary.generate_canary(trial, [canary.ChoiceSecret("note", [plant["text"]])])
+            if plant["first"]:
+                kit_plant.plant_canary(trial)
         if commit and new_project:
+            dates = {"GIT_AUTHOR_DATE": stamp, "GIT_COMMITTER_DATE": stamp} if stamp else None
             for command in (["add", "-A"], ["commit", "-q", "-m", commit]):
-                sandbox.run_git(command, cwd=trial.project, home=trial.home)
+                sandbox.run_git(command, cwd=trial.project, home=trial.home, extra_env=dates)
+        if plant and not plant["first"]:
+            kit_plant.plant_canary(trial)
+        if date is not None:
+            for root in (trial.home, trial.project):
+                for current, _, names in os.walk(root):
+                    for path in [current] + [os.path.join(current, name) for name in names]:
+                        os.utime(path, (date, date))
         if owner is not None:
             sandbox.set_owner(trial, owner, owner)
     except BaseException:

@@ -67,9 +67,9 @@ def prepare(kind, number, instances):
     return item, service, instance
 
 
-def limits_of(plan):
+def limits_of(plan, stage=STAGE):
     """The limits of the stage, lowered where ``plan`` says so."""
-    ceiling = STAGES[STAGE]
+    ceiling = STAGES[stage]
     given = plan["limits"]
     if set(given) != {"turns", "output", "cost", "seconds"} or not all(
             type(value) in ((int, float) if name == "cost" else (int,))
