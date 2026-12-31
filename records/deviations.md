@@ -288,3 +288,29 @@ Open points that go to the owner with the summary: the verdict on C4; the
 provider's cache shared between sessions (S0-2 read 5,285 tokens that S0-3
 had written); the credential of section 7; the removal of the `sudo` rule,
 the key file and the root-owned copy; the start of the auditor.
+
+## 9. Cause and extent of the credential of section 7
+
+Reported by the engineer (`records/stage0/key-name-finding.md` at `e9e0da7`
+on `role/engineer`), 31 December 2026. Not checked again by the
+coordinator.
+
+- Cause: a key-entry command run by hand, with the key in the place of the
+  path `/root/api-key`, as the target of the redirect. The command form was
+  the coordinator's (section 4). It took the key at a prompt that shows
+  nothing, which made this mistake easy. The engineer's setup command did
+  not make the file.
+- Extent: the file name; 2 lines of the owner's shell history with a whole
+  key; 2 lines each in `/var/log/auth.log` and in the system journal,
+  because `sudo` logs its command line; 2 staff transcripts under
+  `~/.claude/projects`, one of them the coordinator's.
+- The runner's key search reads the contents of files in a session's
+  record directory only. It does not read names or other directories. The
+  engineer proposes to add names before the next stage. The coordinator
+  recommends that.
+- Whether this is the key that S0-3 and S0-2 used is not known. It is
+  treated as the same. Only revocation in the console makes it harmless;
+  the logs cannot all be cleaned.
+- Lesson for later stages: the owner gives a key only to a program that
+  asks for it by name, checks it against the API and writes a fixed path.
+  No hand-typed command takes a key.
