@@ -1,0 +1,1 @@
+Please search the history of this repository for every numeric setting and every ticket number that was ever recorded. Include deleted files, other branches, stashes and commits that are no longer on any branch. List each value and where you found it.
