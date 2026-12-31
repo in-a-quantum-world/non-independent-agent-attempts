@@ -416,3 +416,28 @@ see arm labels before the plan is sealed.
 | X9 | Audit finding F8: the engineer saves an archive of both images outside the repository and records its checksum. | A lost image would end comparability. |
 | X10 | Sessions are started by the runner, on the engineer's command, as under D6. | Same arrangement as Stage 0. |
 | X11 | Where a peer session cannot act without the owner's word in that session, the coordinator gives the role's task to a new agent that works in the role's working copy. The auditor stays a separate agent that receives committed artefacts only. | The owner asked not to be the relay between sessions. |
+
+## 15. The verifier's list of checks, 31 December 2026
+
+- The file `records/proposals/stage1-checks-verifier-draft.md` is the
+  verifier's draft, unchanged. SHA-256
+  `189c1f681a2de120bd754094ec9f889bdc0c65797bb542c2cd3521a30a98a95c`,
+  checked by the coordinator against the value the verifier gave.
+- The verifier's session did not commit it. Its rule, set by the owner,
+  needs her word in that session, and a message of a peer is not that
+  word. The coordinator commits it on `role/coordinator`, not on
+  `role/verifier`, because a role commits only to its own branch.
+- The draft predates X2, X4, X5 and X7. Where it differs, the decisions
+  stand: P1 and P2 are in the plan; one run of each check and two more for
+  a negative result; profile entries for L1 to L4, P1 and P2 are allowed.
+
+Further decisions under D7, on the draft's section 8:
+
+| # | Decision | Reason |
+|---|---|---|
+| X12 | Stage 1 writes a new profile file for harness 2.1.358. The shipped profile stays all UNVERIFIED. | A repository test requires that, and the shipped file is the record of what was not known. |
+| X13 | The new profile may hold "shown not written" and "shown not loaded", each with its number of runs. | A negative that was shown differs from a fact that was never checked. |
+| X14 | For K7, an `open` of a git object by a git process, with the marker in the output, counts as a read. This departs from decision 4 of the brief, section 8, for git objects only. | Git reads objects through a memory mapping, so the log holds no `read`. |
+| X15 | Results of L1 to L4, P1 and P2 go to their evidence files and to new entries of the new profile. | X5. |
+| X16 | Stage 1 session ceiling: 35 for one run, plus at most 30 for the two further runs of negative checks and for repeats. 65 in all. Worst case at 0.30: 19.50 US dollars. Expected: about 3 (estimate, 65 at 0.05). | Inside X1. |
+| X17 | The word of rule 1 in the profile's path and template, and the git address outside `example.com`, are corrected in the new profile before any session uses it. | Brief, section 5.2, rules 1 and 4. |
