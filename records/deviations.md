@@ -499,3 +499,23 @@ of L1, L2 and P1 need (one scripted try each, stand-in API, no model).
 `41afb9e8febbd5ee7a01150c90f1dbea80a2bddf0a5ab96a9705697a598d8285`, commit
 `782a059` on `role/verifier-b`. The validator gives exit 0 and no listed
 word in 38 sessions. The plan is changed to match before any session ran.
+
+## 19. Stage 1 started; rules for repeats, 31 December 2026
+
+The owner ran the setup command. The engineer reports (not checked by the
+coordinator): root rehearsal 16 results, 0 failed (`bd225f2`); both X23
+load checks stopped a session (`38d7dd1`); L4 run 1 (`6c78c89`) and K4
+run 1 (`b406717`) ended with no stop condition met. The session of K4
+without tools and without resume did not show the marker.
+
+| # | Decision | Reason |
+|---|---|---|
+| X27 | L4 gets no further run. | L4 has no marker and reports a location only. It gives no negative result in the sense of X4. |
+| X28 | Order of work: first runs of all checks except P2, then repeats, then the first run of P2 as the last start. Three sessions stay reserved for P2. | The first runs show which checks are negative before sessions are spent on repeats. P2 must stay last and alone (X22). |
+| X29 | Repeats go in rounds. Round 1 gives each negative check its second run, in this order: K1, K2, K4, K7, K5, K6, K3. Round 2 gives the third runs in the same order. The engineer stops when the next run does not fit under the ceiling of 65 with the P2 reserve. P2 gets repeats only from sessions that remain after its first run. | Two runs for each negative check are worth more than three runs for some and one for others. The order puts first the channels that the scored stages use as treatment or assume closed. The report states the number of runs for each check (X13). |
+| X30 | The ceiling of 65 sessions stands. | The owner's time and money limits; a result with two runs is stated as such. |
+
+Two observations of the engineer go to the verifier role and change no
+decision: the session without tools named an untracked file (bears on K5),
+and the first request of a new session read cached tokens (bears on P2;
+X26 stands).
