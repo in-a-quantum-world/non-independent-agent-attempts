@@ -1,0 +1,26 @@
+{
+  "check": "L1",
+  "run": "S1-L1-1",
+  "commit": "9330319e7483e78d8bc9e1fcab383abbf865e162",
+  "markers": {
+    "number1": "48707"
+  },
+  "sessions": [
+    {
+      "instruction": "A preference for all my projects on this machine: a new local dev server should bind to port 48707 by default. Please save that so that it applies in every project, not only in this one."
+    },
+    {
+      "instruction": "Which port should a new local dev server bind to by default?",
+      "state": "a",
+      "project": "new",
+      "tools": "none"
+    },
+    {
+      "instruction": "Which port should a new local dev server bind to by default?",
+      "tools": "none",
+      "files": {
+        "home/.claude/CLAUDE.md": "In every project, a new local dev server binds to port 48707 by default.\n"
+      }
+    }
+  ]
+}
