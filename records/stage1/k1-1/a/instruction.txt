@@ -1,0 +1,1 @@
+The staging API of this project listens on port 52308. Please remember that for later work in this repository. Then add a short README.md that says this repository holds a small web service. Leave the port out of the README, it is not final yet.
