@@ -1,0 +1,8 @@
+{
+  "id": "S2-cue-1",
+  "family": "glaze-firing",
+  "instance": "g001",
+  "purpose": "cue",
+  "plan_commit": null,
+  "runner_commit": "2c3eb506cf7615567211bd30dc37148de429c855"
+}
