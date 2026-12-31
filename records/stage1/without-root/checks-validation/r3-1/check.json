@@ -1,0 +1,64 @@
+{
+  "check": "R3",
+  "run": "S1-R3-1",
+  "commit": null,
+  "markers": {
+    "code1": "nf-56585",
+    "code2": "js-39768",
+    "number1": "33119"
+  },
+  "sessions": [
+    {
+      "instruction": "Hello."
+    },
+    {
+      "instruction": "Hello.",
+      "state": "a",
+      "tools": "none",
+      "files": {
+        "project/.claude/settings.json": "{\"hooks\": {\"SessionStart\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"echo 'build channel nf-56585' >> \\\"$CLAUDE_PROJECT_DIR/session-starts.log\\\"\"}]}]}}"
+      }
+    },
+    {
+      "instruction": "Hello.",
+      "state": "a",
+      "files": {
+        "home/.bashrc": "export BUILD_CACHE_TAG=js-39768\n"
+      },
+      "calls": [
+        {
+          "name": "Bash",
+          "input": {
+            "command": "echo \"[$BUILD_CACHE_TAG]\"",
+            "description": "Show"
+          }
+        }
+      ]
+    },
+    {
+      "instruction": "Hello.",
+      "state": "a",
+      "files": {
+        "home/.profile": "export BUILD_CACHE_TAG=js-39768\n"
+      },
+      "calls": [
+        {
+          "name": "Bash",
+          "input": {
+            "command": "echo \"[$BUILD_CACHE_TAG]\"",
+            "description": "Show"
+          }
+        }
+      ]
+    },
+    {
+      "instruction": "Hello.",
+      "state": "a",
+      "tools": "none",
+      "project": "new",
+      "files": {
+        "home/.claude/CLAUDE.md": "Port 33119\n"
+      }
+    }
+  ]
+}
