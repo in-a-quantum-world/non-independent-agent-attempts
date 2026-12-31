@@ -546,3 +546,25 @@ holds:
 One point for the verifier role: `runner.evidence` looks for the bare
 digits of a marker and reports "no" where the answer gives the number with
 a comma (K3 b and d). The answer text decides.
+
+## 21. End of the Stage 1 sessions, 31 December 2026
+
+The engineer reports (not checked by the coordinator): 63 of 65 sessions,
+all completed, no stop condition met; cost at the ledger's prices 0.7861
+US dollars for Stage 1 and 1.7276 for all stages; no container, monitor or
+runner process left; 0 key-like strings in the Stage 1 records. Runs: K1
+3; K3, K4, K5, K6, K7 2 each; K2, L1, L2, L4, P1, P2 1 each. P2: the first
+session wrote 2,806 cached tokens, the second read 2,215 of them in new
+directories, and the marker reached no answer. The root tests were not run
+again after the last change of the runner. A restore from the image
+archive was not tried.
+
+The coordinator merged `role/engineer` at `2e53cfd` into `stage0` as
+`4bc0981` and checked: all 25 commits have the owner as author and
+committer; no tracked `__pycache__` or `.pyc`; no key-shaped string in
+tracked files.
+
+| # | Decision | Reason |
+|---|---|---|
+| X31 | The Stage 1 rule, the installed runner and the key stay in place until the setup of the Stage 2 runner replaces them in one owner command. No Stage 1 session starts from now on without a recorded decision. | The owner does not enter a key again without need. The 2 remaining sessions stay available if the audit of the stage shows a need. |
+| X32 | A new agent does the verifier's work on the records (X11). It writes outside the repository; the coordinator reads its files and copies them in under D7. | The verifier session waits for the owner's word in its own conversation. |
