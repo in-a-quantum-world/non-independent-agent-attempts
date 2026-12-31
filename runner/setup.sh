@@ -36,6 +36,7 @@ rule=/etc/sudoers.d/stage1-runner
 
 echo "== 1. copy of $1"
 [ ! -e $copy ] || { echo "$copy exists. Remove it first: sudo rm -r $copy"; exit 1; }
+trap 'rm -r $copy; echo "Not finished. The same command can be run again."' EXIT
 install -d -m 0755 -o root -g root $copy /srv/work
 install -d -m 0700 -o root -g root /var/lib/stage1-started
 sudo -u "$SUDO_USER" git -C $repo archive "$1" runner accesslog auditkit |
@@ -47,8 +48,8 @@ echo "== 2. rehearsal, about a minute"
 n=1; while [ -e $out-$n ]; do n=$((n + 1)); done
 sudo -u "$SUDO_USER" mkdir -p $out-$n
 (cd $copy && /usr/bin/python3 -E -s -B -m runner.rehearsal --repo $repo --out $out-$n) 2>&1 |
-    tee $out-$n/output.txt || { chown -R "$SUDO_USER:" $out-$n; rm -r $copy
-        echo "The rehearsal failed. Nothing is set up. Tell the coordinator."; exit 1; }
+    tee $out-$n/output.txt || { chown -R "$SUDO_USER:" $out-$n
+        echo "The rehearsal failed. Tell the coordinator."; exit 1; }
 chown -R "$SUDO_USER:" $out-$n
 
 echo "== 3. the key"
@@ -63,6 +64,7 @@ visudo -cf "$new"
 install -m 0440 -o root -g root "$new" $rule
 rm "$new"
 visudo -c || { rm $rule; echo "rule removed again"; exit 1; }
+trap - EXIT
 
 echo "== 5. ready. This removes the rule, the runner and the marks of Stage 0:"
 echo "sudo rm -r /etc/sudoers.d/stage0-runner /opt/stage0-runner /var/lib/stage0-started"

@@ -184,12 +184,13 @@ def run_check(options, ids, purpose, sessions, records, markers, book):
             if not options.rehearse:
                 os.mkdir(os.path.join(options.marks, name))
             folder = os.path.join(records, letter)
+            clean = False  # until the search below has found nothing
             with rehearsal.api(options.rehearse, folder, item) as api:
                 done[letter] = one_session(options, item, name, purpose, folder, markers,
                                            done.get(source), book, api)
             hits = key_matches(options.key_file, records, book)
+            clean = not hits
             if hits:
-                clean = False
                 print("STOP: %d names or files hold the key. The records stay with root. "
                       "Do not commit them." % hits)
                 break
