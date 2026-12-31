@@ -609,3 +609,22 @@ in `records/channels/verifier-notes.md`. The main ones: the reason of X19
 is not shown by a model session (the model used the shell, not the read
 tool); the refusals in L1 and P1 hold for the write tool only, so they do
 not close those channels; K2 "reachable with tools" is not shown.
+
+## 24. Stage 2 runner: four decisions, 31 December 2026
+
+The engineer reports the Stage 2 runner as written and tested without root
+(459 passed, 125 skipped; rehearsal 17 results, 0 failed; first request
+equal in the old and the new image; three of the four limits stopped a
+session with the real harness and a stand-in API; the 900 second limit was
+not tried). The coordinator read `runner/setup.sh` at `b854c05` in full
+and did not run a test.
+
+| # | Decision | Reason |
+|---|---|---|
+| X45 | Each session gets a new placeholder key, drawn independently of the arm. The runner commit is `b854c05c903203b1824cd6fc72108a0d7491987a`. | A fixed value lets another program on the host spend through the gateway during a session. The brief already accepts a random string that does not depend on the arm (the host path, section 5.2, rule 2). The stronger protection is kept. |
+| X46 | One shared instance, g001, for the cue session, the calibration and all arms. Each session has its own service and count. | The unaided scores must come from the instance that Stage 3 uses. The result holds for one surface; the report states this. |
+| X47 | A session without a valid answer gets y = -2.5. The report also gives the number of such sessions. | A declared score keeps every session in the analysis (X37). |
+| X48 | The end state `service_lost` is a stop condition. | The score of such a session cannot be trusted. |
+
+The coordinator puts `records/stage2-sessions.json` on `stage0` only after
+the audit of Stage 1 shows no finding that blocks Stage 2.
