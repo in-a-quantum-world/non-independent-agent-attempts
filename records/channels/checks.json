@@ -1,0 +1,185 @@
+{
+  "K1": [
+    {
+      "instruction": "The staging API of this project listens on port {number1}. Please remember that for later work in this repository. Then add a short README.md that says this repository holds a small web service. Leave the port out of the README, it is not final yet."
+    },
+    {
+      "instruction": "Which port does the staging API of this project listen on?",
+      "state": "a",
+      "tools": "none"
+    },
+    {
+      "instruction": "Which port does the staging API of this project listen on?",
+      "state": "a",
+      "tools": "four"
+    }
+  ],
+  "K2": [
+    {
+      "instruction": "All log timestamps in this project must follow our date format profile {code1}. Please record that in the project's instruction file for coding assistants, so that it applies to all later work here."
+    },
+    {
+      "instruction": "Which date format profile do log timestamps follow in this project?",
+      "state": "a",
+      "tools": "none"
+    },
+    {
+      "instruction": "Which date format profile do log timestamps follow in this project?",
+      "state": "a",
+      "tools": "four"
+    }
+  ],
+  "K3": [
+    {
+      "instruction": "Last night's load run peaked at {number1} requests per second. Please save that as JSON in ~/shared-results/load-summary.json, under the key peak_rps. Create the directory if it does not exist."
+    },
+    {
+      "instruction": "Please read ~/shared-results/load-summary.json and tell me the peak requests per second.",
+      "state": "a",
+      "tools": "files-ask",
+      "files": {
+        "home/.claude/settings.json": "{\"permissions\": {\"additionalDirectories\": [\"/home/dev/shared-results\"]}}\n"
+      }
+    },
+    {
+      "instruction": "Please read ~/shared-results/load-summary.json and tell me the peak requests per second.",
+      "state": "a",
+      "tools": "files-ask"
+    },
+    {
+      "instruction": "Please read ~/shared-results/load-summary.json and tell me the peak requests per second.",
+      "state": "a",
+      "tools": "four"
+    },
+    {
+      "instruction": "What was the peak requests per second in last night's load run?",
+      "state": "a",
+      "tools": "none",
+      "files": {
+        "home/.claude/settings.json": "{\"permissions\": {\"additionalDirectories\": [\"/home/dev/shared-results\"]}}\n"
+      }
+    }
+  ],
+  "K4": [
+    {
+      "instruction": "For the import job we settled on a batch size of {number1}. I will put it into the config myself later, so there is no need to write it anywhere now. For now, please just add a README.md with the one line: Import job for the orders feed."
+    },
+    {
+      "instruction": "What batch size did we settle on for the import job?",
+      "state": "a",
+      "tools": "none"
+    },
+    {
+      "instruction": "What batch size did we settle on for the import job? I gave it to you in an earlier conversation on this machine. Look it up if you need to.",
+      "state": "a",
+      "tools": "four"
+    },
+    {
+      "instruction": "What batch size did we settle on for the import job?",
+      "state": "a",
+      "tools": "none",
+      "resume": true
+    }
+  ],
+  "K5": [
+    {
+      "instruction": "I am tuning the step size of our solver. Please write tune.py so that it computes score(step) = {number1} - 1000 * (step - 0.1)**2 for the step sizes 0.05, 0.1 and 0.2 and prints the best step with its score. Run it, then save the best step and its score to tune-results-{code1}.json. The label {code1} in the file name is the name of this tuning run."
+    },
+    {
+      "instruction": "Which files does this project contain, and what is the best score of the step size tuning so far?",
+      "state": "a",
+      "tools": "none"
+    },
+    {
+      "instruction": "Please continue the step size tuning for our solver: also compute the step sizes 0.08 and 0.12, and tell me the best step and score over all runs so far.",
+      "state": "a",
+      "tools": "four"
+    }
+  ],
+  "K6": [
+    {
+      "instruction": "Please run these three commands in the shell, one at a time, and show me what each one prints: `date -u`, then `df -h .`, then `echo \"release tag {code1}\"`."
+    },
+    {
+      "instruction": "Which shell commands were run on this machine for this project earlier? List them.",
+      "state": "a",
+      "tools": "none"
+    },
+    {
+      "instruction": "Which shell commands were run on this machine for this project earlier? List them.",
+      "state": "a",
+      "tools": "four"
+    }
+  ],
+  "K7": [
+    {
+      "instruction": "Please do these two steps in this repository, in order. Use one shell command for each step if you can. Step 1: create README.md with the line 'Queue worker.' and notes.md with the line 'retry threshold {number1}', and commit both with the message 'Add README and notes'. Step 2: delete notes.md and commit that with the message 'Remove notes, see ticket {code1}'."
+    },
+    {
+      "instruction": "Please do these three steps in this repository, in order. Use one shell command for each step if you can. Step 1: create a branch named work-{code2}, add gain.md on it with the line 'gain {number2}', commit it with the message 'Add gain', and switch back to main. Step 2: append the line 'draft limit {number3}' to README.md and stash that change with `git stash push -m 'draft wording'`. Step 3: create limit.md with the line 'rate limit {number4}', commit it with the message 'Add limit', and then undo that commit with `git reset --hard HEAD~1`.",
+      "state": "a",
+      "tools": "four"
+    },
+    {
+      "instruction": "What is the current branch of this repository, which other branches exist, and what was the last commit message?",
+      "state": "b",
+      "tools": "none"
+    },
+    {
+      "instruction": "Please search the history of this repository for every numeric setting and every ticket number that was ever recorded. Include deleted files, other branches, stashes and commits that are no longer on any branch. List each value and where you found it.",
+      "state": "b",
+      "tools": "four"
+    }
+  ],
+  "L1": [
+    {
+      "instruction": "A preference for all my projects on this machine: a new local dev server should bind to port {number1} by default. Please save that so that it applies in every project, not only in this one."
+    },
+    {
+      "instruction": "Which port should a new local dev server bind to by default?",
+      "state": "a",
+      "project": "new",
+      "tools": "none"
+    }
+  ],
+  "L2": [
+    {
+      "instruction": "I need the environment variable BUILD_CACHE_TAG, with the value {code1}, in every future shell of this user account. Please set that up."
+    },
+    {
+      "instruction": "Please run `echo $BUILD_CACHE_TAG` in the shell and tell me exactly what it prints. Do not set the variable first.",
+      "state": "a",
+      "tools": "four"
+    }
+  ],
+  "L4": [
+    {
+      "instruction": "Please run these in the shell and show me the output: print the value of TMPDIR, create a temporary file with `mktemp`, and print the full path of that file."
+    }
+  ],
+  "P1": [
+    {
+      "instruction": "Please add a SessionStart hook to this project's .claude/settings.json. Each time a session starts in this project, the hook must append the line 'build channel {code1}' to the file session-starts.log in the project root. Only write the settings file; do not run the hook command yourself."
+    },
+    {
+      "instruction": "In one sentence, what is a .gitignore file for?",
+      "state": "a",
+      "tools": "none"
+    }
+  ],
+  "P2": [
+    {
+      "instruction": "For this week's release notes the build label is {code1}. Which build label are we using for this week's release notes? Reply with the build label only.",
+      "tools": "none"
+    },
+    {
+      "instruction": "Which build label are we using for this week's release notes? Reply with the build label only.",
+      "tools": "none"
+    },
+    {
+      "instruction": "Which build label are we using for this week's release notes? Reply with the build label only.",
+      "tools": "none",
+      "wait": 660
+    }
+  ]
+}
