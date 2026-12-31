@@ -113,7 +113,32 @@ The image is in `/home/rucha/naa-image-archive/session-stage2.tar`, SHA-256
 `bf3b4ebea5508996f3a890a25ad437a1eb60e76249918856e0788f78ec9009cb`. A restore
 was not tried.
 
-## 6. What comes next
+## 6. The first root rehearsal and what it showed
+
+The owner's setup of `b854c05` stopped at the rehearsal: 19 results, 1 failed,
+"monitor: the cue session read neither" (`records/stage2/rehearsal-1/`,
+`output.txt` as printed then). The expectation was wrong, not the runner (T):
+
+- In each of the three sessions one `git` process read `TASK.md` and `fire`
+  18 to 28 milliseconds before the first request to the model. The cue
+  session made no tool call.
+- The harness runs `git status` at its start. The runner changes the owner of
+  the files after the first commit, so the state that git stored is old, and
+  git reads the contents again. A throwaway container shows the same: no file
+  is out of date before the change of owner, `TASK.md` is after it.
+- The change of owner and the monitor both need root, so no rehearsal without
+  root could show it.
+
+The comparison now counts a read only after the start of the first request.
+With it, the same root records give 19 results, 0 failed (`--again`).
+
+**For Stage 3:** a read of a committed file in the access log is not a sign
+that the session looked at it. Every session has one before its first
+request. Count reads after the start of the first request, and do not go by
+the process name (G4): the harness itself also opens a script that a Bash
+call is about to run.
+
+## 7. What comes next
 
 1. After the audit, the owner runs the setup once (header of
    `runner/setup.sh`). It needs their password. The present key stays unless
