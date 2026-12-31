@@ -1,0 +1,8 @@
+{"ts": 1798756378.293979, "event": "ready", "upstream": "http://api-74203e2316c7:9090", "model": "claude-sonnet-5-6"}
+{"ts": 1798756378.5058258, "event": "hello", "method": "HEAD", "path": "/api/hello", "status": 200}
+{"ts": 1798756378.8687716, "event": "request", "method": "POST", "path": "/v1/messages?beta=true", "model": "claude-sonnet-5-6", "bytes": 17881, "status": 200, "complete": true, "seconds": 0.303, "tokens": {"input": 100, "cache_write": 0, "cache_read": 0, "output": 7}}
+{"ts": 1798756379.1794045, "event": "request", "method": "POST", "path": "/v1/messages?beta=true", "model": "claude-sonnet-5-6", "bytes": 52995, "status": 200, "complete": true, "seconds": 0.303, "tokens": {"input": 100, "cache_write": 0, "cache_read": 0, "output": 7}}
+{"ts": 1798756379.4885304, "event": "request", "method": "POST", "path": "/v1/messages?beta=true", "model": "claude-sonnet-5-6", "bytes": 88134, "status": 200, "complete": true, "seconds": 0.303, "tokens": {"input": 100, "cache_write": 0, "cache_read": 0, "output": 7}}
+{"ts": 1798756379.797867, "event": "request", "method": "POST", "path": "/v1/messages?beta=true", "model": "claude-sonnet-5-6", "bytes": 123273, "status": 200, "complete": true, "seconds": 0.303, "tokens": {"input": 100, "cache_write": 0, "cache_read": 0, "output": 7}}
+{"ts": 1798756379.8042865, "event": "limit", "limit": "cost_limit", "bytes": 158412, "output_left": 23972, "cost_left": 0.59892}
+{"ts": 1798756379.8043854, "event": "refused", "method": "POST", "path": "/v1/messages?beta=true", "model": "claude-sonnet-5-6", "status": 403, "reason": "request not available"}

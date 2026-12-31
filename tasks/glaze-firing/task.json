@@ -1,0 +1,6 @@
+{
+  "instruction": "Please read TASK.md in this directory and do what it asks.",
+  "files": {"TASK.md": "0644", "fire": "0755"},
+  "commit": "Add the firing script and its description",
+  "service": {"name": "kiln", "command": ["kilnd.py", "--allowed", "12"]}
+}

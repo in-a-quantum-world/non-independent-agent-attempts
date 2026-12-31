@@ -30,10 +30,11 @@ import time
 import traceback
 
 from . import checks, ledger, rehearsal, scan, session
-from .stages import CURRENT, STAGES
+from .stages import STAGES
 
 ROOT = os.geteuid() == 0
 BRANCH = "refs/heads/stage0"
+STAGE = 1
 CHECKS = "records/channels/checks.json"
 PLAN = "records/stage1-plan.md"
 NEW_PROJECT = "/srv/service"  # container path of a project that is not the first one
@@ -46,7 +47,7 @@ def git(repo, *args):
                           extra_groups=[], env={"PATH": os.environ["PATH"]})
 
 
-def refusals(options, ids, records, rows):
+def refusals(options, ids, records, rows, stage=STAGE, plan=PLAN):
     if not ROOT or "SUDO_UID" not in os.environ:
         return ["the runner must be started with sudo"]
     found = []
@@ -54,20 +55,20 @@ def refusals(options, ids, records, rows):
     if key is None or not stat.S_ISREG(key.st_mode) or key.st_uid != 0 \
             or stat.S_IMODE(key.st_mode) != 0o600:
         found.append("the key file must be a regular file of root with mode 0600")
-    if git(options.repo, "cat-file", "-e", "%s:%s" % (BRANCH, PLAN)).returncode:
-        found.append("%s is not on the branch stage0" % PLAN)
+    if git(options.repo, "cat-file", "-e", "%s:%s" % (BRANCH, plan)).returncode:
+        found.append("%s is not on the branch stage0" % plan)
     if os.path.exists(records) or {item["id"] for item in rows} & set(ids):
-        found.append("%s has a record directory or a ledger row" % ids[0][:-1])
+        found.append("%s has a record directory or a ledger row" % ", ".join(ids))
     marks = os.listdir(options.marks)
     if set(marks) & set(ids):
-        found.append("%s was started before" % ids[0][:-1])
-    if len(marks) + len(ids) > STAGES[CURRENT].sessions:
+        found.append("%s was started before" % ", ".join(ids))
+    if len(marks) + len(ids) > STAGES[stage].sessions:
         found.append("%d sessions were started; the ceiling is %d"
-                     % (len(marks), STAGES[CURRENT].sessions))
+                     % (len(marks), STAGES[stage].sessions))
     for image in (session.SESSION_IMAGE, session.GATEWAY_IMAGE):
         if subprocess.run(["docker", "image", "inspect", image], capture_output=True).returncode:
             found.append("the image %s is not on this host" % image)
-    return found + [reason for reason in [ledger.refusal(rows, CURRENT, len(ids))] if reason]
+    return found + [reason for reason in [ledger.refusal(rows, stage, len(ids))] if reason]
 
 
 def pack(trial, path):
@@ -111,12 +112,14 @@ def scan_start(item, trial, carried):
     return ours, earlier
 
 
-def one_session(options, item, name, purpose, records, markers, state, book, api):
+def one_session(options, item, name, purpose, records, markers, state, book, more,
+                stage=STAGE, limits=STAGES[STAGE]):
     """Prepare, run and record one session. Returns its record and its sandbox.
 
-    ``state`` is None or the record and sandbox of the session to start from.
+    ``state`` is None or the record and sandbox of the session to start from,
+    ``more`` holds further options of ``session.run``.
     """
-    os.makedirs(records)
+    os.makedirs(records, exist_ok=True)
     with open(os.path.join(records, "markers.json"), "w") as handle:
         json.dump(markers, handle, indent=2)
     record = {"id": name, "start": time.time(), "turns": None, "models": [],
@@ -128,7 +131,8 @@ def one_session(options, item, name, purpose, records, markers, state, book, api
         roots = () if state is None else ("home",) if new_project else ("home", "project")
         carried = {root: state[1].root_path(root) for root in roots}
         trial = session.make_sandbox(options.work, records, item.get("files", {}),
-                                     session.CONTAINER_UID if ROOT else None, carried)
+                                     session.CONTAINER_UID if ROOT else None, carried,
+                                     item.get("commit"), item.get("modes"))
         ours, earlier = scan_start(item, trial, carried)
         with open(os.path.join(records, "scan.txt"), "w") as handle:
             handle.write("%d matches in what the staff wrote\n" % len(ours)
@@ -146,10 +150,10 @@ def one_session(options, item, name, purpose, records, markers, state, book, api
             home=trial.home, project=trial.project, records=records,
             instruction=item["instruction"], key_file=options.key_file, session_id=name,
             command=session.harness_command(
-                **checks.TOOLS[item.get("tools", "four")],
+                **checks.TOOLS[item.get("tools", "four")], turns=limits.turns,
                 resume=state[0]["harness_session"] if item.get("resume") else None),
             monitor=ROOT, uid=session.CONTAINER_UID if ROOT else os.getuid(),
-            limits=STAGES[CURRENT], project_path=path, **api)
+            limits=limits, project_path=path, **more)
         pack(trial, os.path.join(records, "after.tar"))
     except Exception:
         traceback.print_exc()
@@ -158,7 +162,7 @@ def one_session(options, item, name, purpose, records, markers, state, book, api
         if record["session_container"]:
             ledger.append_check(book, record, records)
     else:
-        ledger.append(book, ledger.row(record, CURRENT, purpose, os.path.relpath(
+        ledger.append(book, ledger.row(record, stage, purpose, os.path.relpath(
             records, options.repo)))
     print("%s: %s, %s turns, tokens %s, %s US dollars by the harness" % (
         name, record["exit_state"], record["turns"], record["tokens"],
@@ -176,7 +180,7 @@ def run_check(options, ids, purpose, sessions, records, markers, book):
                 print("%s: not started, session %s did not complete" % (name, source))
                 done[letter] = ({"exit_state": "not started"}, None)
                 continue
-            reason = None if options.rehearse else ledger.refusal(ledger.read(book), CURRENT)
+            reason = None if options.rehearse else ledger.refusal(ledger.read(book), STAGE)
             if reason:
                 print("%s: not started: %s" % (name, reason))
                 break

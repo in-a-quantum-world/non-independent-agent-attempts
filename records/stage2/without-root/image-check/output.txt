@@ -1,0 +1,6 @@
+exit states: completed, completed
+characters compared: 20031 and 20031
+in both requests: ['day, month, year', 'Answers are short', 'size for the import job', '?? new.txt', 'COMMIT Add notes', '/home/dev/data']
+the memory file itself: not sent
+lines that differ: 0
+

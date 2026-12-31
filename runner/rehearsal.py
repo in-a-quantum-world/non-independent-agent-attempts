@@ -68,13 +68,17 @@ def api(rehearse, folder, item):
         yield {"uplink": uplink, "upstream": upstream}
 
 
+def requests(base, name):
+    """The requests for an answer that the stand-in of session ``name`` got, in order."""
+    found = [json.load(open(path)) for path in
+             sorted(glob.glob(os.path.join(base, "requests", name, "*.json")))]
+    return [item for item in found if item["path"].split("?")[0] == "/v1/messages"]
+
+
 def look(base, leaf, letter):
     """The facts of one rehearsed session that the comparison below uses."""
     folder = os.path.join(base, leaf, letter)
-    requests = [json.load(open(path)) for path in
-                sorted(glob.glob(os.path.join(base, "requests", "%s-%s" % (leaf, letter), "*.json")))]
-    main = [item["body"] for item in requests if item["path"].startswith("/v1/messages?")
-            or item["path"] == "/v1/messages"]
+    main = [item["body"] for item in requests(base, "%s-%s" % (leaf, letter))]
     with open(os.path.join(folder, "session.json")) as handle:
         record = json.load(handle)
     seen = evidence.accesses(folder)

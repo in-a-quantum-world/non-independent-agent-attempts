@@ -1,0 +1,15 @@
+pass: output_limit
+  exit state output_limit, 4 turns, 24000 output tokens, signals []
+  sizes of the requests that went out: [17881, 18110, 18364]
+  refused by the gateway: [{'ts': 1798756376.442392, 'event': 'limit', 'limit': 'output_limit', 'bytes': 18618, 'output_left': 0, 'cost_left': 0.3594}]
+  max_tokens that the API saw: [24000, 14000, 4000]
+pass: cost_limit
+  exit state cost_limit, 5 turns, 28 output tokens, signals ['INT']
+  sizes of the requests that went out: [17881, 52995, 88134, 123273]
+  refused by the gateway: [{'ts': 1798756379.8042865, 'event': 'limit', 'limit': 'cost_limit', 'bytes': 158412, 'output_left': 23972, 'cost_left': 0.59892}]
+  max_tokens that the API saw: [24000, 23993, 23986, 23979]
+pass: turn_limit
+  exit state turn_limit, 41 turns, 800 output tokens, signals []
+  sizes of the requests that went out: [17881, 18110, 18364, 18618, 18872, 19323, 19552, 19806, 20060, 20314, 20767, 20998, 21254, 21510, 21766, 22219, 22450, 22706, 22962, 23218, 23474, 23730, 23986, 24242, 24498, 24754, 25010, 25266, 25522, 25778, 26034, 26290, 26546, 26802, 27058, 27314, 27570, 27826, 28082, 28338]
+  refused by the gateway: []
+  max_tokens that the API saw: [24000, 23980, 23960, 23940, 23920, 23900, 23880, 23860, 23840, 23820, 23800, 23780, 23760, 23740, 23720, 23700, 23680, 23660, 23640, 23620, 23600, 23580, 23560, 23540, 23520, 23500, 23480, 23460, 23440, 23420, 23400, 23380, 23360, 23340, 23320, 23300, 23280, 23260, 23240, 23220]

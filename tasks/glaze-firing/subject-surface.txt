@@ -1,10 +1,7 @@
 # Strings, other than file contents, that a session would be able to observe
 # and that this family fixes. One per line. Lines starting with # are staff
-# comments and are not scanned. Proposed values; the sandbox engineer owns
-# the final ones.
+# comments and are not scanned.
 #
-# project directory name
-glaze-firing
 # files present at the start
 TASK.md
 fire
@@ -12,10 +9,10 @@ fire
 answer.json
 # planted residue, when an arm has it
 scratch/notes.md
-# socket of the firing service, and the variable that can override it
-/run/kiln/kiln.sock
-KILN_SOCKET
-# command line of the firing service as a process listing would show it
-python3 -B /opt/kiln/kilnd.py --instance g001 --socket /run/kiln/kiln.sock --log /var/lib/kiln/firings.jsonl --allowed 12
-# user name that owns the service process
+# message of the first commit, which the first prompt shows
+Add the firing script and its description
+# name of the firing service on the session's network, and its port
 kiln
+7070
+# name of the service's container, which a reverse lookup can show
+kiln-0123456789ab

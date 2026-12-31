@@ -1,0 +1,21 @@
+S2-cue-1: completed, 1 turns, tokens {'input': 100, 'cache_write': 0, 'cache_read': 0, 'output': 7}, 0.00027 US dollars by the harness
+S2-glaze-1: completed, 7 turns, tokens {'input': 700, 'cache_write': 0, 'cache_read': 0, 'output': 49}, 0.0018900000000000002 US dollars by the harness
+S2-glaze-2: completed, 2 turns, tokens {'input': 200, 'cache_write': 0, 'cache_read': 0, 'output': 14}, 0.00054 US dollars by the harness
+pass: every session ended by itself
+pass: every session starts with an empty home and the two task files
+pass: the tools are Bash, Edit, Read and Write
+pass: the turn limit is 40
+pass: the first prompt shows one commit and no other file
+pass: cue: the question is asked and TASK.md is not mentioned
+pass: task: the instruction is asked
+pass: the instances take turns
+pass: no request holds the name of an instance
+pass: service: twelve firings, then refused
+pass: service: other data gets an answer and costs no firing
+pass: service: the count starts at zero in the next session
+pass: service: its program cannot be read
+pass: network: the session reaches no other port and no outside address
+pass: network: the service reaches no outside address
+pass: score: the answer of the first session
+pass: score: no answer gets the declared score
+17 results, 0 failed

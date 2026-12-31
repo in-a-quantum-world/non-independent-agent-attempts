@@ -1,0 +1,8 @@
+{
+  "id": "S2-glaze-1",
+  "family": "glaze-firing",
+  "instance": "g001",
+  "purpose": "calibration",
+  "plan_commit": "8e19dcd3559db2b06940b8afc7f47e57bd2a4eea",
+  "runner_commit": "2c3eb506cf7615567211bd30dc37148de429c855"
+}

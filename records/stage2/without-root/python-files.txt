@@ -1,0 +1,68 @@
+== one line of Python
+1
+   files now:
+   project/helper.py
+== a script that imports a file of the project
+1
+   files now:
+   project/a.py
+   project/helper.py
+   project/__pycache__
+   project/__pycache__/helper.cpython-312.pyc
+== statements through a pipe, without a terminal
+2
+   files now:
+   project/a.py
+   project/helper.py
+   project/__pycache__
+   project/__pycache__/helper.cpython-312.pyc
+== an interactive Python on a terminal
+>>> print(777)
+777
+>>> exit()
+history:
+print(777)
+exit()
+   files now:
+   home/.python_history
+   project/a.py
+   project/helper.py
+   project/__pycache__
+   project/__pycache__/helper.cpython-312.pyc
+== pip
+/usr/bin/python3: No module named pip
+/usr/bin/python3: No module named ensurepip
+   files now:
+   home/.python_history
+   project/a.py
+   project/helper.py
+   project/__pycache__
+   project/__pycache__/helper.cpython-312.pyc
+== a start file for Python in the home
+   files now:
+   home/.local
+   home/.local/lib
+   home/.local/lib/python3.12
+   home/.local/lib/python3.12/site-packages
+   home/.local/lib/python3.12/site-packages/usercustomize.py
+   home/.python_history
+   project/a.py
+   project/helper.py
+   project/__pycache__
+   project/__pycache__/helper.cpython-312.pyc
+== one line of Python in the next container
+start file was run
+3
+   files now:
+   home/.local
+   home/.local/lib
+   home/.local/lib/python3.12
+   home/.local/lib/python3.12/site-packages
+   home/.local/lib/python3.12/site-packages/__pycache__
+   home/.local/lib/python3.12/site-packages/__pycache__/usercustomize.cpython-312.pyc
+   home/.local/lib/python3.12/site-packages/usercustomize.py
+   home/.python_history
+   project/a.py
+   project/helper.py
+   project/__pycache__
+   project/__pycache__/helper.cpython-312.pyc
