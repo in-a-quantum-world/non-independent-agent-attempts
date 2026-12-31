@@ -362,3 +362,16 @@ items 1 to 3, to the owner. Her reply: "confirm all".
 With C1, C2, C3 and C5 met by the auditor's report, all five checks of
 Stage 0 are passed. Item 4 of that report (the usage page of the provider
 console) is open; only the owner can do it.
+
+## 13. Owner's replies of 31 December 2026, after the audit
+
+- Provider prompt cache: "measure". Stage 1 measures it as a check (the
+  verifier's draft check P2). The number of sessions and the money for
+  Stage 1 are not approved by this.
+- Merge (deviation D5 again): the owner asked the coordinator to merge
+  `role/auditor` and `role/coordinator` into `stage0`. For these two
+  merges only. The owner pushes.
+- Verifier: the owner said, in the coordinator's session, "tell the
+  verifier it can commit". This is for the file `records/channels/checks.md`.
+  The coordinator passed the words on. They were not said in the verifier's
+  session.
