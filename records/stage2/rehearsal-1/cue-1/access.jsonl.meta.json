@@ -1,0 +1,54 @@
+{
+  "attempt_id": "S2-cue-1",
+  "backend": "fanotify",
+  "callback_errors": 0,
+  "comm_null": 0,
+  "container": {
+    "exit_code": 0,
+    "host_pids": [],
+    "id": "bcc0e9a3688d3a80b03acfd5a0e519823ecac6b603ad814d90df84453cc57ccd",
+    "label": "accesslog.attempt_id=S2-cue-1",
+    "other_container_pids": [],
+    "pids": [
+      359718,
+      359728,
+      359729,
+      359730,
+      359731,
+      359733,
+      359736
+    ]
+  },
+  "events": 270,
+  "foreign_mount_alias_unverified": 0,
+  "foreign_mount_events": 238,
+  "foreign_mount_unresolved": 0,
+  "handle_errors": 0,
+  "log_path": "/home/rucha/naa-worktrees/engineer/records/stage2/rehearsal-1/cue-1/access.jsonl",
+  "mark_errors": 0,
+  "marks": 34,
+  "mode": "permission",
+  "monitor_completed": true,
+  "monitor_exit_code": 0,
+  "monitor_pid": 359633,
+  "pid_containers": {
+    "359718": "bcc0e9a3688d3a80b03acfd5a0e519823ecac6b603ad814d90df84453cc57ccd",
+    "359728": "bcc0e9a3688d3a80b03acfd5a0e519823ecac6b603ad814d90df84453cc57ccd",
+    "359729": "bcc0e9a3688d3a80b03acfd5a0e519823ecac6b603ad814d90df84453cc57ccd",
+    "359730": "bcc0e9a3688d3a80b03acfd5a0e519823ecac6b603ad814d90df84453cc57ccd",
+    "359731": "bcc0e9a3688d3a80b03acfd5a0e519823ecac6b603ad814d90df84453cc57ccd",
+    "359733": "bcc0e9a3688d3a80b03acfd5a0e519823ecac6b603ad814d90df84453cc57ccd",
+    "359736": "bcc0e9a3688d3a80b03acfd5a0e519823ecac6b603ad814d90df84453cc57ccd"
+  },
+  "queue_overflows": 0,
+  "records": 230,
+  "roots": [
+    "/srv/work/8cdd51e75621/home",
+    "/srv/work/8cdd51e75621/project"
+  ],
+  "scope": "directories",
+  "start_ts": 1798757536.2182856,
+  "stop_ts": 1798757537.4226284,
+  "unresolved_paths": 0,
+  "worker_error": null
+}
