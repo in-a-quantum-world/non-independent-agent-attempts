@@ -1193,3 +1193,9 @@ run again as root after the change of the gateway.
 The subject sessions S0-1, S0-3 and S0-2 ran on 31 December. Results and open
 problems, among them the prompt cache that sessions share, are in
 `records/stage0/report.md`.
+
+## 14. Stage 1, 31 December 2026
+
+The runner now starts a check of one to five sessions, each over its own copy
+of the two directories. `stage1.sh` replaces `stage0.sh`. The description,
+with what was tested, is `records/design/stage1-runner.md`.

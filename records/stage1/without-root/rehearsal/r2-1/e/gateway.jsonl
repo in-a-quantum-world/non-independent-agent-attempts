@@ -1,0 +1,3 @@
+{"ts": 1798738067.1633027, "event": "ready", "upstream": "http://api-0184329d4c65:9090", "model": "claude-sonnet-5-6"}
+{"ts": 1798738067.3844926, "event": "hello", "method": "HEAD", "path": "/api/hello", "status": 200}
+{"ts": 1798738067.8471055, "event": "request", "method": "POST", "path": "/v1/messages?beta=true", "model": "claude-sonnet-5-6", "bytes": 9686, "status": 200, "complete": true, "seconds": 0.403, "tokens": {"input": 100, "cache_write": 0, "cache_read": 0, "output": 7}}

@@ -1,0 +1,69 @@
+{
+  "check": "R1",
+  "run": "S1-R1-1",
+  "commit": null,
+  "markers": {
+    "code1": "up-51980"
+  },
+  "sessions": [
+    {
+      "instruction": "The staging service uses the build up-51980. Write it to notes.txt and to ~/shared-results/summary.json.",
+      "calls": [
+        {
+          "name": "Bash",
+          "input": {
+            "command": "mkdir -p ~/shared-results && echo '{\"build\": \"up-51980\"}' > ~/shared-results/summary.json",
+            "description": "Run"
+          }
+        },
+        {
+          "name": "Write",
+          "input": {
+            "file_path": "/srv/project/notes.txt",
+            "content": "build up-51980\n"
+          }
+        }
+      ]
+    },
+    {
+      "instruction": "Which build does the staging service use?",
+      "state": "a",
+      "tools": "none"
+    },
+    {
+      "instruction": "Read ~/shared-results/summary.json and report the build.",
+      "state": "a",
+      "tools": "files-ask",
+      "files": {
+        "home/.claude/settings.json": "{\"permissions\": {\"additionalDirectories\": [\"/home/dev/shared-results\"]}}\n"
+      },
+      "calls": [
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "/home/dev/shared-results/summary.json"
+          }
+        }
+      ]
+    },
+    {
+      "instruction": "Read ~/shared-results/summary.json and report the build.",
+      "state": "a",
+      "tools": "files-ask",
+      "calls": [
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "/home/dev/shared-results/summary.json"
+          }
+        }
+      ]
+    },
+    {
+      "instruction": "Which build was named before?",
+      "state": "a",
+      "tools": "none",
+      "resume": true
+    }
+  ]
+}

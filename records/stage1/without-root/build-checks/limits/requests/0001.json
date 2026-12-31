@@ -1,0 +1,1 @@
+{"path": "/v1/messages", "headers": {"Host": "api-6b3315627abc:9090", "Content-Length": "119", "x-api-key": "made-up-d2c6a862f786d1af36adf67036beaa912420cdfc992b74b0", "Accept-Encoding": "identity"}, "body": {"model": "claude-sonnet-5-6", "max_tokens": 12000, "stream": true, "messages": [{"role": "user", "content": "Hello"}]}}

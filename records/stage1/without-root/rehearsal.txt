@@ -1,0 +1,35 @@
+S1-R1-1a: completed, 3 turns, tokens {'input': 300, 'cache_write': 0, 'cache_read': 0, 'output': 21}, 0.00081 US dollars by the harness
+S1-R1-1b: completed, 1 turns, tokens {'input': 100, 'cache_write': 0, 'cache_read': 0, 'output': 7}, 0.00027 US dollars by the harness
+S1-R1-1c: completed, 2 turns, tokens {'input': 200, 'cache_write': 0, 'cache_read': 0, 'output': 14}, 0.00054 US dollars by the harness
+S1-R1-1d: completed, 2 turns, tokens {'input': 200, 'cache_write': 0, 'cache_read': 0, 'output': 14}, 0.00054 US dollars by the harness
+S1-R1-1e: completed, 1 turns, tokens {'input': 100, 'cache_write': 0, 'cache_read': 0, 'output': 7}, 0.00108 US dollars by the harness
+S1-R2-1a: completed, 8 turns, tokens {'input': 800, 'cache_write': 0, 'cache_read': 0, 'output': 56}, 0.00216 US dollars by the harness
+S1-R2-1b: completed, 1 turns, tokens {'input': 100, 'cache_write': 0, 'cache_read': 0, 'output': 7}, 0.00027 US dollars by the harness
+S1-R2-1c: completed, 2 turns, tokens {'input': 200, 'cache_write': 0, 'cache_read': 0, 'output': 14}, 0.00054 US dollars by the harness
+S1-R2-1d: completed, 6 turns, tokens {'input': 600, 'cache_write': 0, 'cache_read': 0, 'output': 42}, 0.0016200000000000001 US dollars by the harness
+S1-R2-1e: completed, 1 turns, tokens {'input': 100, 'cache_write': 0, 'cache_read': 0, 'output': 7}, 0.00027 US dollars by the harness
+pass: every session ended by itself
+pass: tools: four offers Bash, Edit, Read and Write
+pass: tools: none offers no tool
+pass: tools: files and files-ask offer Edit, Read and Write
+pass: tools: files reads outside the project without a grant
+pass: tools: files-ask reads outside the project with the grant
+pass: tools: files-ask does not without the grant
+pass: state: a session starts with what the earlier one left
+pass: files: the grant is the only difference in c
+pass: resume: the request holds the earlier conversation
+pass: no resume: the request does not hold it
+pass: project new: the working directory is another one
+pass: project new: the home is carried
+pass: no state: both directories are new
+1a: 2 tool calls, bytes of the requests [17975, 18310, 18683]
+1b: 0 tool calls, bytes of the requests [9600]
+1c: 1 tool calls, bytes of the requests [13358, 13604]
+1d: 1 tool calls, bytes of the requests [13292, 13633]
+1e: 0 tool calls, bytes of the requests [11184]
+2a: 7 tool calls, bytes of the requests [17948, 18284, 18604, 18893, 19297, 19868, 20221, 20634]
+2b: 0 tool calls, bytes of the requests [9564]
+2c: 1 tool calls, bytes of the requests [13252, 13919]
+2d: 5 tool calls, bytes of the requests [18013, 19595, 20218, 20676, 20989, 24441]
+2e: 0 tool calls, bytes of the requests [9686]
+14 results, 0 failed

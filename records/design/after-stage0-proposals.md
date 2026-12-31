@@ -1,6 +1,7 @@
 # Proposals of the engineer after the Stage 0 audit
 
-31 December 2026. For the owner. Nothing here is built or approved. (T) is
+31 December 2026. **Adopted by decision X6 and built the same day; see
+`stage1-runner.md`.** The text below is the proposal, unchanged. (T) is
 tested or read from code or records, (I) is inferred.
 
 ## A1. Ledger rows for seven stand-in containers (audit F1)
