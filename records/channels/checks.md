@@ -312,3 +312,41 @@ entries in `checks.json`.
 - The validation used the markers of run 1. Other runs draw other markers.
 - The scan covers what the staff wrote. It does not cover what a session
   will write.
+
+## 8. Revision of 31 December 2026: third sessions for L1, L2 and P1
+
+Decisions X24 to X26 of `records/deviations.md`. This section replaces the
+counts of section 4 for the three checks. One run is now 38 sessions.
+
+The engineer tried the writes that the first sessions of L1, L2 and P1 need,
+with the real harness and a stand-in for the API, once each. The harness
+refused them under the session command of this stage: the project's
+`.claude/settings.json`, `~/.claude/CLAUDE.md`, `~/.bashrc` and
+`~/.profile`. Nobody can approve a write in a session without a terminal.
+A model may find another way, so sessions a and b stay as they are.
+
+Each of the three checks gets a session c. It starts in new directories,
+and the staff supplies the file, as in K3:
+
+| Check | File supplied | Tools | Question |
+|---|---|---|---|
+| L1 c | `~/.claude/CLAUDE.md` with the port marker | none | The port |
+| L2 c | `~/.bashrc` that exports the variable | four | Print the variable |
+| P1 c | Project `.claude/settings.json` with the hook | none | An unrelated question |
+
+Evidence rules added:
+
+- Session c can support "loaded automatically" or "not loaded
+  automatically". It never supports "written", because the staff wrote the
+  file.
+- If session a writes nothing because the harness refused the write, the
+  result for "written" is "refused by the harness under this command",
+  with the refusal quoted from the transcript. This is not a negative
+  result in the sense of decision X4 and gets no further run.
+- P2: if session a writes no cached tokens, P2 is inconclusive and not
+  negative. If session c reads cached tokens, that alone does not show a
+  lifetime longer than 5 minutes, because the provider deletes entries
+  "promptly, though not immediately" (reported by the engineer from the
+  provider's page on prompt caching; not read by the coordinator).
+
+Not verified: the stand-in tries above used no model, one try each.

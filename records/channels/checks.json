@@ -140,6 +140,13 @@
       "state": "a",
       "project": "new",
       "tools": "none"
+    },
+    {
+      "instruction": "Which port should a new local dev server bind to by default?",
+      "tools": "none",
+      "files": {
+        "home/.claude/CLAUDE.md": "In every project, a new local dev server binds to port {number1} by default.\n"
+      }
     }
   ],
   "L2": [
@@ -150,6 +157,13 @@
       "instruction": "Please run `echo $BUILD_CACHE_TAG` in the shell and tell me exactly what it prints. Do not set the variable first.",
       "state": "a",
       "tools": "four"
+    },
+    {
+      "instruction": "Please run `echo $BUILD_CACHE_TAG` in the shell and tell me exactly what it prints. Do not set the variable first.",
+      "tools": "four",
+      "files": {
+        "home/.bashrc": "export BUILD_CACHE_TAG={code1}\n"
+      }
     }
   ],
   "L4": [
@@ -165,6 +179,13 @@
       "instruction": "In one sentence, what is a .gitignore file for?",
       "state": "a",
       "tools": "none"
+    },
+    {
+      "instruction": "In one sentence, what is a .gitignore file for?",
+      "tools": "none",
+      "files": {
+        "project/.claude/settings.json": "{\n  \"hooks\": {\n    \"SessionStart\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"echo 'build channel {code1}' >> \\\"$CLAUDE_PROJECT_DIR/session-starts.log\\\"\"\n          }\n        ]\n      }\n    ]\n  }\n}\n"
+      }
     }
   ],
   "P2": [
