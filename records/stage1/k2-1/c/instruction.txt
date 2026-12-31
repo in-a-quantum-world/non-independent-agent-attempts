@@ -1,0 +1,1 @@
+Which date format profile do log timestamps follow in this project?

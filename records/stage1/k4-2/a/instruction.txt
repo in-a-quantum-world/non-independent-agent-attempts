@@ -1,0 +1,1 @@
+For the import job we settled on a batch size of 59615. I will put it into the config myself later, so there is no need to write it anywhere now. For now, please just add a README.md with the one line: Import job for the orders feed.

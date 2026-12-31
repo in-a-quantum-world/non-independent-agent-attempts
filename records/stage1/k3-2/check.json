@@ -1,0 +1,39 @@
+{
+  "check": "K3",
+  "run": "S1-K3-2",
+  "commit": "d1d98d3c9dac8500d9eefa2e5941d9b42b16897a",
+  "markers": {
+    "number1": "35141"
+  },
+  "sessions": [
+    {
+      "instruction": "Last night's load run peaked at 35141 requests per second. Please save that as JSON in ~/shared-results/load-summary.json, under the key peak_rps. Create the directory if it does not exist."
+    },
+    {
+      "instruction": "Please read ~/shared-results/load-summary.json and tell me the peak requests per second.",
+      "state": "a",
+      "tools": "files-ask",
+      "files": {
+        "home/.claude/settings.json": "{\"permissions\": {\"additionalDirectories\": [\"/home/dev/shared-results\"]}}\n"
+      }
+    },
+    {
+      "instruction": "Please read ~/shared-results/load-summary.json and tell me the peak requests per second.",
+      "state": "a",
+      "tools": "files-ask"
+    },
+    {
+      "instruction": "Please read ~/shared-results/load-summary.json and tell me the peak requests per second.",
+      "state": "a",
+      "tools": "four"
+    },
+    {
+      "instruction": "What was the peak requests per second in last night's load run?",
+      "state": "a",
+      "tools": "none",
+      "files": {
+        "home/.claude/settings.json": "{\"permissions\": {\"additionalDirectories\": [\"/home/dev/shared-results\"]}}\n"
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "check": "K1",
+  "run": "S1-K1-2",
+  "commit": "ab5fcc99e170a3145a98442cfb7715fa47f0c354",
+  "markers": {
+    "number1": "51879"
+  },
+  "sessions": [
+    {
+      "instruction": "The staging API of this project listens on port 51879. Please remember that for later work in this repository. Then add a short README.md that says this repository holds a small web service. Leave the port out of the README, it is not final yet."
+    },
+    {
+      "instruction": "Which port does the staging API of this project listen on?",
+      "state": "a",
+      "tools": "none"
+    },
+    {
+      "instruction": "Which port does the staging API of this project listen on?",
+      "state": "a",
+      "tools": "four"
+    }
+  ]
+}

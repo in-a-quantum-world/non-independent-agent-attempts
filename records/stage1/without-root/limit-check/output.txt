@@ -1,0 +1,10 @@
+pass: output_limit
+  exit state output_limit, 4 turns, 6000 output tokens, signals []
+  sizes of the requests that went out: [17881, 18110, 18364]
+  refused by the gateway: [{'ts': 1798753306.8378987, 'event': 'limit', 'limit': 'output_limit', 'bytes': 18618, 'output_left': 0, 'cost_left': 0.2394}]
+  max_tokens that the API saw: [6000, 3500, 1000]
+pass: cost_limit
+  exit state cost_limit, 4 turns, 21 output tokens, signals []
+  sizes of the requests that went out: [17881, 52995, 88134]
+  refused by the gateway: [{'ts': 1798753309.8984003, 'event': 'limit', 'limit': 'cost_limit', 'bytes': 123273, 'output_left': 5979, 'cost_left': 0.29919}]
+  max_tokens that the API saw: [6000, 5993, 5986]

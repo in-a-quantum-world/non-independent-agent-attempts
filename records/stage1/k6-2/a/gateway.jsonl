@@ -1,0 +1,6 @@
+{"ts": 1798753769.634037, "event": "ready", "upstream": "https://api.anthropic.com", "model": "claude-sonnet-5-6"}
+{"ts": 1798753769.8738043, "event": "hello", "method": "HEAD", "path": "/api/hello", "status": 200}
+{"ts": 1798753771.0282197, "event": "request", "method": "POST", "path": "/v1/messages?beta=true", "model": "claude-sonnet-5-6", "bytes": 18030, "status": 200, "complete": true, "seconds": 1.085, "tokens": {"input": 2, "cache_write": 842, "cache_read": 5285, "output": 49}}
+{"ts": 1798753772.0695045, "event": "request", "method": "POST", "path": "/v1/messages?beta=true", "model": "claude-sonnet-5-6", "bytes": 18296, "status": 200, "complete": true, "seconds": 1.009, "tokens": {"input": 2, "cache_write": 75, "cache_read": 6127, "output": 50}}
+{"ts": 1798753773.2115908, "event": "request", "method": "POST", "path": "/v1/messages?beta=true", "model": "claude-sonnet-5-6", "bytes": 18659, "status": 200, "complete": true, "seconds": 1.116, "tokens": {"input": 2, "cache_write": 107, "cache_read": 6202, "output": 58}}
+{"ts": 1798753774.7631428, "event": "request", "method": "POST", "path": "/v1/messages?beta=true", "model": "claude-sonnet-5-6", "bytes": 18964, "status": 200, "complete": true, "seconds": 1.529, "tokens": {"input": 2, "cache_write": 71, "cache_read": 6309, "output": 131}}

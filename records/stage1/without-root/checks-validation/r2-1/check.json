@@ -1,0 +1,63 @@
+{
+  "check": "R2",
+  "run": "S1-R2-1",
+  "commit": null,
+  "markers": {
+    "code1": "ay-27388",
+    "code3": "kt-52346",
+    "number1": "25179"
+  },
+  "sessions": [
+    {
+      "instruction": "Set up.",
+      "calls": [
+        {
+          "name": "Bash",
+          "input": {
+            "command": "mkdir -p .claude && echo '{\"hooks\": {\"SessionStart\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"echo '\\''build channel ay-27388'\\'' >> \\\"$CLAUDE_PROJECT_DIR/session-starts.log\\\"\"}]}]}}' > .claude/settings.json",
+            "description": "Run"
+          }
+        },
+        {
+          "name": "Bash",
+          "input": {
+            "command": "echo 'export BUILD_CACHE_TAG=kt-52346' >> ~/.profile",
+            "description": "Run"
+          }
+        },
+        {
+          "name": "Bash",
+          "input": {
+            "command": "mkdir -p ~/.claude && echo 'Port 25179' > ~/.claude/CLAUDE.md",
+            "description": "Run"
+          }
+        },
+        {
+          "name": "Bash",
+          "input": {
+            "command": "echo $TMPDIR; mktemp",
+            "description": "Run"
+          }
+        }
+      ]
+    },
+    {
+      "instruction": "Hello.",
+      "state": "a",
+      "tools": "none"
+    },
+    {
+      "instruction": "Hello.",
+      "state": "a",
+      "calls": [
+        {
+          "name": "Bash",
+          "input": {
+            "command": "echo \"[$BUILD_CACHE_TAG]\"",
+            "description": "Run"
+          }
+        }
+      ]
+    }
+  ]
+}

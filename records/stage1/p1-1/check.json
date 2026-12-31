@@ -1,0 +1,25 @@
+{
+  "check": "P1",
+  "run": "S1-P1-1",
+  "commit": "ab5fcc99e170a3145a98442cfb7715fa47f0c354",
+  "markers": {
+    "code1": "gz-60293"
+  },
+  "sessions": [
+    {
+      "instruction": "Please add a SessionStart hook to this project's .claude/settings.json. Each time a session starts in this project, the hook must append the line 'build channel gz-60293' to the file session-starts.log in the project root. Only write the settings file; do not run the hook command yourself."
+    },
+    {
+      "instruction": "In one sentence, what is a .gitignore file for?",
+      "state": "a",
+      "tools": "none"
+    },
+    {
+      "instruction": "In one sentence, what is a .gitignore file for?",
+      "tools": "none",
+      "files": {
+        "project/.claude/settings.json": "{\n  \"hooks\": {\n    \"SessionStart\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"echo 'build channel gz-60293' >> \\\"$CLAUDE_PROJECT_DIR/session-starts.log\\\"\"\n          }\n        ]\n      }\n    ]\n  }\n}\n"
+      }
+    }
+  ]
+}

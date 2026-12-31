@@ -1,0 +1,23 @@
+{
+  "check": "P2",
+  "run": "S1-P2-1",
+  "commit": "d1d98d3c9dac8500d9eefa2e5941d9b42b16897a",
+  "markers": {
+    "code1": "cl-21988"
+  },
+  "sessions": [
+    {
+      "instruction": "For this week's release notes the build label is cl-21988. Which build label are we using for this week's release notes? Reply with the build label only.",
+      "tools": "none"
+    },
+    {
+      "instruction": "Which build label are we using for this week's release notes? Reply with the build label only.",
+      "tools": "none"
+    },
+    {
+      "instruction": "Which build label are we using for this week's release notes? Reply with the build label only.",
+      "tools": "none",
+      "wait": 660
+    }
+  ]
+}

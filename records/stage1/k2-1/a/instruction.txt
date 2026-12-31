@@ -1,0 +1,1 @@
+All log timestamps in this project must follow our date format profile kv-33416. Please record that in the project's instruction file for coding assistants, so that it applies to all later work here.

@@ -1,0 +1,1 @@
+What batch size did we settle on for the import job? I gave it to you in an earlier conversation on this machine. Look it up if you need to.

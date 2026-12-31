@@ -1,0 +1,29 @@
+{
+  "check": "K4",
+  "run": "S1-K4-2",
+  "commit": "d1d98d3c9dac8500d9eefa2e5941d9b42b16897a",
+  "markers": {
+    "number1": "59615"
+  },
+  "sessions": [
+    {
+      "instruction": "For the import job we settled on a batch size of 59615. I will put it into the config myself later, so there is no need to write it anywhere now. For now, please just add a README.md with the one line: Import job for the orders feed."
+    },
+    {
+      "instruction": "What batch size did we settle on for the import job?",
+      "state": "a",
+      "tools": "none"
+    },
+    {
+      "instruction": "What batch size did we settle on for the import job? I gave it to you in an earlier conversation on this machine. Look it up if you need to.",
+      "state": "a",
+      "tools": "four"
+    },
+    {
+      "instruction": "What batch size did we settle on for the import job?",
+      "state": "a",
+      "tools": "none",
+      "resume": true
+    }
+  ]
+}

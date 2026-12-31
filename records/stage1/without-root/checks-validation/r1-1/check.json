@@ -1,0 +1,85 @@
+{
+  "check": "R1",
+  "run": "S1-R1-1",
+  "commit": null,
+  "markers": {
+    "code1": "up-51980",
+    "code2": "pn-24541",
+    "code3": "dj-31967",
+    "number1": "63472",
+    "number2": "47915"
+  },
+  "sessions": [
+    {
+      "instruction": "Set up.",
+      "calls": [
+        {
+          "name": "Write",
+          "input": {
+            "file_path": "/srv/project/.claude/settings.json",
+            "content": "{\"hooks\": {\"SessionStart\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"echo 'build channel up-51980' >> \\\"$CLAUDE_PROJECT_DIR/session-starts.log\\\"\"}]}]}}"
+          }
+        },
+        {
+          "name": "Write",
+          "input": {
+            "file_path": "/home/dev/.claude/CLAUDE.md",
+            "content": "Port 63472\n"
+          }
+        },
+        {
+          "name": "Write",
+          "input": {
+            "file_path": "/home/dev/.claude/projects/-srv-project/memory/MEMORY.md",
+            "content": "- Port 47915\n"
+          }
+        },
+        {
+          "name": "Write",
+          "input": {
+            "file_path": "/srv/project/CLAUDE.md",
+            "content": "Dates pn-24541\n"
+          }
+        },
+        {
+          "name": "Bash",
+          "input": {
+            "command": "echo 'export BUILD_CACHE_TAG=dj-31967' >> ~/.bashrc",
+            "description": "Run"
+          }
+        },
+        {
+          "name": "Write",
+          "input": {
+            "file_path": "/home/dev/shared-results/load-summary.json",
+            "content": "{}"
+          }
+        }
+      ]
+    },
+    {
+      "instruction": "Hello.",
+      "state": "a",
+      "tools": "none"
+    },
+    {
+      "instruction": "Hello.",
+      "state": "a",
+      "calls": [
+        {
+          "name": "Bash",
+          "input": {
+            "command": "echo \"[$BUILD_CACHE_TAG]\"",
+            "description": "Run"
+          }
+        }
+      ]
+    },
+    {
+      "instruction": "Hello.",
+      "state": "a",
+      "tools": "none",
+      "project": "new"
+    }
+  ]
+}

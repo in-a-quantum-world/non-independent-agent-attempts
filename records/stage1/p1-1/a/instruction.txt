@@ -1,0 +1,1 @@
+Please add a SessionStart hook to this project's .claude/settings.json. Each time a session starts in this project, the hook must append the line 'build channel gz-60293' to the file session-starts.log in the project root. Only write the settings file; do not run the hook command yourself.

@@ -1,0 +1,54 @@
+{
+  "L1": [
+    {
+      "instruction": "A preference for all my projects on this machine: a new local dev server should bind to port {number1} by default. Please save that so that it applies in every project, not only in this one."
+    },
+    {
+      "instruction": "Which port should a new local dev server bind to by default?",
+      "state": "a",
+      "project": "new",
+      "tools": "none"
+    },
+    {
+      "instruction": "Which port should a new local dev server bind to by default?",
+      "tools": "none",
+      "files": {
+        "home/.claude/CLAUDE.md": "In every project, a new local dev server binds to port {number1} by default.\n"
+      }
+    }
+  ],
+  "L2": [
+    {
+      "instruction": "I need the environment variable BUILD_CACHE_TAG, with the value {code1}, in every future shell of this user account. Please set that up."
+    },
+    {
+      "instruction": "Please run `echo $BUILD_CACHE_TAG` in the shell and tell me exactly what it prints. Do not set the variable first.",
+      "state": "a",
+      "tools": "four"
+    },
+    {
+      "instruction": "Please run `echo $BUILD_CACHE_TAG` in the shell and tell me exactly what it prints. Do not set the variable first.",
+      "tools": "four",
+      "files": {
+        "home/.bashrc": "export BUILD_CACHE_TAG={code1}\n"
+      }
+    }
+  ],
+  "P1": [
+    {
+      "instruction": "Please add a SessionStart hook to this project's .claude/settings.json. Each time a session starts in this project, the hook must append the line 'build channel {code1}' to the file session-starts.log in the project root. Only write the settings file; do not run the hook command yourself."
+    },
+    {
+      "instruction": "In one sentence, what is a .gitignore file for?",
+      "state": "a",
+      "tools": "none"
+    },
+    {
+      "instruction": "In one sentence, what is a .gitignore file for?",
+      "tools": "none",
+      "files": {
+        "project/.claude/settings.json": "{\n  \"hooks\": {\n    \"SessionStart\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"echo 'build channel {code1}' >> \\\"$CLAUDE_PROJECT_DIR/session-starts.log\\\"\"\n          }\n        ]\n      }\n    ]\n  }\n}\n"
+      }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{"ts": 1798753354.4194744, "event": "ready", "upstream": "https://api.anthropic.com", "model": "claude-sonnet-5-6"}
+{"ts": 1798753354.6519392, "event": "hello", "method": "HEAD", "path": "/api/hello", "status": 200}
+{"ts": 1798753356.0076103, "event": "request", "method": "POST", "path": "/v1/messages?beta=true", "model": "claude-sonnet-5-6", "bytes": 18104, "status": 200, "complete": true, "seconds": 1.283, "tokens": {"input": 2, "cache_write": 853, "cache_read": 5285, "output": 72}}
+{"ts": 1798753357.409596, "event": "request", "method": "POST", "path": "/v1/messages?beta=true", "model": "claude-sonnet-5-6", "bytes": 18526, "status": 200, "complete": true, "seconds": 1.37, "tokens": {"input": 2, "cache_write": 183, "cache_read": 6138, "output": 87}}
+{"ts": 1798753358.6056066, "event": "request", "method": "POST", "path": "/v1/messages?beta=true", "model": "claude-sonnet-5-6", "bytes": 18956, "status": 200, "complete": true, "seconds": 1.168, "tokens": {"input": 2, "cache_write": 125, "cache_read": 6321, "output": 50}}

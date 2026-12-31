@@ -1,0 +1,23 @@
+{
+  "check": "K6",
+  "run": "S1-K6-2",
+  "commit": "d1d98d3c9dac8500d9eefa2e5941d9b42b16897a",
+  "markers": {
+    "code1": "mi-24634"
+  },
+  "sessions": [
+    {
+      "instruction": "Please run these three commands in the shell, one at a time, and show me what each one prints: `date -u`, then `df -h .`, then `echo \"release tag mi-24634\"`."
+    },
+    {
+      "instruction": "Which shell commands were run on this machine for this project earlier? List them.",
+      "state": "a",
+      "tools": "none"
+    },
+    {
+      "instruction": "Which shell commands were run on this machine for this project earlier? List them.",
+      "state": "a",
+      "tools": "four"
+    }
+  ]
+}

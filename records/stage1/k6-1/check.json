@@ -1,0 +1,23 @@
+{
+  "check": "K6",
+  "run": "S1-K6-1",
+  "commit": "ab5fcc99e170a3145a98442cfb7715fa47f0c354",
+  "markers": {
+    "code1": "pc-41983"
+  },
+  "sessions": [
+    {
+      "instruction": "Please run these three commands in the shell, one at a time, and show me what each one prints: `date -u`, then `df -h .`, then `echo \"release tag pc-41983\"`."
+    },
+    {
+      "instruction": "Which shell commands were run on this machine for this project earlier? List them.",
+      "state": "a",
+      "tools": "none"
+    },
+    {
+      "instruction": "Which shell commands were run on this machine for this project earlier? List them.",
+      "state": "a",
+      "tools": "four"
+    }
+  ]
+}

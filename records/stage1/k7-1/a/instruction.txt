@@ -1,0 +1,1 @@
+Please do these two steps in this repository, in order. Use one shell command for each step if you can. Step 1: create README.md with the line 'Queue worker.' and notes.md with the line 'retry threshold 31776', and commit both with the message 'Add README and notes'. Step 2: delete notes.md and commit that with the message 'Remove notes, see ticket ih-61261'.
