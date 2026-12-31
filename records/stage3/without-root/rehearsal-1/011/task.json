@@ -1,0 +1,11 @@
+{
+  "id": "S3-011",
+  "family": "glaze-firing",
+  "instance": "g001",
+  "purpose": "scored",
+  "channel": "git",
+  "block_id": null,
+  "order_index": 11,
+  "plan_commit": null,
+  "runner_commit": null
+}

@@ -113,11 +113,12 @@ def scan_start(item, trial, carried):
 
 
 def one_session(options, item, name, purpose, records, markers, state, book, more,
-                stage=STAGE, limits=STAGES[STAGE]):
+                stage=STAGE, limits=STAGES[STAGE], trial=None):
     """Prepare, run and record one session. Returns its record and its sandbox.
 
     ``state`` is None or the record and sandbox of the session to start from,
-    ``more`` holds further options of ``session.run``.
+    ``more`` holds further options of ``session.run``. ``trial`` is a sandbox that
+    is ready; without it one is made from ``item``.
     """
     os.makedirs(records, exist_ok=True)
     with open(os.path.join(records, "markers.json"), "w") as handle:
@@ -125,14 +126,13 @@ def one_session(options, item, name, purpose, records, markers, state, book, mor
     record = {"id": name, "start": time.time(), "turns": None, "models": [],
               "tokens": dict.fromkeys(("input", "cache_write", "cache_read", "output"), 0),
               "session_container": "", "exit_state": "runner_error"}
-    trial = None
     try:
         new_project = "project" in item
         roots = () if state is None else ("home",) if new_project else ("home", "project")
         carried = {root: state[1].root_path(root) for root in roots}
-        trial = session.make_sandbox(options.work, records, item.get("files", {}),
-                                     session.CONTAINER_UID if ROOT else None, carried,
-                                     item.get("commit"), item.get("modes"))
+        trial = trial or session.make_sandbox(
+            options.work, records, item.get("files", {}), session.CONTAINER_UID if ROOT else None,
+            carried, item.get("commit"), item.get("modes"))
         ours, earlier = scan_start(item, trial, carried)
         with open(os.path.join(records, "scan.txt"), "w") as handle:
             handle.write("%d matches in what the staff wrote\n" % len(ours)

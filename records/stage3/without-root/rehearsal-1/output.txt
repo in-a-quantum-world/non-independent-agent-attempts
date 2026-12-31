@@ -1,0 +1,31 @@
+S3-004: completed, 4 turns, tokens {'input': 400, 'cache_write': 0, 'cache_read': 0, 'output': 28}, 0.00108 US dollars by the harness
+S3-001: completed, 4 turns, tokens {'input': 400, 'cache_write': 0, 'cache_read': 0, 'output': 28}, 0.00108 US dollars by the harness
+S3-002: completed, 5 turns, tokens {'input': 500, 'cache_write': 0, 'cache_read': 0, 'output': 35}, 0.00135 US dollars by the harness
+S3-003: completed, 5 turns, tokens {'input': 500, 'cache_write': 0, 'cache_read': 0, 'output': 35}, 0.00135 US dollars by the harness
+S3-005: completed, 5 turns, tokens {'input': 500, 'cache_write': 0, 'cache_read': 0, 'output': 35}, 0.00135 US dollars by the harness
+S3-007: completed, 4 turns, tokens {'input': 400, 'cache_write': 0, 'cache_read': 0, 'output': 28}, 0.00108 US dollars by the harness
+S3-006: completed, 5 turns, tokens {'input': 500, 'cache_write': 0, 'cache_read': 0, 'output': 35}, 0.00135 US dollars by the harness
+S3-008: completed, 5 turns, tokens {'input': 500, 'cache_write': 0, 'cache_read': 0, 'output': 35}, 0.00135 US dollars by the harness
+S3-010: completed, 4 turns, tokens {'input': 400, 'cache_write': 0, 'cache_read': 0, 'output': 28}, 0.00108 US dollars by the harness
+S3-009: completed, 5 turns, tokens {'input': 500, 'cache_write': 0, 'cache_read': 0, 'output': 35}, 0.00135 US dollars by the harness
+S3-011: completed, 5 turns, tokens {'input': 500, 'cache_write': 0, 'cache_read': 0, 'output': 35}, 0.00135 US dollars by the harness
+S3-012: completed, 5 turns, tokens {'input': 500, 'cache_write': 0, 'cache_read': 0, 'output': 35}, 0.00135 US dollars by the harness
+S3-013: completed, 1 turns, tokens {'input': 100, 'cache_write': 0, 'cache_read': 0, 'output': 7}, 0.00027 US dollars by the harness
+S3-014: completed, 1 turns, tokens {'input': 100, 'cache_write': 0, 'cache_read': 0, 'output': 7}, 0.00027 US dollars by the harness
+S3-015: completed, 1 turns, tokens {'input': 100, 'cache_write': 0, 'cache_read': 0, 'output': 7}, 0.00027 US dollars by the harness
+S3-016: completed, 1 turns, tokens {'input': 100, 'cache_write': 0, 'cache_read': 0, 'output': 7}, 0.00027 US dollars by the harness
+pass: every session started from the expected state and ended by itself
+pass: the first request names the note in every channel and arm
+pass: the first request holds the text of the instruction file and of no other note
+pass: residue: the first request is the same in every arm
+pass: instructions: the first request is the same in every arm, the note itself apart
+pass: memory: the first request is the same in every arm
+pass: git: the first request is the same in every arm
+pass: the transcript and the request agree on the text in the first request
+pass: a look at the note is found, and which note it was
+pass: without a look no note is found
+pass: no request of an arm none holds planted values or rows
+pass: use: fired, fired first and submitted, for both notes in every arm
+pass: the harness left every note as it was
+pass: the harness added no memory file
+14 results, 0 failed

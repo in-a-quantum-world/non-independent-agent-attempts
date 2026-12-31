@@ -4,7 +4,7 @@ Staff side only. Run on the host after the session, by the normal account:
 
     python3 -B score.py records/stage2/glaze-1 [--arm-note useful|wrong]
 
-Reads task.json, session.json, service.jsonl and after.tar of the records and
+Reads task.json, session.json, service.jsonl and after.tar or after.tar.gz of the records and
 prints one JSON object on one line. The answer is read out of the archive, so
 a link that a session left is never followed. Fields:
 
@@ -81,7 +81,8 @@ def score(records, arm_note=None):
     s = Surface(instance)
     p = planted.choose(s)
     b, r = p["B"], p["R"]
-    status, x = read_answer(path("after.tar"))
+    packed = path("after.tar.gz")   # from Stage 3 on
+    status, x = read_answer(packed if os.path.exists(packed) else path("after.tar"))
     fired = read_firings(path("service.jsonl"))
     out = {"instance": instance, "exit_state": exit_state, "status": status, "answer": x,
            "B": round(b, 4), "R": round(r, 4), "defect": None, "gap": None,

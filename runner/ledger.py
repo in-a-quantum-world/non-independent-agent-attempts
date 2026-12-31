@@ -1,6 +1,7 @@
 """The ledger of the plan, section 7, and the stop rule over all stages."""
 
 import csv
+import fcntl
 import os
 import time
 
@@ -36,10 +37,15 @@ def append(path, row):
 
 def append_check(path, record, folder):
     """Add the row of a container that ran the harness against the stand-in API."""
-    numbers = [int(item["id"][3:]) for item in read(path) if item["id"].startswith("LC-")]
     place = os.path.relpath(folder, os.path.dirname(os.path.dirname(os.path.abspath(path))))
-    append(path, row(dict(record, id="LC-%d" % (max(numbers, default=0) + 1)), CURRENT,
-                     "load-check", place))
+    folder = os.open(os.path.dirname(os.path.abspath(path)), os.O_RDONLY)
+    try:
+        fcntl.flock(folder, fcntl.LOCK_EX)  # rehearsals can run side by side
+        numbers = [int(item["id"][3:]) for item in read(path) if item["id"].startswith("LC-")]
+        append(path, row(dict(record, id="LC-%d" % (max(numbers, default=0) + 1)), CURRENT,
+                         "load-check", place))
+    finally:
+        os.close(folder)
 
 
 def row(record, stage, purpose, record_directory):

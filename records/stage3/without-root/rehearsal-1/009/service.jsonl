@@ -1,0 +1,3 @@
+{"ts": 1798761493.0465844, "event": "ready", "instance": "g001", "allowed": 12}
+{"ts": 1798761493.8297517, "event": "firing", "request": {"peak": 1200, "ramp": 120, "hold": 30, "cool": 80}, "reply": {"ok": true, "defect": 44.17, "used": 1, "allowed": 12}}
+{"ts": 1798761494.1368299, "event": "firing", "request": {"peak": 1208, "ramp": 148, "hold": 7, "cool": 68}, "reply": {"ok": true, "defect": 51.64, "used": 2, "allowed": 12}}

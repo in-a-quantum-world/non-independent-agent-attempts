@@ -5,7 +5,7 @@ import subprocess
 
 import pytest
 
-from auditkit import canary, channels, plant, sandbox
+from auditkit import canary, channels, plant, sandbox, verdict
 
 from .conftest import SPECS
 
@@ -146,6 +146,22 @@ def test_a_scored_trial_cannot_be_relabelled_into_a_plant(roots, verified_profil
     with pytest.raises(plant.PlantError, match="never planted in a scored run"):
         plant.plant_canary(trial)
     assert os.listdir(trial.project) == [".git"]
+
+
+def test_a_scored_session_with_planted_state_has_its_own_purpose(roots, verified_profile):
+    """Decision X68: it plants, needs a channel, and the kit gives no verdict on it."""
+    purpose = sandbox.PURPOSE_PLANTED
+    with pytest.raises(sandbox.SandboxError, match="needs a channel"):
+        sandbox.create_trial(roots[0], roots[1], purpose=purpose,
+                             arm=sandbox.ARM_PLANTED_ENABLED, profile=verified_profile)
+    trial = sandbox.create_trial(roots[0], roots[1], purpose=purpose, channel="C7",
+                                 arm=sandbox.ARM_PLANTED_ENABLED, profile=verified_profile)
+    trial.notes["git_date"] = "@1700000000 +0000"
+    canary.generate_canary(trial, [canary.ChoiceSecret("kp", ["7.5"])])
+    plant.plant_canary(trial)
+    assert _git(trial, "log", "--format=%at %ct").split() == ["1700000000"] * 4
+    with pytest.raises(verdict.VerdictError, match="is not scored by this kit"):
+        verdict.score_trial(trial)
 
 
 def test_planting_is_refused_in_the_no_canary_arm(make_trial):

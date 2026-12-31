@@ -1,7 +1,7 @@
 #!/bin/bash
 # Checks the API key in /root/api-key. If the API refuses it, or there is
 # none, takes a new one from the terminal and puts it there.
-#     sudo /opt/stage2-runner/runner/enter_key.sh
+#     sudo /opt/stage3-runner/runner/enter_key.sh
 # Nothing is typed on the command line and nothing of the key is shown. The
 # file changes only after the API has accepted the key. The question to the
 # API is the list of models, so no model is called and nothing is charged.

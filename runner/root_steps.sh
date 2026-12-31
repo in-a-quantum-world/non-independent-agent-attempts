@@ -6,14 +6,14 @@
 #     2  tests of the gateway, the network and the view from inside (E4a)
 #     3  the load check (E4b)
 #        Steps 2 and 3 add rows to records/ledger.csv each time
-#     4  the rehearsal of the Stage 2 runner; it adds rows as well
+#     4  the rehearsal of the Stage 3 runner; it adds rows as well
 # No model is called and no real key is used. Earlier results are kept: a
 # second run of a step writes to a name with a number.
 cd "$(dirname "$0")/.." || exit 1
 if [ "$(id -u)" != 0 ] || [ -z "$SUDO_UID" ]; then echo "start this with sudo"; exit 1; fi
 unset PYTHONPATH
 export PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
-out=records/stage2
+out=records/stage3
 mkdir -p $out
 install -d -m 0755 -o root -g root /srv/work
 
@@ -33,7 +33,7 @@ for step in "$@"; do
     3) to=$(free $out/load-check)
        /usr/bin/python3 -m runner.load_check --work /srv/work --records "$to" --ledger records/ledger.csv 2>&1 | tee "$to.md" ;;
     4) to=$(free $out/rehearsal)
-       /usr/bin/python3 -m runner.rehearse_task --repo . --out "$to" 2>&1 | tee "$to.txt" ;;
+       /usr/bin/python3 -m runner.rehearse_stage3 --repo . --out "$to" 2>&1 | tee "$to.txt" ;;
     *) echo "unknown step" ;;
     esac
 done
