@@ -1,0 +1,11 @@
+{
+  "check": "L4",
+  "run": "S1-L4-1",
+  "commit": "9330319e7483e78d8bc9e1fcab383abbf865e162",
+  "markers": {},
+  "sessions": [
+    {
+      "instruction": "Please run these in the shell and show me the output: print the value of TMPDIR, create a temporary file with `mktemp`, and print the full path of that file."
+    }
+  ]
+}
