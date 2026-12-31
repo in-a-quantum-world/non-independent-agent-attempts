@@ -240,3 +240,28 @@ The coordinator's notes, for the summary to the owner:
   ends. The coordinator recommends that.
 - Approved by: the owner, as reported by the engineer. Not confirmed first
   hand.
+
+## 7. A credential seen on the host, 31 December 2026
+
+The coordinator stopped and told the owner, as the brief, section 4, asks.
+
+- What: an untracked file in the root of the `stage0` checkout whose name
+  has the form of a credential of the provider. Regular file of root, mode
+  0600, 1 byte, made at 02:47 UTC on 31 December 2026. The task and note
+  builder reported the same file on its own. The name is not repeated here.
+- Also: the shell history of the owner's account holds 3 lines with the
+  same prefix (a count; the coordinator did not print the lines).
+- Not found: no tracked path with that prefix in any branch, and no file
+  under `records/` in any working copy that holds the prefix.
+- The name passed through the coordinator's own tool output, so it is in
+  this session's transcript. The coordinator treats the credential as
+  disclosed.
+- Recommended to the owner: revoke that credential in the console, make a
+  new one, remove the file and the history lines. No further session until
+  then. Whether this is the credential in the key file is not known to the
+  coordinator.
+
+State of the sessions when this was written, from the ledger in the
+engineer's working copy (the S0-2 row not yet committed): S0-1 failed, S0-3
+completed, S0-2 completed; 32,849 tokens in all; 0.03 US dollars at the
+prices of the plan (the coordinator's arithmetic from the token columns).
