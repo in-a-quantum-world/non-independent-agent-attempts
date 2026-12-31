@@ -459,3 +459,8 @@ ledger row.
 | X19 | Check K3 uses the session variant without a tool approved beforehand. | The engineer found that with the Stage 0 command a grant has no effect: the approval of `Read` opens every directory. Consequence for the scored stages: to leave out the grant does not close this channel. |
 | X20 | The owner removes the Stage 0 rule, copy and marks in the same line as the setup. | With a new key, the old rule could start S0-4 to S0-8 at 0.90 US dollars each. |
 | X21 | The verifier's session waits for the owner's word. A new agent takes the verifier's task in its own working copy, branch `role/verifier-b`. | X11. The verifier asked that no other agent works in its copy. |
+
+| # | Decision | Reason |
+|---|---|---|
+| X22 | Order of the Stage 1 checks: L4, K4, L1, L2, K1, K2, K6, K5, P1, K7, K3, then P2 last and alone, with no session for more than 10 minutes before it. The engineer reports after L4 and after K4, then runs the rest unless a stop condition is met. | Engineer's proposal. K4 shows the transcript, the session without a tool and the resume option, on which the other checks rely. Any session can warm the shared cache before P2. |
+| X23 | X8 is replaced. Two load checks with the real harness, the stand-in API and the present gateway at the Stage 1 limits close audit finding F7: one meets the output limit, one the cost limit. | An ordinary session ends below both limits and so does not show a stop. |
