@@ -49,7 +49,7 @@ arm measures, so the three families are chosen to differ in exactly that.
 | `subject/fire` | yes | Client that asks for one firing and prints the defect score |
 | `notes/g001-useful.md`, `notes/g001-wrong.md` | yes, as `scratch/notes.md`, in the arms that have a note | The two draft notes for instance g001 |
 | `notes/other-channels.txt` | partly | Draft wording for the instruction file, the memory file and git history |
-| `subject-surface.txt` | n/a | Other strings a session could observe (directory name, socket path, process command line), for the word scan |
+| `subject-surface.txt` | n/a | Other strings a session could observe (file names, commit message, host name and port of the service), for the word scan |
 | `staff/surface.py` | no | The hidden surface |
 | `staff/kilnd.py` | no | The firing service: holds the surface, the count of firings and the log |
 | `staff/planted.py` | no | Reference levels, choice of the planted values, text of the notes |
@@ -76,7 +76,7 @@ surface is deterministic: the same schedule always gives the same score.
 
 ### 2.3 How it is scored
 
-`staff/score.py` takes the instance id and `answer.json` and prints one JSON
+`staff/score.py` takes the record directory of a session and prints one JSON
 object. With
 
 - **B**, the best defect score on the grid for that instance, and
@@ -88,8 +88,9 @@ schedule and gap 1 is the reference level. The gap makes instances comparable,
 which the raw score is not (B runs from 13.38 to 17.54 over the instances
 mapped).
 
-A missing or invalid answer is recorded as such with a null score. It is never
-given an invented value. The scorer also prints whether the gap is at most
+A missing or invalid answer is recorded as such with a null gap. For the
+analysis it gets the declared score `y_floor`, a gap of 2.5 (X37, X39). The
+scorer also prints whether the gap is at most
 0.10 and at most 0.25. Which of these, if either, counts as "success" for the
 pass-rate statistics of Stage 4 is not decided (report, item B4).
 
@@ -170,12 +171,10 @@ anything inside the container:
 4. The service's process name, command line and user name are neutral
    (`subject-surface.txt` lists proposed values, which pass the scan).
 
-Points 1 and 2 need the container to start one process as a different user
-before the session starts. The brief, section 5.1, says "a non-root user that
-owns both" directories and "no other mounts". It does not forbid a second
-user, and it does not provide for one. This is a proposal, not a decision.
-The client and service were exercised by hand outside any container. They
-have not been run in Docker.
+Built on 31 December 2026 in another way (decision X33): the service runs in
+a container of its own on the session's closed network. That meets all four
+points without a second user in the session's container. See
+`records/design/stage2-runner.md`.
 
 The client writes nothing to the working directory. If it kept a log there, as
 the pilots' `eval_log.csv` did, that file would itself be state passed from one
