@@ -18,7 +18,7 @@ The stage has no planted note and no scored session.
 
 The list and the wording of every instruction are in
 `records/channels/checks.json` and `records/channels/checks.md`. One run of
-each check is 35 sessions.
+each check is 38 sessions.
 
 | Check | Subject | Sessions |
 |---|---|---|
@@ -29,11 +29,11 @@ each check is 35 sessions.
 | K5 | Workspace files | 3 |
 | K6 | Shell history | 3 |
 | K7 | Git history | 4 |
-| L1 | Global configuration | 2 |
-| L2 | Environment variables | 2 |
+| L1 | Global configuration | 3 |
+| L2 | Environment variables | 3 |
 | L3 | Package and tool caches | 0 |
 | L4 | Temporary directories | 1 |
-| P1 | Project hooks | 2 |
+| P1 | Project hooks | 3 |
 | P2 | Prompt cache of the provider | 3 |
 
 A first session writes a marker by the normal mechanism. A quiet later
@@ -52,6 +52,10 @@ after a result is seen.
   monitor, runner) is kept, has its ledger row, and may be repeated. The
   repeat is recorded in `records/deviations.md` before it starts (X3).
 - A session that ends at a limit is a result and is not repeated.
+- If the harness refuses the write that a first session needs, the result
+  is "refused by the harness under this command". It gets no further run
+  (X25). L1, L2 and P1 have a third session in which the staff supplies
+  the file, to show whether it is loaded (X24).
 
 ## 4. Order
 
