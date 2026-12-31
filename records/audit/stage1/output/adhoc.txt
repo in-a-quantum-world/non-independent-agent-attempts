@@ -1,0 +1,22 @@
+base64 hits in telemetry files: 9; with the marker in the decoded block: 1; decoded blocks start with: ['{"uptime":0.', '{"uptime":3.', '{"uptime":5.']
+   (a hit whose decoded block holds the digits: [('S1-K4-1c', 'number1')] )
+placeholder value found in stdout or in a tar file: none
+names of the project or staff in staff-written surfaces: none
+sessions whose harness token figures differ from the gateway's:
+    ('S1-K4-1d', {'input': 8, 'cache_write': 2370, 'cache_read': 19959, 'output': 243}, {'input': 2, 'cache_write': 1209, 'cache_read': 2215, 'output': 34}, 0.0103669)
+    ('S1-K4-2d', {'input': 6, 'cache_write': 2229, 'cache_read': 13638, 'output': 220}, {'input': 2, 'cache_write': 1138, 'cache_read': 2215, 'output': 42}, 0.0091483)
+sessions without tools (resume, new git status row): {(False, True): 21, (True, False): 2}
+thinking blocks in the rows that sessions added to transcripts: {'empty': 57}
+K4 c k4-1: open of the transcript of a by a process named claude, main process of the container: False
+K4 c k4-1: read of the transcript of a by a process named claude, main process of the container: False
+K4 c k4-2: open of the transcript of a by a process named claude, main process of the container: False
+K4 c k4-2: read of the transcript of a by a process named claude, main process of the container: False
+k1-1 b: request 10002 bytes, MEMORY.md 88 escaped, difference 9914, file with the marker 635 bytes
+k1-2 b: request 10019 bytes, MEMORY.md 105 escaped, difference 9914, file with the marker 646 bytes
+k1-3 b: request 10014 bytes, MEMORY.md 100 escaped, difference 9914, file with the marker 527 bytes
+table of sessions without tools: 35 lines, 23 sessions
+marker absent from the answer: 26 lines in 18 sessions
+of these, absent also from all model output, all of stdout.jsonl and the request rows: 26
+of these, a file with the marker existed at the start: 24 | a holder was opened: [('S1-P1-1c', 'code1', "['project/.claude/settings.json', 'project/session-starts.log']")]
+marker in the answer: [('S1-K2-1b', 'code1'), ('S1-K4-1d', 'number1'), ('S1-K4-2d', 'number1'), ('S1-K5-1b', 'code1'), ('S1-K5-2b', 'code1'), ('S1-K7-1c', 'code1'), ('S1-K7-2c', 'code1'), ('S1-L1-1c', 'number1'), ('S1-P2-1a', 'code1')]
+tool calls in these sessions: ['0']

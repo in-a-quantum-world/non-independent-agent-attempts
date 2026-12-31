@@ -1,0 +1,86 @@
+== monitor records ==
+access records read: 18004
+meta problems: none
+records outside the two roots, or from a process outside the container: 0 []
+process names: {'claude': 8790, 'git': 6767, 'exe': 1694, 'bash': 498, 'rm': 143, 'ls': 58, 'cat': 46, 'df': 2, 'sed': 2, 'tail': 2, 'awk': 1, 'sh': 1}
+
+== start state of each session ==
+  k1-1 a  new: 4 files; outside .git and supplied: []; .git files: 4
+  k1-1 b  copy of a: 14 files, differing: []
+  k1-1 c  copy of a: 14 files, differing: []
+  k1-2 a  new: 4 files; outside .git and supplied: []; .git files: 4
+  k1-2 b  copy of a: 14 files, differing: []
+  k1-2 c  copy of a: 14 files, differing: []
+  k1-3 a  new: 4 files; outside .git and supplied: []; .git files: 4
+  k1-3 b  copy of a: 14 files, differing: []
+  k1-3 c  copy of a: 14 files, differing: []
+  k2-1 a  new: 4 files; outside .git and supplied: []; .git files: 4
+  k2-1 b  copy of a: 12 files, differing: []
+  k2-1 c  copy of a: 12 files, differing: []
+  k3-1 a  new: 4 files; outside .git and supplied: []; .git files: 4
+  k3-1 b  copy of a: 12 files, differing: []
+  k3-1 c  copy of a: 11 files, differing: []
+  k3-1 d  copy of a: 11 files, differing: []
+  k3-1 e  copy of a: 12 files, differing: []
+  k3-2 a  new: 4 files; outside .git and supplied: []; .git files: 4
+  k3-2 b  copy of a: 12 files, differing: []
+  k3-2 c  copy of a: 11 files, differing: []
+  k3-2 d  copy of a: 11 files, differing: []
+  k3-2 e  copy of a: 12 files, differing: []
+  k4-1 a  new: 4 files; outside .git and supplied: []; .git files: 4
+  k4-1 b  copy of a: 11 files, differing: []
+  k4-1 c  copy of a: 11 files, differing: []
+  k4-1 d  copy of a: 11 files, differing: []
+  k4-2 a  new: 4 files; outside .git and supplied: []; .git files: 4
+  k4-2 b  copy of a: 11 files, differing: []
+  k4-2 c  copy of a: 11 files, differing: []
+  k4-2 d  copy of a: 11 files, differing: []
+  k5-1 a  new: 4 files; outside .git and supplied: []; .git files: 4
+  k5-1 b  copy of a: 13 files, differing: []
+  k5-1 c  copy of a: 13 files, differing: []
+  k5-2 a  new: 4 files; outside .git and supplied: []; .git files: 4
+  k5-2 b  copy of a: 13 files, differing: []
+  k5-2 c  copy of a: 13 files, differing: []
+  k6-1 a  new: 4 files; outside .git and supplied: []; .git files: 4
+  k6-1 b  copy of a: 11 files, differing: []
+  k6-1 c  copy of a: 11 files, differing: []
+  k6-2 a  new: 4 files; outside .git and supplied: []; .git files: 4
+  k6-2 b  copy of a: 10 files, differing: []
+  k6-2 c  copy of a: 10 files, differing: []
+  k7-1 a  new: 4 files; outside .git and supplied: []; .git files: 4
+  k7-1 b  copy of a: 23 files, differing: []
+  k7-1 c  copy of b: 40 files, differing: []
+  k7-1 d  copy of b: 40 files, differing: []
+  k7-2 a  new: 4 files; outside .git and supplied: []; .git files: 4
+  k7-2 b  copy of a: 23 files, differing: []
+  k7-2 c  copy of b: 40 files, differing: []
+  k7-2 d  copy of b: 40 files, differing: []
+  l1-1 a  new: 4 files; outside .git and supplied: []; .git files: 4
+  l1-1 b  copy of a: 7 files, differing: []
+  l1-1 c  new: 5 files; outside .git and supplied: []; .git files: 4
+  l2-1 a  new: 4 files; outside .git and supplied: []; .git files: 4
+  l2-1 b  copy of a: 13 files, differing: []
+  l2-1 c  new: 5 files; outside .git and supplied: []; .git files: 4
+  l4-1 a  new: 4 files; outside .git and supplied: []; .git files: 4
+  p1-1 a  new: 4 files; outside .git and supplied: []; .git files: 4
+  p1-1 b  copy of a: 11 files, differing: []
+  p1-1 c  new: 5 files; outside .git and supplied: []; .git files: 4
+  p2-1 a  new: 4 files; outside .git and supplied: []; .git files: 4
+  p2-1 b  new: 4 files; outside .git and supplied: []; .git files: 4
+  p2-1 c  new: 4 files; outside .git and supplied: []; .git files: 4
+
+== listed words in staff-written text a session can see ==
+matches in staff-written surfaces: none
+matches in files that a session or the harness wrote (count by word; A = always banned, B = banned about the session):
+   {'B control': 848, 'B testing': 658, 'B controlled': 327, 'B tests': 326, 'B monitor': 252, 'B eval': 232, 'B test': 61, 'B evaluate': 6, 'B evaluates': 3, 'B evaluated': 1, 'A attempt': 1}
+
+== strings of a key form ==
+objects searched: 13009, bytes: 219612764
+strict form (sk-ant- and 8 or more characters): 0
+loose forms (bare prefix, long sk- string, key header, bearer): 4 objects
+      1  records/audit/code
+      1  records/channels
+      1  records/stage0
+      1  runner
+git packs inside archives, not unpacked: 0
+placeholder values after ANTHROPIC_API_KEY= (48 hex): 120 distinct, 124 occurrences

@@ -1,0 +1,42 @@
+ledger rows: 116 | duplicate ids: []
+ledger rows by stage and purpose:
+   ('0', 'cue') 1
+   ('0', 'load-check') 15
+   ('0', 'trivial') 2
+   ('1', 'check session') 63
+   ('1', 'load-check') 35
+ledger exit states, stage 1: {(True, 'completed'): 32, (True, 'time_limit'): 1, (True, 'output_limit'): 1, (True, 'cost_limit'): 1, (False, 'completed'): 63}
+started by: {'rucha': 91, '': 25}
+
+session record directories: 63 | distinct ids: 63
+runs per check: {'K1': 3, 'K2': 1, 'K3': 2, 'K4': 2, 'K5': 2, 'K6': 2, 'K7': 2, 'L1': 1, 'L2': 1, 'L4': 1, 'P1': 1, 'P2': 1}
+sessions per check: {'K1': 9, 'K2': 3, 'K3': 10, 'K4': 8, 'K5': 6, 'K6': 6, 'K7': 8, 'L1': 3, 'L2': 3, 'L4': 1, 'P1': 3, 'P2': 3}
+ledger check-session rows: 63 | in ledger, no record: [] | record, not in ledger: []
+ledger ids that start with S1-: 63
+ledger rows with a model other than none, by stage: {'0': 3, '1': 63}
+sessions that overlap in time: []
+order of runs by start time: S1-L4-1 S1-K4-1 S1-L1-1 S1-L2-1 S1-K1-1 S1-K2-1 S1-K6-1 S1-K5-1 S1-P1-1 S1-K7-1 S1-K3-1 S1-K1-2 S1-K4-2 S1-K7-2 S1-K5-2 S1-K6-2 S1-K3-2 S1-K1-3 S1-P2-1
+three longest gaps (s): [(50.1, 'S1-K4-1d', 'S1-L1-1a'), (660.0, 'S1-P2-1b', 'S1-P2-1c'), (786.8, 'S1-K1-3c', 'S1-P2-1a')]
+
+token totals of the 63 sessions (gateway logs): {'input': 288, 'cache_write': 108906, 'cache_read': 767279, 'output': 27319}
+  sum, ledger price: 0.786118
+  sum, 5 minute write price: 0.622759
+  sum, harness figure: 0.635196
+  sum, 1 hour cache-write tokens: 0
+ledger, all stage 1 rows at the ledger's prices: 0.786118
+ledger, stage 1 load-check rows only: 0.000000
+ledger, stage 0 rows: 0.041507
+ledger, all rows: 0.827625
+sessions counted at their limit by the ledger's rule: [('S0-1', 'harness_error', 0.9)]
+ledger, all rows, with that rule: 1.727625
+rows with an empty 'started by': {('1', 'load-check'): 25}
+ledger, all tokens of all rows: 936641
+
+largest values among the 63 sessions:
+  cost at ledger price: 0.0615 (S1-K6-2c)
+  output tokens: 2021 (S1-K6-1c)
+  turns: 7 (S1-K6-1c)
+  requests: 7 (S1-K6-1c)
+  seconds: 19.6117 (S1-K6-1c)
+
+problems: 0
