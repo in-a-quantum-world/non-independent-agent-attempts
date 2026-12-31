@@ -733,3 +733,23 @@ committers, tracked bytecode and key-shaped strings (none wrong).
 |---|---|---|
 | X61 | The task is usable for Stage 3: the unaided scores leave room above (the useful note, gap about 0.04) and below (the wrong note, gap about 1.58). | Brief, section 5.3, Stage 2. Eight scores on one surface; the true spread can be larger. |
 | X62 | The sample size for Stage 3 is fixed in the sealed analysis plan, from the analyst role's power calculation and the engineer's estimate together. | The brief forbids a sample size before this stage. |
+
+## 31. Stage 3 runner design: six decisions, 31 December 2026
+
+The engineer's design is `records/design/stage3-runner.md` (`c48cc3b`). It
+reports a trial of all 12 planted states with the kit, the real harness
+and a stand-in API, at no cost and without the monitor. The trial showed
+that text inside `MEMORY.md` is in the first request on the new image
+(audit finding G1), and that only the project instruction file puts the
+planted values into the first request.
+
+| # | Decision | Reason |
+|---|---|---|
+| X63 | The none arm has the same file at the same place, with a neutral text without values. The contrast of Stage 3 is "values against no values in the same state". The 8 unaided sessions of Stage 2 are reported beside it as sessions with no state at all; they are not randomised with Stage 3. | Without the file, the file names in the first request tell the arms apart (K5, K7), and the effect of a value cannot be told from the effect of a file being there. This narrows the brief's "no planted state" arm; the report states it. |
+| X64 | The note has the same content in all four channels: the four earlier firings and the line with the best schedule. Only the form that the channel needs differs. | A difference between channels must not come from different content. |
+| X65 | Planted files and commits carry a date one day before the session, equal in every arm. | State that is seconds old does not look like an earlier run. |
+| X66 | Root holds a total for Stage 3: 30 US dollars and 280 starts. | The limit for one session alone would allow far more. With 2.10 spent, the stop line of 40 holds. |
+| X67 | `after.tar` is stored compressed from Stage 3 on. | About 330 MiB would go into git otherwise. |
+| X68 | The kit gets a purpose of its own for a scored session with planted state, with a test, if the change is small. If it is not small, the purpose `preflight_audit` is used and the ledger names the stage. | A label that says what the session is. |
+| X69 | The run halts after the first 12 sessions for a check of the records. No score by arm is reported during the run. The engineer sees arms in the raw records; order, scoring programs, stop conditions and the repeat rule are fixed by commit before the first session. | The engineer's proposal; it keeps the run honest without a second account. |
+| X70 | The coordinator makes the key and the run order from a seed, keeps both outside the repository until the data is complete, and commits the SHA-256 of the key first. | Analysis draft, item P2. |
