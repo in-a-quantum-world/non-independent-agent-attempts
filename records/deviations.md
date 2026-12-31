@@ -519,3 +519,30 @@ Two observations of the engineer go to the verifier role and change no
 decision: the session without tools named an untracked file (bears on K5),
 and the first request of a new session read cached tokens (bears on P2;
 X26 stands).
+
+## 20. First runs complete; record of the repeats, 31 December 2026
+
+The engineer reports (not checked by the coordinator): 35 of 65 sessions,
+all completed, no stop condition met; Stage 1 cost 0.442 US dollars and
+all stages 1.3835 US dollars at the ledger's prices; records on
+`role/engineer` up to `9f38138`.
+
+Negative in at least one fact after run 1: K1, K4, K7, K5, K6, K3. Not
+negative: K2, L2. No further run by rule: L1, P1 (X25), L4 (X27).
+
+Repeats, recorded here before they end (X3, X29): round 1 gives a second
+run to K1, K4, K7, K5, K6 and K3, which is 22 sessions. Round 2 gives a
+third run to K1, which is 3 sessions. Then 2 sessions remain above the P2
+reserve, K4 needs 4, and the repeats stop. K1 gets 3 runs; the other five
+get 2. P2 follows alone, after more than 10 minutes with no session.
+
+Two corrections of the coordinator's message to the engineer; the record
+holds:
+
+- X22 means no session for more than 10 minutes before P2.
+- The runner writes a ledger row when a session ends. For the repeats of
+  negative checks, X29 and this section are the record before the start.
+
+One point for the verifier role: `runner.evidence` looks for the bare
+digits of a marker and reports "no" where the answer gives the number with
+a comma (K3 b and d). The answer text decides.
