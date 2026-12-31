@@ -180,3 +180,22 @@ workspace. The owner finds it there.
   committed at `020f619` and `bd83af0` on `role/engineer`. Step 1 (the test
   suite) was not rerun after the change of the gateway; `auditkit/`,
   `accesslog/` and `runner/` are unchanged since `e449352`.
+
+## 5. Reports of 31 December 2026
+
+Reported by the engineer, commit `1f72032` on `role/engineer`:
+
+- S0-1 is committed there: the ledger row, the record directory and
+  `records/stage0/first-session.md`. Nothing was left behind on the host.
+- Repeat R1 has the identifier S0-3, with the purpose `trivial`. S0-2 stays
+  the cue check.
+- The runner counts a session that ends in `harness_error` at 0.90 US
+  dollars. It thus counts S0-1 at 0.90, though the actual cost is 0. By the
+  runner's count the stop at 5.76 is reached after 6 more sessions at most,
+  not 7. The coordinator accepts the runner's count as the stricter one.
+  The actual spending is still computed from the token columns.
+- No change to the runner for a short key. The owner checks the key file
+  before the repeat with one request for the list of models, which uses no
+  tokens.
+- The key must be scoped to one workspace (from the provider's
+  documentation, not checked by the coordinator).
