@@ -314,3 +314,21 @@ coordinator.
 - Lesson for later stages: the owner gives a key only to a program that
   asks for it by name, checks it against the API and writes a fixed path.
   No hand-typed command takes a key.
+
+## 10. Owner's replies of 31 December 2026, after the sessions
+
+- Credential. The owner states that she deleted the project keys in the
+  console and ran the removal commands. The coordinator checked: the file
+  of section 7 is gone, and the shell history and `/var/log/auth.log` hold
+  no key line. The console was not seen by the coordinator. The system
+  journal and the two staff transcripts were not cleaned.
+- Cue check (W6, check C4). The owner's verdict: "pass". She was shown the
+  instruction and the answer of S0-2.
+- Merge (deviation D5 again). The owner asked the coordinator to merge
+  `role/coordinator` and `role/engineer` into `stage0`, with no tool or
+  model named as author or contributor. This is for these two merges
+  only. The owner pushes.
+- The old copies of the S0-1 record in the `stage0` working copy (one
+  ledger row and `records/stage0/s0-1/`) were equal to the committed
+  copies on `role/engineer` (checked with `diff -r`). The coordinator
+  removed them before the merge.
