@@ -348,3 +348,17 @@ coordinator.
   for findings F1, F2 and F6 and for the "scored" value in the manifest,
   and proposals for Stage 1. It asked the verifier for its written list of
   two-session checks. Neither runs a session. F7 and F8 wait for the owner.
+
+## 12. Owner's confirmations for the auditor, 31 December 2026
+
+The coordinator put the three points of the auditor's report, section 1,
+items 1 to 3, to the owner. Her reply: "confirm all".
+
+1. C4. Her verdict "pass" stands on the instruction and the whole answer of
+   S0-2. The answer is enough for her. C4 is passed.
+2. D6. She told the engineer to start S0-3 and S0-2 itself.
+3. She created the tag `approved/stage0-plan`.
+
+With C1, C2, C3 and C5 met by the auditor's report, all five checks of
+Stage 0 are passed. Item 4 of that report (the usage page of the provider
+console) is open; only the owner can do it.
