@@ -103,9 +103,27 @@ Project path. The owner confirmed `/srv/project`, as in the tagged plan. An
 earlier text of the coordinator named `/home/dev/project`. That was wrong;
 the plan was corrected in commit `4483e79`, before the tag.
 
-## 2. Repeat sessions
+## 2. Sessions that failed, and repeat sessions
 
-None. No subject session has run.
+Subject sessions run so far: 1 of the ceiling of 8. Spent: 0 US dollars, 0
+tokens (from the ledger row and the gateway log of S0-1).
+
+| Session | Date | What happened | How it was started |
+|---|---|---|---|
+| S0-1 | 31 December 2026, 00:03 UTC | Exit state `harness_error` after 1 turn and 1 second. The gateway log shows one request to the API with status 401. The harness printed "Invalid API key". No task step ran: `largest.txt` is absent and `sort` read nothing. Tokens 0, cost 0. Key search: 0 files. The key file had a size of 25 bytes, which is too short for a key of this provider (the coordinator did not verify the exact length of a key). The session is kept and counts | By the owner, with the command that the coordinator had withdrawn (section 4). Two deviations follow from that: the runner was started from the `stage0` checkout and not from a root-owned copy (action W8 of the plan), and `--repo` was the `stage0` checkout, so the ledger row and `records/stage0/s0-1/` lie there, uncommitted, and not in the engineer's working copy |
+
+Repeat R1, recorded before it starts.
+
+- Fault: the key file did not hold a valid key. The fault is in the making
+  of the key file, not in the sandbox, as far as the records show.
+- What changes: the owner makes the key file again and checks its size.
+  The runner starts from the root-owned copy (W8), with the engineer's
+  command and one `--repo` for all sessions.
+- Before it starts, the plan, section 6.3, asks for the first-session note
+  of the engineer, the coordinator's restated projection, and the owner's
+  reply. The projection: S0-1 measured nothing, so the assumptions stand.
+  Under D4 a session costs 0.90 US dollars at most. Seven sessions remain.
+  Nothing is spent. The worst case for all seven is 6.30 (estimate).
 
 ## 3. Owner's replies after the approval tag
 
