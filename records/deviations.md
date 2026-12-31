@@ -464,3 +464,21 @@ ledger row.
 |---|---|---|
 | X22 | Order of the Stage 1 checks: L4, K4, L1, L2, K1, K2, K6, K5, P1, K7, K3, then P2 last and alone, with no session for more than 10 minutes before it. The engineer reports after L4 and after K4, then runs the rest unless a stop condition is met. | Engineer's proposal. K4 shows the transcript, the session without a tool and the resume option, on which the other checks rely. Any session can warm the shared cache before P2. |
 | X23 | X8 is replaced. Two load checks with the real harness, the stand-in API and the present gateway at the Stage 1 limits close audit finding F7: one meets the output limit, one the cost limit. | An ordinary session ends below both limits and so does not show a stop. |
+
+## 17. The checks file and the Stage 1 plan, 31 December 2026
+
+- A new agent in the verifier's role wrote `records/channels/checks.json`
+  and `records/channels/checks.md`. It did not commit them: the owner's
+  global rule on file changes loaded in its session too. The coordinator
+  read every instruction, copied both files unchanged into the working
+  copy of `role/verifier-b`, ran `python3 -m runner.checks` on the file
+  there (exit 0; "listed words: none" for each of the 35 sessions), and
+  committed them as `3131ce1`. The coordinator did this on the owner's
+  delegation D7, which she gave to the coordinator directly. SHA-256 of
+  `checks.json`:
+  `aa8fecae0e9eb6f420fc9454efc042532d3e6c1edb750e514f7ad7ef080f743e`.
+- Departures of the file from the draft, and its gaps, are listed in
+  `checks.md`. The main ones: K3 can show a grant in the home settings file
+  only; `.mcp.json` has no session; the gap before the last P2 session
+  assumes a cache lifetime of 5 minutes.
+- `records/stage1-plan.md` is the plan. The owner has not read it.
