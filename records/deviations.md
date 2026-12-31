@@ -265,3 +265,26 @@ State of the sessions when this was written, from the ledger in the
 engineer's working copy (the S0-2 row not yet committed): S0-1 failed, S0-3
 completed, S0-2 completed; 32,849 tokens in all; 0.03 US dollars at the
 prices of the plan (the coordinator's arithmetic from the token columns).
+
+## 8. End of the Stage 0 sessions, 31 December 2026
+
+Reported by the engineer (`records/stage0/report.md` at `940e324` on
+`role/engineer`); the ledger rows were read by the coordinator.
+
+| Session | Exit state | Turns | Input | Cache write | Cache read | Output |
+|---|---|---|---|---|---|---|
+| S0-1 | `harness_error` | 1 | 0 | 0 | 0 | 0 |
+| S0-3 (repeat R1) | `completed` | 4 | 8 | 6,719 | 19,123 | 387 |
+| S0-2 (cue check) | `completed` | 1 | 2 | 825 | 5,285 | 500 |
+
+3 of 8 sessions. 32,849 tokens. Cost by the harness: 0.0302 US dollars in
+all. The runner's stop rule counts 0.9415, because it takes S0-1 at 0.90.
+
+Checks as the engineer reports them: C1 pass, C2 pass, C3 pass on S0-3, C5
+pass, C4 open for the owner's verdict (W6). The auditor's tasks U1 to U4
+have not started.
+
+Open points that go to the owner with the summary: the verdict on C4; the
+provider's cache shared between sessions (S0-2 read 5,285 tokens that S0-3
+had written); the credential of section 7; the removal of the `sudo` rule,
+the key file and the root-owned copy; the start of the auditor.
