@@ -18,7 +18,7 @@ above the unaided score. Compute and price the sample for Stage 3.
   restated cost, then 6 more on the coordinator's recorded release.
 - Every session has a new home, a new project and its own task service
   (X33).
-- Runner: commit `b854c05c903203b1824cd6fc72108a0d7491987a` (X45).
+- Runner: commit `2c3eb506cf7615567211bd30dc37148de429c855` (X45, X53).
 - The file `records/stage2-sessions.json` on `stage0` releases sessions.
 
 ## 3. Limits
