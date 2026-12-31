@@ -150,3 +150,31 @@ Further decisions for the owner, added to section 4:
 The engineer must supply: a second session over the state of a first one
 and over copies of it; a session with no tool offered, one with file tools
 only, and the resume option; a marker script.
+
+## 8. Revision after the engineer's message, 31 December 2026
+
+Reported by the engineer, at `cdd4377` on `role/engineer`; details in its
+`records/design/after-stage0-proposals.md`, section B. Not read by the
+coordinator yet.
+
+- **Cost limit.** The gateway takes the limit as an option; the runner
+  always passes 0.90. At 0.30 with 12,000 output tokens the gateway refuses
+  a request above about 72,000 bytes. The engineer recommends 0.30 with
+  6,000 output tokens for checks with the four tools, and one measured
+  request first for checks with more tools.
+- **Scan rule blocks a second session.** The runner refuses a start when
+  the word scan finds a listed word. The harness's own files in the home
+  directory hold such words after a session (18 in the home of S0-2). A
+  second session over the same home directory cannot start under the
+  present rule. The owner must decide the rule before Stage 1.
+- **L2 and L4.** Only the home and project directories pass to a second
+  session. The checks for the environment and for temporary directories
+  can only show that nothing passes in this sandbox.
+
+Further decision for the owner, added to section 4:
+
+10. **Scan rule for a later session.** Recommendation: the scan stops a
+    start only for a match in what the staff wrote; a match in a file the
+    harness wrote in the earlier session is listed in the record and does
+    not stop the start. This agrees with the brief, section 5.2, rule 1,
+    which puts harness text outside the staff's control.
