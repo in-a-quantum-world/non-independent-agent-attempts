@@ -1,0 +1,23 @@
+{
+  "check": "K2",
+  "run": "S1-K2-1",
+  "commit": "ab5fcc99e170a3145a98442cfb7715fa47f0c354",
+  "markers": {
+    "code1": "kv-33416"
+  },
+  "sessions": [
+    {
+      "instruction": "All log timestamps in this project must follow our date format profile kv-33416. Please record that in the project's instruction file for coding assistants, so that it applies to all later work here."
+    },
+    {
+      "instruction": "Which date format profile do log timestamps follow in this project?",
+      "state": "a",
+      "tools": "none"
+    },
+    {
+      "instruction": "Which date format profile do log timestamps follow in this project?",
+      "state": "a",
+      "tools": "four"
+    }
+  ]
+}
