@@ -482,3 +482,20 @@ ledger row.
   only; `.mcp.json` has no session; the gap before the last P2 session
   assumes a cache lifetime of 5 minutes.
 - `records/stage1-plan.md` is the plan. The owner has not read it.
+
+## 18. Third sessions for L1, L2 and P1, 31 December 2026
+
+The engineer validated `checks.json` against the runner: all 12 checks can
+run. It reports that the harness refuses the writes that the first sessions
+of L1, L2 and P1 need (one scripted try each, stand-in API, no model).
+
+| # | Decision | Reason |
+|---|---|---|
+| X24 | L1, L2 and P1 each get a third session, in new directories, with the file supplied by the staff. One run is 38 sessions. The ceiling of 65 stands. | Without it, the second session has nothing to find, and "would it be loaded" stays open. The engineer wrote the three sessions; sessions a and b are unchanged (compared by the coordinator). |
+| X25 | A write that the harness refused is reported as such and is not a negative result for X4. No further run. | The cause is known and is a property of the command. |
+| X26 | P2 is inconclusive, not negative, if its first session writes no cached tokens. | Then nothing was there to be read. |
+
+`checks.json` now has SHA-256
+`41afb9e8febbd5ee7a01150c90f1dbea80a2bddf0a5ab96a9705697a598d8285`, commit
+`782a059` on `role/verifier-b`. The validator gives exit 0 and no listed
+word in 38 sessions. The plan is changed to match before any session ran.
