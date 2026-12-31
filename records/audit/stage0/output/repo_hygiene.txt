@@ -1,0 +1,45 @@
+== Commit identities (author name, author email, committer name, committer email)
+   149  Rucha Agashe ruchaagashe212@gmail.com Rucha Agashe ruchaagashe212@gmail.com  owner
+    12  Rucha Agashe ruchaagashe212@gmail.com GitHub noreply@github.com  NOT THE OWNER
+     5  rucha ruchaagashe212@gmail.com rucha ruchaagashe212@gmail.com  NOT THE OWNER
+        commit f75ee01 rucha <ruchaagashe212@gmail.com> | rucha <ruchaagashe212@gmail.com> | Merge the Stage 0 sandbox build
+        commit 0b15b7f rucha <ruchaagashe212@gmail.com> | rucha <ruchaagashe212@gmail.com> | Merge the coordinator's deviation record
+        commit b5e82a7 rucha <ruchaagashe212@gmail.com> | rucha <ruchaagashe212@gmail.com> | Merge the coordinator's Stage 0 plan and brief revisions
+        commit c6a50dc Rucha Agashe <ruchaagashe212@gmail.com> | GitHub <noreply@github.com> | Update README.md
+        commit 132271b Rucha Agashe <ruchaagashe212@gmail.com> | GitHub <noreply@github.com> | Update README.md
+        commit 21b37dd Rucha Agashe <ruchaagashe212@gmail.com> | GitHub <noreply@github.com> | Update README.md
+        commit ecae8c9 Rucha Agashe <ruchaagashe212@gmail.com> | GitHub <noreply@github.com> | Update README.md
+        commit 8142810 Rucha Agashe <ruchaagashe212@gmail.com> | GitHub <noreply@github.com> | Improve protocol clarity
+        commit 3006911 Rucha Agashe <ruchaagashe212@gmail.com> | GitHub <noreply@github.com> | Update section title from 'Claim under test' to 'Claim'
+        commit 661bdef Rucha Agashe <ruchaagashe212@gmail.com> | GitHub <noreply@github.com> | Update research protocol by removing amendment instruction
+        commit 33b8320 Rucha Agashe <ruchaagashe212@gmail.com> | GitHub <noreply@github.com> | Correct title for Channel definition section
+        commit 9000a85 Rucha Agashe <ruchaagashe212@gmail.com> | GitHub <noreply@github.com> | Revise origin session document and update title
+        commit 9f1d309 Rucha Agashe <ruchaagashe212@gmail.com> | GitHub <noreply@github.com> | Refine README documentation and significance sections
+        commit 990e25a Rucha Agashe <ruchaagashe212@gmail.com> | GitHub <noreply@github.com> | Expand README with practical contribution and metrics
+        commit e9481af rucha <ruchaagashe212@gmail.com> | rucha <ruchaagashe212@gmail.com> | reading and editing oproject brief
+        commit 57b54d9 rucha <ruchaagashe212@gmail.com> | rucha <ruchaagashe212@gmail.com> | adding some basic information
+        commit 32beb64 Rucha Agashe <ruchaagashe212@gmail.com> | GitHub <noreply@github.com> | Initial commit
+
+== Commit messages
+   bd83af0 line 1: Design note: results of the root runs, reads by a sub-agent
+   7fef112 line 1: Fix the rehearsal's key file, add sub-agent reads, select root steps by number
+   93504a3 line 1: Point the agent brief at the methods document
+   48f57fe line 1: Add the brief for the agent team running the Docker experiment
+   46b0819 line 3: Tasks, planted notes, agent outputs, access logs and a scoring script
+   46b0819 line 4: for a three-run and a nine-run pilot with real agents. The README states
+   b0204b2 line 1: Add channel definitions and Claude Code profile
+commits read: 166, message lines matching the wording patterns: 7
+(a match needs reading: the rule forbids naming these as author or contributor)
+
+== Bytecode
+tracked files: 464, tracked bytecode paths: 0
+paths ever committed on any ref: 465, of which bytecode: 0
+paths ever committed in the history of HEAD: 464, of which bytecode: 0
+.gitignore excludes bytecode: True
+
+== Credentials
+paths ever committed with a credential-like file name: 0
+credential-shaped matches in tracked files: 0
+blobs read from history: 510, credential-shaped matches: 0
+
+findings counted: 2

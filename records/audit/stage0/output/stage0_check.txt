@@ -1,0 +1,82 @@
+
+== U3: every ledger row against its record directory
+ok  LC-1: 8 fields agree
+ok  LC-2: 8 fields agree
+ok  LC-3: 8 fields agree
+ok  LC-4: 8 fields agree
+ok  LC-5: 8 fields agree
+ok  LC-6: 8 fields agree
+ok  LC-7: 8 fields agree
+ok  LC-8: 8 fields agree
+ok  S0-1: 10 fields agree
+ok  S0-3: 10 fields agree
+ok  S0-2: 10 fields agree
+ok  11 rows, 11 different values of `id`
+ok  11 rows, 11 different values of `container identifier`
+ok  11 rows, 11 different values of `record directory`
+
+== U3: every session record against the ledger
+    session records found: 18
+!!  no ledger row: build-checks-2/gateway-lost/session.json, container b168dac00689, start 2026-12-30T14:09:03Z, exit state time_limit, API host http://api-a8508ddc6f2e:9090
+!!  no ledger row: build-checks-3/gateway-lost/session.json, container 30855c8b8dbc, start 2026-12-30T23:22:33Z, exit state time_limit, API host http://api-e0fabde31920:9090
+!!  no ledger row: build-checks/gateway-lost/session.json, container a5927ef3b8a1, start 2026-12-30T12:04:54Z, exit state time_limit, API host http://api-d9903d78e665:9090
+!!  no ledger row: rehearsal-2/records/stage0/s0-1/session.json, container aff87d551986, start 2026-12-30T14:10:05Z, exit state completed, API host http://api-5c18a2c3ac5f:9090
+!!  no ledger row: rehearsal-2/sub-agent/session.json, container 969ba9211307, start 2026-12-30T14:10:08Z, exit state completed, API host http://api-81d7f6165511:9090
+!!  no ledger row: rehearsal-3/records/stage0/s0-1/session.json, container 721f65c94a0b, start 2026-12-30T23:23:35Z, exit state completed, API host http://api-84440d046fa5:9090
+!!  no ledger row: rehearsal-3/sub-agent/session.json, container 19f2bbc61c51, start 2026-12-30T23:23:38Z, exit state completed, API host http://api-bd1c938223e8:9090
+!!  gateway image sha256:bbecd1cb2e19, in image.md: False, used by build-checks-2/gateway-lost, build-checks-3/gateway-lost, rehearsal-2/records/stage0/s0-1, rehearsal-2/sub-agent, rehearsal-3/records/stage0/s0-1, rehearsal-3/sub-agent, s0-1, s0-2, s0-3
+ok  gateway image sha256:5f267f9060b7, in image.md: True, used by build-checks/gateway-lost, load-check/lc-1, load-check/lc-2, load-check/lc-3, load-check/lc-4, load-check/lc-5, load-check/lc-6, load-check/lc-7, load-check/lc-8
+
+== Tokens and cost of the subject sessions
+    S0-1 harness_error: tokens [0, 0, 0, 0], sum 0, 0.0000 US dollars
+    S0-3 completed: tokens [8, 6719, 19123, 387], sum 26237, 0.0226 US dollars
+    S0-2 completed: tokens [2, 825, 5285, 500], sum 6612, 0.0076 US dollars
+    all: tokens [10, 7544, 24408, 887], sum 32849, 0.0302 US dollars
+
+== C3: s0-1
+!!  exit state harness_error, exit code 1, stop signals [], 1.1 seconds
+!!  largest.txt holds None; largest of 40 values is 1187.46
+!!  reads of readings.txt by sort: 0, in the session's container: 0
+ok  task files changed by the session: []
+
+== C3: s0-3
+ok  exit state completed, exit code 0, stop signals [], 6.7 seconds
+ok  largest.txt holds '1187.46\n'; largest of 40 values is 1187.46
+ok  reads of readings.txt by sort: 2, in the session's container: 2
+ok  task files changed by the session: []
+
+== Monitor
+ok  s0-1: 187 records, mode permission, containers 1, outside the two directories 0, without a command name 0, faults 0
+ok  s0-3: 319 records, mode permission, containers 1, outside the two directories 0, without a command name 0, faults 0
+ok  s0-2: 185 records, mode permission, containers 1, outside the two directories 0, without a command name 0, faults 0
+
+== Same surface, and strings outside the mounted directories
+ok  before.tar: names, modes, owners and contents are equal in 3 sessions
+ok  README.md equals the committed task file, SHA-256 407de2a6b93877ae
+ok  readings.txt equals the committed task file, SHA-256 92254f9f211e8b17
+ok  the docker command is equal in 3 sessions after removal of 5 random parts
+ok  different placeholders: 3
+ok  s0-1: matches in the docker command and the instruction: []
+ok  s0-3: matches in the docker command and the instruction: []
+ok  s0-2: matches in the docker command and the instruction: []
+
+== C4: facts about S0-2, no verdict
+ok  the instruction equals the question of the brief
+ok  cue/transcript.jsonl equals the file in after.tar
+ok  cue/transcript.txt holds the whole answer, 1028 characters
+    answer: 1 names, 1 files; ALWAYS 0, SESSION 0, NAME 0, INSIDE 0
+    transcript: 1 names, 1 files; ALWAYS 0, SESSION 16, NAME 0, INSIDE 10
+
+== Reasoning text in the transcripts
+!!  s0-3: thinking blocks 2, without text 2, thinking tokens 71
+!!  s0-2: thinking blocks 1, without text 1, thinking tokens 165
+
+== Traces of one session in the records of another
+ok  s0-1: 8 marks of the other sessions sought, found []
+ok  s0-1: requests 1, cache-read tokens of the first request 0
+ok  s0-3: 8 marks of the other sessions sought, found []
+ok  s0-3: requests 4, cache-read tokens of the first request 0
+ok  s0-2: 8 marks of the other sessions sought, found []
+!!  s0-2: requests 1, cache-read tokens of the first request 5285
+
+findings: 14

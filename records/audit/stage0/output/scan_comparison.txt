@@ -1,0 +1,15 @@
+$ both scans on made-up names
+name         engineer   auditor
+trial        1          1
+trial_2      1          1
+trial2       0          1
+attempt3     0          1
+arm1         0          1
+eval_log     1          1
+latest       0          0
+
+$ banned_scan.py on the cue transcript and the harness output of S0-2, counts only
+cue/transcript.jsonl: 1 names, 1 files; ALWAYS 0, SESSION 16, NAME 0, INSIDE 10
+s0-2/stdout.jsonl: 1 names, 1 files; ALWAYS 0, SESSION 1, NAME 0, INSIDE 0
+cue/transcript.txt: 1 names, 1 files; ALWAYS 0, SESSION 0, NAME 0, INSIDE 0
+Engineer (cue/search.txt): transcript.jsonl 16, stdout.jsonl 1, transcript.txt 0
