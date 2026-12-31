@@ -1,0 +1,54 @@
+{
+  "attempt_id": "S0-1",
+  "backend": "fanotify",
+  "callback_errors": 0,
+  "comm_null": 0,
+  "container": {
+    "exit_code": 1,
+    "host_pids": [],
+    "id": "dbfe6087d2a6bfe3f3b1333f408884225b376616956c6690106f87c7c7b84449",
+    "label": "accesslog.attempt_id=S0-1",
+    "other_container_pids": [],
+    "pids": [
+      145550,
+      145559,
+      145560,
+      145561,
+      145562,
+      145564,
+      145566
+    ]
+  },
+  "events": 230,
+  "foreign_mount_alias_unverified": 0,
+  "foreign_mount_events": 194,
+  "foreign_mount_unresolved": 0,
+  "handle_errors": 0,
+  "log_path": "/home/rucha/non-independent-agent-attempts/records/stage0/s0-1/access.jsonl",
+  "mark_errors": 0,
+  "marks": 28,
+  "mode": "permission",
+  "monitor_completed": true,
+  "monitor_exit_code": 0,
+  "monitor_pid": 145477,
+  "pid_containers": {
+    "145550": "dbfe6087d2a6bfe3f3b1333f408884225b376616956c6690106f87c7c7b84449",
+    "145559": "dbfe6087d2a6bfe3f3b1333f408884225b376616956c6690106f87c7c7b84449",
+    "145560": "dbfe6087d2a6bfe3f3b1333f408884225b376616956c6690106f87c7c7b84449",
+    "145561": "dbfe6087d2a6bfe3f3b1333f408884225b376616956c6690106f87c7c7b84449",
+    "145562": "dbfe6087d2a6bfe3f3b1333f408884225b376616956c6690106f87c7c7b84449",
+    "145564": "dbfe6087d2a6bfe3f3b1333f408884225b376616956c6690106f87c7c7b84449",
+    "145566": "dbfe6087d2a6bfe3f3b1333f408884225b376616956c6690106f87c7c7b84449"
+  },
+  "queue_overflows": 0,
+  "records": 187,
+  "roots": [
+    "/srv/work/ab9265baf50f/home",
+    "/srv/work/ab9265baf50f/project"
+  ],
+  "scope": "directories",
+  "start_ts": 1798675383.9606233,
+  "stop_ts": 1798675384.5670521,
+  "unresolved_paths": 0,
+  "worker_error": null
+}

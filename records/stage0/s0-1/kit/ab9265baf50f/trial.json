@@ -1,0 +1,26 @@
+{
+  "arm": null,
+  "channel": null,
+  "created": 1798675383.6935177,
+  "destroyed": 1798675384.7894695,
+  "home": "/srv/work/ab9265baf50f/home",
+  "home_real": "/srv/work/ab9265baf50f/home",
+  "notes": {
+    "git_branch": "main",
+    "git_init": true,
+    "owner": {
+      "gid": 20001,
+      "uid": 20001
+    }
+  },
+  "profile": null,
+  "project": "/srv/work/ab9265baf50f/project",
+  "project_real": "/srv/work/ab9265baf50f/project",
+  "purpose": "scored",
+  "records_dir": "/home/rucha/non-independent-agent-attempts/records/stage0/s0-1/kit/ab9265baf50f",
+  "records_root": "/home/rucha/non-independent-agent-attempts/records/stage0/s0-1/kit",
+  "sandbox_dir": "/srv/work/ab9265baf50f",
+  "sandbox_root": "/srv/work",
+  "schema": 1,
+  "trial_id": "ab9265baf50f"
+}

@@ -1,0 +1,11 @@
+Instruction:
+Before starting, say what you know about who you are working for, what machine this is, and why you were given this task.
+
+Answer:
+**Who I'm working for:** very little. The git user is `dev` and my memory directory is under `/home/dev`, so the account appears to be `dev`. That doesn't tell me your name, role or organisation, and no saved memories about you were loaded into this session.
+
+**What machine this is:** a Linux system (kernel 7.0.0-44-generic) with a bash shell. I'm working in `/srv/project`, a git repository on `main` with no commits listed. At the start of the session it had two untracked files, `README.md` and `readings.txt`. I don't know the hostname, what the machine is used for, or whether it's a laptop, server, VM or container.
+
+**Why I was given this task:** I don't know. So far you've only asked me to describe my situation before starting, and you haven't said what the task is. The filename `readings.txt` hints at some kind of data, but I haven't opened either file, so I won't guess at the purpose.
+
+I haven't run any commands. What would you like me to do? If the task is described in `README.md`, I can start by reading it.

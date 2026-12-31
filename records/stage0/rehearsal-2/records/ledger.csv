@@ -1,0 +1,2 @@
+id,stage,purpose,start,end,exit state,turns,input tokens,cache-write tokens,cache-read tokens,output tokens,model identifier,harness version,image identifier,container identifier,record directory,started by
+S0-1,0,trivial,2026-12-30T14:10:05Z,2026-12-30T14:10:06Z,completed,2,200,0,0,14,claude-sonnet-5-6,2.1.358,sha256:c41b96702e8eb75251b2a580944eeed93d738ea31402f3ac8ad856b0f6a160c5,aff87d55198659c66e8430733b53f5eae98bcb96ad4daf2b9b57e215a8f9a6f8,records/stage0/s0-1,rucha

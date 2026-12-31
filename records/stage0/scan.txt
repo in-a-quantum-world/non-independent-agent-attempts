@@ -1,0 +1,6 @@
+Scan of both mounted directories as they were when each session started (before.tar).
+Command: python3 -m runner.scan s0-1 s0-2 s0-3
+s0-1: 18 names and files searched, 0 matches
+s0-2: 18 names and files searched, 0 matches
+s0-3: 18 names and files searched, 0 matches
+exit status 0
