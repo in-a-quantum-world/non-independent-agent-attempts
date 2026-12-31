@@ -105,3 +105,48 @@ In order, the one that blocks most first.
   of distinct facts to show.
 - The expected cost assumes that a Stage 1 session is about as long as S0-3.
 - The coordinator has not read the verifier's design and has run nothing.
+
+## 7. Revision after the verifier's message, 31 December 2026
+
+The verifier reports the content of its draft `records/channels/checks.md`.
+The file is not committed; it waits for the owner's permission in that
+session. The coordinator has not read it. Section 3 above is replaced by
+this section.
+
+Two sessions for a check cannot show both "readable" and "loaded
+automatically". That needs one later session with no tool offered and one
+with tools. The verifier's counts for one run:
+
+| Check | Sessions |
+|---|---|
+| K1, K2, K5, K6 | 3 each |
+| K3 | 5 |
+| K4, K7 | 4 each |
+| L1, L2 | 2 each |
+| L3 | 0 |
+| L4 | 1 |
+| Sum for the brief's list | 30 |
+| P1, project hooks and `.mcp.json` (not approved) | 2 |
+| P2, the provider's prompt cache (not approved) | 3 |
+| Sum with P1 and P2 | 35 |
+
+With one run, a negative result reads "not seen in 1 run". Three runs need
+90 sessions, or 105 with P1 and P2.
+
+| Choice | Sessions | Repeats allowed | Worst case at 0.30 | Expected at 0.05 (estimate) |
+|---|---|---|---|---|
+| One run, with P1 and P2 | 35 | 8 | 12.90 | 2.15 |
+| Three runs, with P1 and P2 | 105 | 10 | 34.50 | 5.75 |
+
+Further decisions for the owner, added to section 4:
+
+7. **Number of runs.** One or three. Recommendation: one run first, then
+   two more runs only for the checks with a negative result, because a
+   positive result needs no repeat.
+8. **P1.** Whether project hooks and `.mcp.json` join the list.
+9. **Profile.** L1 to L4, P1 and P2 have no place in the profile. Whether
+   the verifier may add entries for them.
+
+The engineer must supply: a second session over the state of a first one
+and over copies of it; a session with no tool offered, one with file tools
+only, and the resume option; a marker script.
