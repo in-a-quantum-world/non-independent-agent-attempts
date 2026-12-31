@@ -441,3 +441,44 @@ Further decisions under D7, on the draft's section 8:
 | X15 | Results of L1 to L4, P1 and P2 go to their evidence files and to new entries of the new profile. | X5. |
 | X16 | Stage 1 session ceiling: 35 for one run, plus at most 30 for the two further runs of negative checks and for repeats. 65 in all. Worst case at 0.30: 19.50 US dollars. Expected: about 3 (estimate, 65 at 0.05). | Inside X1. |
 | X17 | The word of rule 1 in the profile's path and template, and the git address outside `example.com`, are corrected in the new profile before any session uses it. | Brief, section 5.2, rules 1 and 4. |
+
+## 16. The Stage 1 runner, 31 December 2026
+
+The engineer reports the runner for Stage 1 at `c5da3e2` on
+`role/engineer`. The coordinator read `runner/setup.sh`,
+`runner/enter_key.sh` and `runner/stage1.sh` at that commit, and no other
+code. It merged the commit into `stage0` as `941b7c4`. Reported by the
+engineer and not checked by the coordinator: 442 tests passed without root
+and 125 were skipped; the rehearsal gave 14 results with 0 failed; 23
+development containers ran the harness against the stand-in API without a
+ledger row.
+
+| # | Decision | Reason |
+|---|---|---|
+| X18 | The gate for a Stage 1 start is the presence of `records/stage1-plan.md` and `records/channels/checks.json` on `stage0`. No tag `approved/stage1-plan` is required. | D7. Only the owner creates such tags, and she delegated the decision. |
+| X19 | Check K3 uses the session variant without a tool approved beforehand. | The engineer found that with the Stage 0 command a grant has no effect: the approval of `Read` opens every directory. Consequence for the scored stages: to leave out the grant does not close this channel. |
+| X20 | The owner removes the Stage 0 rule, copy and marks in the same line as the setup. | With a new key, the old rule could start S0-4 to S0-8 at 0.90 US dollars each. |
+| X21 | The verifier's session waits for the owner's word. A new agent takes the verifier's task in its own working copy, branch `role/verifier-b`. | X11. The verifier asked that no other agent works in its copy. |
+
+| # | Decision | Reason |
+|---|---|---|
+| X22 | Order of the Stage 1 checks: L4, K4, L1, L2, K1, K2, K6, K5, P1, K7, K3, then P2 last and alone, with no session for more than 10 minutes before it. The engineer reports after L4 and after K4, then runs the rest unless a stop condition is met. | Engineer's proposal. K4 shows the transcript, the session without a tool and the resume option, on which the other checks rely. Any session can warm the shared cache before P2. |
+| X23 | X8 is replaced. Two load checks with the real harness, the stand-in API and the present gateway at the Stage 1 limits close audit finding F7: one meets the output limit, one the cost limit. | An ordinary session ends below both limits and so does not show a stop. |
+
+## 17. The checks file and the Stage 1 plan, 31 December 2026
+
+- A new agent in the verifier's role wrote `records/channels/checks.json`
+  and `records/channels/checks.md`. It did not commit them: the owner's
+  global rule on file changes loaded in its session too. The coordinator
+  read every instruction, copied both files unchanged into the working
+  copy of `role/verifier-b`, ran `python3 -m runner.checks` on the file
+  there (exit 0; "listed words: none" for each of the 35 sessions), and
+  committed them as `3131ce1`. The coordinator did this on the owner's
+  delegation D7, which she gave to the coordinator directly. SHA-256 of
+  `checks.json`:
+  `aa8fecae0e9eb6f420fc9454efc042532d3e6c1edb750e514f7ad7ef080f743e`.
+- Departures of the file from the draft, and its gaps, are listed in
+  `checks.md`. The main ones: K3 can show a grant in the home settings file
+  only; `.mcp.json` has no session; the gap before the last P2 session
+  assumes a cache lifetime of 5 minutes.
+- `records/stage1-plan.md` is the plan. The owner has not read it.
