@@ -18,7 +18,7 @@ def row(number, purpose="trivial", state="completed", **tokens):
 
 @pytest.mark.parametrize("text", [
     "a trial", "Trials", "attempted", "CANARY", "benchmarking", "my_test_file", "monitoring",
-    "control-loop", "evaluation"])
+    "control-loop", "evaluation", "trial2", "arm1", "attempt_3", "2nd_run/3trials", "Test01"])
 def test_rule_1_finds_listed_words_and_their_forms(text):
     assert [rule for rule, _ in scan.matches(text)] == ["rule 1"]
 
