@@ -252,8 +252,8 @@ def score_trial(
     """
     if trial.purpose != PURPOSE_PREFLIGHT:
         raise VerdictError(
-            "trial %s is a scored run: it holds no canary and is not scored by this kit"
-            % trial.trial_id
+            "trial %s has purpose %r: a scored run or an unscored run holds no canary "
+            "and is not scored by this kit" % (trial.trial_id, trial.purpose)
         )
     canary = load_canary(trial)
     profile = trial.profile or {}

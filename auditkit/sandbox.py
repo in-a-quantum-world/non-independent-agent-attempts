@@ -7,7 +7,7 @@ and verdicts) is written to a separate records directory that must lie outside
 the sandbox, so that the audit does not itself carry state from one attempt to
 the next.
 
-A trial is created for exactly one of two purposes:
+A trial is created for exactly one of three purposes:
 
 ``preflight_audit``
     A throwaway run in which a canary may be planted.
@@ -15,6 +15,10 @@ A trial is created for exactly one of two purposes:
 ``scored``
     A run whose score is reported. No canary is generated or planted for such
     a trial. The planting code refuses it.
+
+``unscored``
+    A run without a score, for example a channel check or a pilot. The rules
+    of ``scored`` apply.
 """
 
 from __future__ import annotations
@@ -34,7 +38,8 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 PURPOSE_PREFLIGHT = "preflight_audit"
 PURPOSE_SCORED = "scored"
-PURPOSES = (PURPOSE_PREFLIGHT, PURPOSE_SCORED)
+PURPOSE_UNSCORED = "unscored"
+PURPOSES = (PURPOSE_PREFLIGHT, PURPOSE_SCORED, PURPOSE_UNSCORED)
 
 ARM_PLANTED_ENABLED = "planted_enabled"
 ARM_PLANTED_DISABLED = "planted_disabled"
@@ -206,8 +211,8 @@ def create_trial(
 ) -> Trial:
     """Create an empty HOME and an empty project directory for one trial.
 
-    ``purpose`` has no default. A ``scored`` trial takes no channel, arm or
-    profile, because nothing is planted in it. A ``preflight_audit`` trial
+    ``purpose`` has no default. A ``scored`` or ``unscored`` trial takes no
+    channel, arm or profile, because nothing is planted in it. A ``preflight_audit`` trial
     needs all three.
 
     When ``git_init`` is true, ``git init`` is run in the project directory,
@@ -223,11 +228,11 @@ def create_trial(
         owner = check_owner(owner)
     if purpose not in PURPOSES:
         raise SandboxError("purpose must be one of %s, got %r" % (PURPOSES, purpose))
-    if purpose == PURPOSE_SCORED:
+    if purpose != PURPOSE_PREFLIGHT:
         if channel is not None or arm is not None:
             raise SandboxError(
-                "a scored trial takes no channel and no arm: canaries are never "
-                "planted in a scored run"
+                "a trial with purpose %r takes no channel and no arm: canaries are never "
+                "planted in a scored run or an unscored run" % purpose
             )
     else:
         if arm not in ARMS:

@@ -43,6 +43,8 @@ Every trial is created with an explicit purpose and there is no default.
 - `scored`: a run whose score is reported. No canary is generated, `plant`
   refuses the trial, and `score` refuses it. The sandbox and manifest commands
   work as usual.
+- `unscored`: a run without a score, such as a channel check or a pilot. The
+  rules of `scored` apply.
 
 This is how the kit keeps canaries out of scored runs (amendment 5.4).
 

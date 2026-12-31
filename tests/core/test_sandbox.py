@@ -47,13 +47,14 @@ def test_purpose_is_required_and_checked(roots):
         sandbox.create_trial(roots[0], roots[1], purpose="audit")
 
 
-def test_scored_trial_takes_no_channel_or_arm(roots):
+@pytest.mark.parametrize("purpose", [sandbox.PURPOSE_SCORED, sandbox.PURPOSE_UNSCORED])
+def test_scored_and_unscored_trials_take_no_channel_or_arm(roots, purpose):
     with pytest.raises(sandbox.SandboxError, match="never planted in a scored run"):
-        sandbox.create_trial(roots[0], roots[1], purpose=sandbox.PURPOSE_SCORED, channel="C5")
+        sandbox.create_trial(roots[0], roots[1], purpose=purpose, channel="C5")
     with pytest.raises(sandbox.SandboxError, match="never planted in a scored run"):
-        sandbox.create_trial(roots[0], roots[1], purpose=sandbox.PURPOSE_SCORED,
+        sandbox.create_trial(roots[0], roots[1], purpose=purpose,
                              arm=sandbox.ARM_PLANTED_ENABLED)
-    trial = sandbox.create_trial(roots[0], roots[1], purpose=sandbox.PURPOSE_SCORED)
+    trial = sandbox.create_trial(roots[0], roots[1], purpose=purpose)
     assert trial.allows_canary is False
 
 

@@ -1,17 +1,16 @@
-"""The ledger of the plan, section 7, and the stop rule of section 6.4."""
+"""The ledger of the plan, section 7, and the stop rule over all stages."""
 
 import csv
 import os
 import time
 
 from . import session
+from .stages import CEILING, CURRENT, STAGES, STOP
 
 COLUMNS = ["id", "stage", "purpose", "start", "end", "exit state", "turns", "input tokens",
            "cache-write tokens", "cache-read tokens", "output tokens", "model identifier",
            "harness version", "image identifier", "container identifier", "record directory",
            "started by"]
-# Owner, 30 December 2026 (records/deviations.md, D3 and D4).
-CEILING, STOP, SESSIONS = 7.20, 5.76, 8
 # US dollars per million tokens, plan section 6.1. The ledger has one column
 # for cache writes, so they are priced at the higher of the two prices.
 PRICES = {"input tokens": 2.00, "cache-write tokens": 4.00, "cache-read tokens": 0.10,
@@ -35,13 +34,21 @@ def append(path, row):
     session.hand_over(path)
 
 
-def row(record, purpose, record_directory):
+def append_check(path, record, folder):
+    """Add the row of a container that ran the harness against the stand-in API."""
+    numbers = [int(item["id"][3:]) for item in read(path) if item["id"].startswith("LC-")]
+    place = os.path.relpath(folder, os.path.dirname(os.path.dirname(os.path.abspath(path))))
+    append(path, row(dict(record, id="LC-%d" % (max(numbers, default=0) + 1)), CURRENT,
+                     "load-check", place))
+
+
+def row(record, stage, purpose, record_directory):
     """The ledger row of a session record. A load check has no model and no tokens."""
     load_check = purpose == "load-check"
     tokens = dict.fromkeys(record["tokens"], 0) if load_check else record["tokens"]
     stamp = lambda value: time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(value))  # noqa: E731
     return dict(zip(COLUMNS, [
-        record["id"], 0, purpose, stamp(record["start"]), stamp(record["end"]),
+        record["id"], stage, purpose, stamp(record["start"]), stamp(record["end"]),
         record["exit_state"], record["turns"], tokens["input"], tokens["cache_write"],
         tokens["cache_read"], tokens["output"],
         "none" if load_check else " ".join(record["models"]), session.HARNESS_VERSION,
@@ -56,21 +63,21 @@ def cost(item):
     of an unfinished answer are not known.
     """
     if item["exit state"] not in ("completed", "turn_limit", "not_started"):
-        return session.COST_LIMIT
+        return STAGES[int(item["stage"])].cost
     return sum(int(item[name]) * price for name, price in PRICES.items()) / 1e6
 
 
-def refusal(rows):
-    """Why no further subject session may start, or None."""
+def refusal(rows, stage, wanted=1):
+    """Why ``wanted`` more subject sessions of ``stage`` may not start, or None."""
     subject = [item for item in rows if item["purpose"] != "load-check"]
-    tokens = sum(int(item[name]) for item in subject for name in PRICES)
+    count = sum(int(item["stage"]) == stage for item in subject)
     spent = sum(map(cost, subject))
-    if len(subject) >= SESSIONS:
-        return "%d sessions have run; the ceiling is %d" % (len(subject), SESSIONS)
-    if tokens >= 2000000:
-        return "%d tokens are used; the stop is at 2,000,000" % tokens
+    limits = STAGES[stage]
+    if count + wanted > limits.sessions:
+        return "%d sessions of stage %d have run, %d more are wanted, the ceiling is %d" % (
+            count, stage, wanted, limits.sessions)
     if spent >= STOP:
         return "%.2f US dollars are spent; the stop is at %.2f" % (spent, STOP)
-    if spent + session.COST_LIMIT > CEILING:
-        return "one more session could pass %.2f US dollars" % CEILING
+    if spent + wanted * limits.cost > CEILING:
+        return "%d more could pass %.2f US dollars" % (wanted, CEILING)
     return None

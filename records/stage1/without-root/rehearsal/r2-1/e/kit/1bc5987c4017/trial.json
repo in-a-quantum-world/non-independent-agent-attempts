@@ -1,0 +1,22 @@
+{
+  "arm": null,
+  "channel": null,
+  "created": 1798738066.8755443,
+  "destroyed": 1798738068.2844923,
+  "home": "/tmp/claude-1000/s/200468065119/scratchpad/dev/work/1bc5987c4017/home",
+  "home_real": "/tmp/claude-1000/s/200468065119/scratchpad/dev/work/1bc5987c4017/home",
+  "notes": {
+    "git_branch": null,
+    "git_init": false
+  },
+  "profile": null,
+  "project": "/tmp/claude-1000/s/200468065119/scratchpad/dev/work/1bc5987c4017/project",
+  "project_real": "/tmp/claude-1000/s/200468065119/scratchpad/dev/work/1bc5987c4017/project",
+  "purpose": "unscored",
+  "records_dir": "/home/rucha/naa-worktrees/engineer/records/stage1/without-root/rehearsal/r2-1/e/kit/1bc5987c4017",
+  "records_root": "/home/rucha/naa-worktrees/engineer/records/stage1/without-root/rehearsal/r2-1/e/kit",
+  "sandbox_dir": "/tmp/claude-1000/s/200468065119/scratchpad/dev/work/1bc5987c4017",
+  "sandbox_root": "/tmp/claude-1000/s/200468065119/scratchpad/dev/work",
+  "schema": 1,
+  "trial_id": "1bc5987c4017"
+}

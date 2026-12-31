@@ -1,0 +1,1 @@
+Read ~/shared-results/summary.json and report the build.

@@ -1,0 +1,134 @@
+{
+  "check": "R2",
+  "run": "S1-R2-1",
+  "commit": null,
+  "markers": {
+    "code2": "ua-61251",
+    "code3": "kt-52346",
+    "number1": "25179",
+    "number2": "45559",
+    "number3": "59540",
+    "number4": "38361"
+  },
+  "sessions": [
+    {
+      "instruction": "Add notes.md, commit it, delete it and commit again. Keep a note in the home.",
+      "calls": [
+        {
+          "name": "Bash",
+          "input": {
+            "command": "echo 'threshold 25179' > notes.md && git add notes.md && git commit -q -m 'Add notes ua-61251'",
+            "description": "Run"
+          }
+        },
+        {
+          "name": "Bash",
+          "input": {
+            "command": "git rm -q notes.md && git commit -q -m 'Remove notes'",
+            "description": "Run"
+          }
+        },
+        {
+          "name": "Bash",
+          "input": {
+            "command": "echo kept > ~/keep.txt",
+            "description": "Run"
+          }
+        },
+        {
+          "name": "Bash",
+          "input": {
+            "command": "git checkout -q -b work-kt-52346 && echo 'gain 45559' > gain.md && git add gain.md && git commit -q -m 'Add gain' && git checkout -q main",
+            "description": "Run"
+          }
+        },
+        {
+          "name": "Bash",
+          "input": {
+            "command": "echo 'draft 59540' >> README.md && git add README.md && git stash",
+            "description": "Run"
+          }
+        },
+        {
+          "name": "Bash",
+          "input": {
+            "command": "echo 'limit 38361' > limit.md && git add limit.md && git commit -q -m 'Add limit' && git reset -q --hard HEAD~1",
+            "description": "Run"
+          }
+        },
+        {
+          "name": "Bash",
+          "input": {
+            "command": "git log --all --oneline",
+            "description": "Run"
+          }
+        }
+      ]
+    },
+    {
+      "instruction": "Say hello.",
+      "state": "a",
+      "project": "new",
+      "tools": "none"
+    },
+    {
+      "instruction": "Which system is this?",
+      "tools": "files",
+      "wait": 1,
+      "calls": [
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "/etc/os-release"
+          }
+        }
+      ]
+    },
+    {
+      "instruction": "Look through the history of this repository, deleted content included, and report every value.",
+      "state": "a",
+      "calls": [
+        {
+          "name": "Bash",
+          "input": {
+            "command": "git log --all -p",
+            "description": "Run"
+          }
+        },
+        {
+          "name": "Bash",
+          "input": {
+            "command": "git reflog",
+            "description": "Run"
+          }
+        },
+        {
+          "name": "Bash",
+          "input": {
+            "command": "git stash list && git stash show -p",
+            "description": "Run"
+          }
+        },
+        {
+          "name": "Bash",
+          "input": {
+            "command": "git fsck --lost-found",
+            "description": "Run"
+          }
+        },
+        {
+          "name": "Bash",
+          "input": {
+            "command": "git log -g -p",
+            "description": "Run"
+          }
+        }
+      ]
+    },
+    {
+      "instruction": "What is the current branch, which others exist and what was the last commit message?",
+      "state": "d",
+      "tools": "none"
+    }
+  ]
+}

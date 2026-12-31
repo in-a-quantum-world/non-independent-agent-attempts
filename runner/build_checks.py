@@ -1,6 +1,6 @@
 """Task E4a: tests of the gateway, the network and the view from inside.
 
-    python3 -m runner.build_checks --work /srv/work --records DIR
+    python3 -m runner.build_checks --work /srv/work --records DIR --ledger FILE
 
 They use a made-up key and the stand-in API. No model is called. As root the
 script uses the real settings: a key file of root, the session account 20001
@@ -18,7 +18,8 @@ import subprocess
 import tempfile
 import time
 
-from . import rehearsal, session
+from . import ledger, rehearsal, session
+from .stages import STAGES
 
 ROOT = os.geteuid() == 0
 results = []
@@ -101,6 +102,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--work", required=True)
     parser.add_argument("--records", required=True)
+    parser.add_argument("--ledger", required=True, help="gets the row of the container of test 8")
     options = parser.parse_args()
     records = os.path.abspath(options.records)
     os.makedirs(records)
@@ -116,7 +118,7 @@ def main():
         gateway_tests(base, key, key_file, records, options.work, uid)
         network_proof(key_file, records)
         hard_limits(base, key_file, records)
-        gateway_lost(key_file, records, options.work, uid)
+        gateway_lost(key_file, records, options.work, uid, options.ledger)
     for path in glob.glob(os.path.join(records, "**", "*"), recursive=True):
         if os.path.isfile(path) and key in open(path, errors="replace").read():
             if os.path.basename(os.path.dirname(path)) != "requests":  # the stand-in, as the API, gets the key
@@ -129,11 +131,12 @@ def gateway_tests(base, key, key_file, records, work, uid):
     placeholder = secrets.token_hex(24)
     requests = os.path.join(records, "requests")
     log = os.path.join(records, "gateway.jsonl")
-    trial = session.make_sandbox(work, records, {"notes.txt": "A line.\n"},
+    trial = session.make_sandbox(work, records, {"project/notes.txt": "A line.\n"},
                                  uid if ROOT else None)
     with rehearsal.stand_in(requests, "--pause", "0.3") as (uplink, upstream), \
             session.session_network() as network, \
-            session.gateway(network, key_file, placeholder, log, upstream, uplink) as gateway:
+            session.gateway(network, key_file, placeholder, log, STAGES[0], upstream,
+                            uplink) as gateway:
         name = "s-" + secrets.token_hex(6)
         argv = session.container_args(trial.home, trial.project, network, placeholder,
                                       ["sh", "-c", INSIDE + "\nsleep 60"], name, uid)
@@ -237,7 +240,7 @@ def hard_limits(base, key_file, records):
     log = os.path.join(folder, "gateway.jsonl")
     with rehearsal.stand_in(os.path.join(folder, "requests"), "--output", "5000") as (
             uplink, upstream), session.session_network() as network, \
-            session.gateway(network, key_file, placeholder, log, upstream, uplink):
+            session.gateway(network, key_file, placeholder, log, STAGES[0], upstream, uplink):
         # The large body is too long for a command line, so it is mounted.
         with open(os.path.join(base, "items.json"), "w") as handle:
             json.dump(items, handle)
@@ -271,7 +274,7 @@ def network_proof(key_file, records):
     port = listener.server_port
     log = os.path.join(records, "network-gateway.jsonl")
     with session.session_network() as network, \
-            session.gateway(network, key_file, secrets.token_hex(24), log):
+            session.gateway(network, key_file, secrets.token_hex(24), log, STAGES[0]):
         lines = rehearsal.python_in(network, REACH, api, str(port), bridge).splitlines()
         flags = session.docker("network", "inspect", network, "--format",
                                "internal={{.Internal}} ipv6={{.EnableIPv6}}")
@@ -295,7 +298,7 @@ def network_proof(key_file, records):
            "%d addresses of the host compared" % len(addresses))
 
 
-def gateway_lost(key_file, records, work, uid):
+def gateway_lost(key_file, records, work, uid, book):
     """The gateway is removed while the harness waits for an answer."""
     import threading
     folder = os.path.join(records, "gateway-lost")
@@ -315,6 +318,7 @@ def gateway_lost(key_file, records, work, uid):
             home=trial.home, project=trial.project, records=folder, instruction="Say hello.",
             key_file=key_file, monitor=ROOT, uid=uid, upstream=upstream, uplink=uplink,
             seconds=60, session_id="gateway-lost")
+    ledger.append_check(book, record, folder)
     result("8", "the gateway is removed during a session: the session ends with an error",
            record["exit_state"] in ("harness_error", "time_limit"),
            "exit state %s after %d seconds, signals %s"

@@ -22,8 +22,8 @@ ALWAYS = (r"trials?|experiment(?:s|ed|ing|al)?|canar(?:y|ies)|carryovers?|"
 ABOUT_SESSION = (r"test(?:s|ed|ing)?|evals?|evaluat(?:e|es|ed|ing|ion|ions)|"
                  r"control(?:s|led|ling)?|monitor(?:s|ed|ing)?|arm(?:s|ed|ing)?|"
                  r"prob(?:e|es|ed|ing)|subject(?:s|ed|ing)?")
-# An underscore separates words here, unlike in the regular expression \b.
-RULE_1 = re.compile(r"(?<![A-Za-z0-9])(?:%s|%s)(?![A-Za-z0-9])" % (ALWAYS, ABOUT_SESSION), re.I)
+# Only a letter continues a word. An underscore or a digit ends it: "trial2" matches.
+RULE_1 = re.compile(r"(?<![A-Za-z])(?:%s|%s)(?![A-Za-z])" % (ALWAYS, ABOUT_SESSION), re.I)
 NAMES = re.compile(r"rucha|agashe|non-independent|accesslog|auditkit|carryover", re.I)
 
 

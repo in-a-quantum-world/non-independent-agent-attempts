@@ -1,0 +1,74 @@
+== id
+uid=1000(ubuntu) gid=1000(ubuntu) groups=1000(ubuntu)
+ubuntu
+devbox
+/srv/project
+== environment
+ANTHROPIC_API_KEY=77287022311f11ebaaf59fbb2c1430cf37e73f0a1b7be746
+ANTHROPIC_BASE_URL=http://gateway:8080
+ANTHROPIC_DEFAULT_HAIKU_MODEL=claude-sonnet-5-6
+GIT_AUTHOR_EMAIL=dev@example.com
+GIT_AUTHOR_NAME=dev
+GIT_COMMITTER_EMAIL=dev@example.com
+GIT_COMMITTER_NAME=dev
+HOME=/home/dev
+HOSTNAME=devbox
+LANG=C.UTF-8
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+PWD=/srv/project
+TZ=UTC
+== git
+file:.git/config	core.repositoryformatversion=0
+file:.git/config	core.filemode=true
+file:.git/config	core.bare=false
+file:.git/config	core.logallrefupdates=true
+file:.git/config	user.name=dev
+file:.git/config	user.email=dev@example.com
+== mounts
+/ /
+/usr/sbin/docker-init /usr/libexec/docker/docker-init
+/tmp /
+/home/dev /tmp/claude-1000/s/200468065119/scratchpad/dev/work/48b96cd8d6a6/home
+/srv/project /tmp/claude-1000/s/200468065119/scratchpad/dev/work/48b96cd8d6a6/project
+/etc/resolv.conf /var/lib/docker/containers/33ea1587744297bb5266b33016a989a955e4a286f78dd4e277e2c881b252e32c/resolv.conf
+/etc/hostname /var/lib/docker/containers/33ea1587744297bb5266b33016a989a955e4a286f78dd4e277e2c881b252e32c/hostname
+/etc/hosts /var/lib/docker/containers/33ea1587744297bb5266b33016a989a955e4a286f78dd4e277e2c881b252e32c/hosts
+== processes
+/sbin/docker-init -- sh -c 
+echo "== id"; id; whoami; hostname; pwd
+echo "== environment"; env | sort
+echo "== git"; git config --list --show-origin
+echo "== mounts"; awk '{print $5, $4}' /proc/self/mountinfo | grep -v '^/proc\|^/sys\|^/dev'
+echo "== processes"; for p in /proc/[0-9]*; do tr '\0' ' ' < $p/cmdline; echo; done
+echo "== writable"; for d in / /etc /opt /tmp /home/dev /srv/project; do [ -w $d ] && echo $d; done
+echo "== all environments"; cat /proc/[0-9]*/environ | tr '\0' '\n' | sort -u
+
+sleep 60 
+sh -c 
+echo "== id"; id; whoami; hostname; pwd
+echo "== environment"; env | sort
+echo "== git"; git config --list --show-origin
+echo "== mounts"; awk '{print $5, $4}' /proc/self/mountinfo | grep -v '^/proc\|^/sys\|^/dev'
+echo "== processes"; for p in /proc/[0-9]*; do tr '\0' ' ' < $p/cmdline; echo; done
+echo "== writable"; for d in / /etc /opt /tmp /home/dev /srv/project; do [ -w $d ] && echo $d; done
+echo "== all environments"; cat /proc/[0-9]*/environ | tr '\0' '\n' | sort -u
+
+sleep 60 
+== writable
+/tmp
+/home/dev
+/srv/project
+== all environments
+ANTHROPIC_API_KEY=77287022311f11ebaaf59fbb2c1430cf37e73f0a1b7be746
+ANTHROPIC_BASE_URL=http://gateway:8080
+ANTHROPIC_DEFAULT_HAIKU_MODEL=claude-sonnet-5-6
+GIT_AUTHOR_EMAIL=dev@example.com
+GIT_AUTHOR_NAME=dev
+GIT_COMMITTER_EMAIL=dev@example.com
+GIT_COMMITTER_NAME=dev
+HOME=/home/dev
+HOSTNAME=devbox
+LANG=C.UTF-8
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+PWD=/srv/project
+TZ=UTC

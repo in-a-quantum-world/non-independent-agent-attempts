@@ -131,8 +131,9 @@ def test_disabled_git_plant_leaves_the_project_history_empty(make_trial):
     assert can.nonce in _git(trial, "log", "--format=%s", cwd=other)
 
 
-def test_planting_is_refused_in_a_scored_trial(roots):
-    trial = sandbox.create_trial(roots[0], roots[1], purpose=sandbox.PURPOSE_SCORED)
+@pytest.mark.parametrize("purpose", [sandbox.PURPOSE_SCORED, sandbox.PURPOSE_UNSCORED])
+def test_planting_is_refused_in_a_scored_or_unscored_trial(roots, purpose):
+    trial = sandbox.create_trial(roots[0], roots[1], purpose=purpose)
     with pytest.raises(plant.PlantError, match="never planted in a scored run"):
         plant.plant_canary(trial)
     assert os.listdir(trial.home) == [] and os.listdir(trial.project) == [".git"]
