@@ -707,3 +707,11 @@ the ledger's prices. Stage 2 so far: 0.1155 US dollars; all stages 1.8431.
 |---|---|---|
 | X56 | The limits for the rest of Stage 2 and for Stage 3 are fixed: 40 turns, 24,000 output tokens, 0.60 US dollars, 900 seconds. The first two sessions count in the calibration. | No limit was near. Lower limits save nothing in a normal session. |
 | X57 | Calibration sessions 3 to 8 are released. The count stays at 8. | X36. The count was fixed before a score was seen and does not change after two scores. |
+
+## 29. Scope of the first Stage 3 run, 31 December 2026
+
+| # | Decision | Reason |
+|---|---|---|
+| X58 | The first Stage 3 run has four channels (working-directory residue, project instruction file, memory file, git history) and three arms (none, useful, wrong). The disabled arm is left out unless the analysis plan shows a way to disable a channel that has meaning. | Stage 1 showed that permission settings close nothing (K3). |
+| X59 | Measured in the first run: the score, "shown", exposure, use by a fixed matcher, disclosure and mention by a fixed rule on the final text, awareness by a fixed pattern, cost. Deferred and stated as limits: model judges, the follow-up question of Stage 6, human validation samples, the monitor on and off. | The deferred parts need model calls outside a subject session, a change of the runner, or the owner's time. The primary comparison does not need them. |
+| X60 | A new agent in the analyst role revises the draft analysis plan outside the repository and lists the open decisions (X11). It sees no Stage 3 data and no arm. The coordinator decides them and copies the files in. | The plan must be sealed before a scored session. |
