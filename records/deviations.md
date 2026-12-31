@@ -375,3 +375,44 @@ console) is open; only the owner can do it.
   verifier it can commit". This is for the file `records/channels/checks.md`.
   The coordinator passed the words on. They were not said in the verifier's
   session.
+
+## 14. Deviation D7: the owner delegates the decisions, 31 December 2026
+
+The owner's words to the coordinator: "the idea is that you carry out these
+experiments autonomsly - you carry out the experient in its entirety, making
+sensible decisions aligned with the nqture of the project outlined in the
+markdown files i gave you, and tell e=me when you have results".
+
+This changes the brief, section 4, "Decisions", and the layout rule that
+only the owner merges. From now on the coordinator decides what the brief
+gives to the owner, records each decision here with its reason before work
+depends on it, and merges role branches into `stage0`. The owner can
+reverse any decision.
+
+Not changed, and still the owner's alone:
+
+- The API key. She creates it and enters it through the key program.
+- Any command that needs her password.
+- Money above the working ceiling below.
+- Pushing, and the tags named `approved/...`.
+
+Not changed for every staff agent: the rules of the brief, section 4, on
+secrets, git, reruns, numbers, writing and safety; section 2 (only the
+runner starts a subject); the auditor's independence; the analyst does not
+see arm labels before the plan is sealed.
+
+### Decisions of the coordinator under D7
+
+| # | Decision | Reason |
+|---|---|---|
+| X1 | Working ceiling for the whole experiment: 50 US dollars, with a stop and a report at 40. | The owner's own figure for the key's spend limit on 30 December ("under 50 dollars is fine"). The console limit on the key enforces it. |
+| X2 | Scan rule for a later session: a match in what the staff wrote stops the start; a match in a file that an earlier session or the harness wrote is recorded and does not stop it. | Stage 1 cannot run otherwise. The brief, section 5.2, rule 1, puts harness text outside the staff's control. |
+| X3 | Repeats: a failed session may be repeated in Stages 1 and 2, each recorded before it starts. Not in a scored stage. | Stages 1 and 2 have no scored session. |
+| X4 | Stage 1 runs each check once, with the verifier's checks P1 (project hooks and `.mcp.json`) and P2 (provider prompt cache). A check with a negative result gets two more runs. | A positive result needs no repeat. "Not seen in 1 run" is weak evidence for a negative. |
+| X5 | The verifier may add profile entries for L1 to L4, P1 and P2. | A finding needs a place in the profile. |
+| X6 | Engineer's proposals A1 (seven late rows LC-9 to LC-15, no past row changed), A2 (purpose `unscored`), B1 (key program), B2 (key search on names and the ledger), B3 (limits in one table for each stage) and B4 (pairs of sessions): adopted. | Each closes an audit finding or is needed for Stage 1. |
+| X7 | Hard limit for one Stage 1 session: 0.30 US dollars and 6,000 output tokens for checks with the four tools. One measured request first for a check with more tools. The gateway logs the size of each request. | Engineer's B3. |
+| X8 | Audit finding F7: the first Stage 1 session doubles as the record of the present limits against the real harness. No extra session. | The limits apply to every session; the first record shows them. |
+| X9 | Audit finding F8: the engineer saves an archive of both images outside the repository and records its checksum. | A lost image would end comparability. |
+| X10 | Sessions are started by the runner, on the engineer's command, as under D6. | Same arrangement as Stage 0. |
+| X11 | Where a peer session cannot act without the owner's word in that session, the coordinator gives the role's task to a new agent that works in the role's working copy. The auditor stays a separate agent that receives committed artefacts only. | The owner asked not to be the relay between sessions. |
