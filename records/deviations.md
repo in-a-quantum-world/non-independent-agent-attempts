@@ -649,3 +649,21 @@ it), root's marks, images, networks, the provider's usage record.
 | X50 | Findings G1 to G4 are conditions of the Stage 3 plan: a session without tools on the new image shows whether text inside `MEMORY.md` is loaded; L3 is checked on the new image; the profile entries for C3 and C5 state what is loaded (names) and what is not (content); no read is attributed by process name alone. | The audit asks for them before Stage 3. |
 | X51 | The total of 1.7276 US dollars includes 0.90 as the ledger's charge for the Stage 0 session that was cut off. Tokens alone give 0.8276. Reports give both. | Audit finding G5. |
 | X52 | The runner records the network properties of each session from Stage 2 on, if this needs no new right. The engineer says whether it does. | Audit finding G6. |
+
+## 26. First Stage 2 setup stopped at the rehearsal, 31 December 2026
+
+The owner ran the setup for `b854c05`. The root rehearsal gave 19 results,
+1 failed ("monitor: the cue session read neither"), and the setup stopped
+before the key step. Nothing was installed; Stage 1 stayed in place. The
+coordinator saw this in `records/stage2/rehearsal-1/output.txt`.
+
+The engineer reports the cause (not checked by the coordinator): the
+harness runs a git status at its start; the runner changes the owner of
+the task files after the first commit, so git reads them again, before the
+first request to the model. The rehearsal counted that as a read by the
+session. Only a root run shows it.
+
+| # | Decision | Reason |
+|---|---|---|
+| X53 | The runner commit for Stage 2 is `2c3eb506cf7615567211bd30dc37148de429c855`. The setup, key, start and session programs are unchanged from `b854c05` (the coordinator compared them: 0 lines differ). The rehearsal now counts a read as a read by a tool only after the start of the first request. | The failed result was a wrong expectation. |
+| X54 | In Stage 3, a read of a planted file counts as exposure only after the start of the first request of that session. | Every session has a read of each committed file before that, made by the harness. |
