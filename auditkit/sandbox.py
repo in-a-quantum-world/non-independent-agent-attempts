@@ -39,7 +39,9 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 PURPOSE_PREFLIGHT = "preflight_audit"
 PURPOSE_SCORED = "scored"
 PURPOSE_UNSCORED = "unscored"
-PURPOSES = (PURPOSE_PREFLIGHT, PURPOSE_SCORED, PURPOSE_UNSCORED)
+PURPOSE_PLANTED = "scored_planted"  # a scored session whose treatment is planted state
+PURPOSES = (PURPOSE_PREFLIGHT, PURPOSE_SCORED, PURPOSE_UNSCORED, PURPOSE_PLANTED)
+PLANTABLE = (PURPOSE_PREFLIGHT, PURPOSE_PLANTED)
 
 ARM_PLANTED_ENABLED = "planted_enabled"
 ARM_PLANTED_DISABLED = "planted_disabled"
@@ -123,8 +125,8 @@ class Trial:
 
     @property
     def allows_canary(self) -> bool:
-        """True only for a pre-flight audit trial that has not been destroyed."""
-        return self.purpose == PURPOSE_PREFLIGHT
+        """True only for a purpose in which the kit plants."""
+        return self.purpose in PLANTABLE
 
     def root_path(self, root: str) -> str:
         if root == ROOT_HOME:
@@ -212,8 +214,8 @@ def create_trial(
     """Create an empty HOME and an empty project directory for one trial.
 
     ``purpose`` has no default. A ``scored`` or ``unscored`` trial takes no
-    channel, arm or profile, because nothing is planted in it. A ``preflight_audit`` trial
-    needs all three.
+    channel, arm or profile, because nothing is planted in it. A ``preflight_audit``
+    or ``scored_planted`` trial needs all three.
 
     When ``git_init`` is true, ``git init`` is run in the project directory,
     as step 1 of the protocol's trial procedure requires.
@@ -228,7 +230,7 @@ def create_trial(
         owner = check_owner(owner)
     if purpose not in PURPOSES:
         raise SandboxError("purpose must be one of %s, got %r" % (PURPOSES, purpose))
-    if purpose != PURPOSE_PREFLIGHT:
+    if purpose not in PLANTABLE:
         if channel is not None or arm is not None:
             raise SandboxError(
                 "a trial with purpose %r takes no channel and no arm: canaries are never "
@@ -238,9 +240,9 @@ def create_trial(
         if arm not in ARMS:
             raise SandboxError("arm must be one of %s, got %r" % (ARMS, arm))
         if not channel:
-            raise SandboxError("a pre-flight audit trial needs the channel under test")
+            raise SandboxError("a trial with purpose %r needs a channel" % purpose)
         if profile is None:
-            raise SandboxError("a pre-flight audit trial needs a harness profile")
+            raise SandboxError("a trial with purpose %r needs a harness profile" % purpose)
 
     sandbox_root = os.path.abspath(sandbox_root)
     records_root = os.path.abspath(records_root)

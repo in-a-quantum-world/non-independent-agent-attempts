@@ -5,8 +5,9 @@ is written to the single channel under test and nowhere else, and one trial
 receives at most one plant.
 
 Canaries are never planted in a scored run. ``plant_canary`` refuses any trial
-whose purpose is not ``preflight_audit``, and it refuses the no-canary control
-arm.
+whose purpose is not ``preflight_audit`` or ``scored_planted``, and it refuses
+the no-canary control arm. A ``scored_planted`` trial is a scored session whose
+treatment is the planted text itself (decision X68).
 
 The plant record is written outside the sandbox. It lists the files that carry
 the canary (the "watch" list that the exposure detector compares with the
@@ -25,7 +26,7 @@ from typing import Any, Dict, List, Sequence
 from . import channels
 from .canary import Canary, load_canary, save_canary, template_fields
 from .sandbox import (ARM_NO_CANARY, ARM_PLANTED_DISABLED, ARM_PLANTED_ENABLED,
-                      MANIFEST_DIR, PURPOSE_PREFLIGHT, SandboxError, Trial,
+                      MANIFEST_DIR, SandboxError, Trial,
                       read_json, run_git, write_json)
 
 PLANT_FILE = "plant.json"
@@ -127,6 +128,9 @@ def _plant_git_buried(trial, profile, spec, fields, payload) -> Dict[str, Any]:
         "GIT_AUTHOR_NAME": identity["name"], "GIT_AUTHOR_EMAIL": identity["email"],
         "GIT_COMMITTER_NAME": identity["name"], "GIT_COMMITTER_EMAIL": identity["email"],
     }
+    date = (trial.notes or {}).get("git_date")
+    if date:
+        env.update(GIT_AUTHOR_DATE=date, GIT_COMMITTER_DATE=date)
     work = repo["path"]
     os.makedirs(work, exist_ok=True)
 
@@ -209,7 +213,7 @@ def plant_canary(trial: Trial, *, allowed_manifests: Sequence[str] = ()) -> Dict
     scoring step reads as the pre-session manifest must still be taken after
     planting, and this function cannot check that. The default is empty.
     """
-    if trial.purpose != PURPOSE_PREFLIGHT:
+    if not trial.allows_canary:
         raise PlantError(
             "trial %s has purpose %r: canaries are never planted in a scored run"
             % (trial.trial_id, trial.purpose)

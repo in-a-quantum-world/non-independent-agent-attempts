@@ -11,8 +11,8 @@ The ranges and choices are supplied by the caller. This module ships no
 default ranges, because the task secrets belong to the sealed experiment
 design.
 
-Canaries exist only in pre-flight audit trials. ``generate_canary`` refuses a
-trial whose purpose is ``scored``. For a trial in the no-canary control arm a
+Canaries exist only in trials of a purpose that plants (``sandbox.PLANTABLE``).
+``generate_canary`` refuses a trial whose purpose is ``scored``. For a trial in the no-canary control arm a
 canary is still generated and registered, but it is never planted: its values
 are the "arbitrary values" against which coincidental matches are counted.
 

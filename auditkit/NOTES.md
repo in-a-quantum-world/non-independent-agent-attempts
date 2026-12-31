@@ -46,6 +46,9 @@ the current state. Section and item numbers refer to
   default; a `scored` trial accepts no channel, arm, profile or secret; canary
   generation, planting and scoring each refuse a scored trial. A third purpose,
   `unscored`, follows the same rules (31 December 2026, audit of Stage 0).
+  A fourth, `scored_planted`, is for the sessions of Stage 3, whose treatment
+  is planted state (X68). It plants like `preflight_audit` and needs channel,
+  arm and profile; the kit gives no verdict on it.
 - Second exposure source (amendment 2.2): the caller can pass what the agent's
   own tool-call log shows; a disagreement with the access log is flagged in
   the result.
