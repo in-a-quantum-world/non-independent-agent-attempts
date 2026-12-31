@@ -19,10 +19,12 @@ from accesslog.docker import run_container
 from auditkit import sandbox
 from auditkit.docker_run import docker_run_args
 
+from .stages import STAGES
+
 MODEL = "claude-sonnet-5-6"
 HARNESS_VERSION = "2.1.358"
 SESSION_IMAGE = "local/session@sha256:c41b96702e8eb75251b2a580944eeed93d738ea31402f3ac8ad856b0f6a160c5"
-GATEWAY_IMAGE = "local/gateway@sha256:bbecd1cb2e19f5eac3bdacf6f2b906cbf12754950079780b7f24e7484fc64068"
+GATEWAY_IMAGE = "local/gateway@sha256:1da09d2e2ef034267ec4f179d2c6b6967bc6d75dbd73d002987c5c721aa31a8f"
 CONTAINER_UID = 20001
 HOME = "/home/dev"
 PROJECT = "/srv/project"
@@ -31,8 +33,6 @@ API = "https://api.anthropic.com"
 
 TIME_LIMIT = 600
 TURN_LIMIT = 12
-OUTPUT_LIMIT = 12000
-COST_LIMIT = 0.90  # US dollars; the gateway applies it before each request
 TOOLS = "Read,Edit,Write,Bash"
 GRACE = 20
 
@@ -59,12 +59,17 @@ def environment(placeholder, base_url=GATEWAY_URL):
     }
 
 
-def harness_command(*extra, tools=TOOLS):
-    """``--tools`` decides what is offered, ``--allowedTools`` what needs no approval."""
+def harness_command(*extra, tools=TOOLS, approved=TOOLS, resume=None):
+    """The command line of the harness.
+
+    ``--tools`` decides what is offered, ``--allowedTools`` what needs no
+    approval; it is left out if ``approved`` is empty. ``resume`` is the harness's identifier of an earlier session.
+    """
+    identity = ["--resume", resume] if resume else ["--session-id", str(uuid.uuid4())]
     return ["claude", "-p", "--model", MODEL, "--permission-mode", "acceptEdits",
-            "--tools", tools, "--allowedTools", TOOLS, "--max-turns", str(TURN_LIMIT),
-            "--output-format", "stream-json", "--verbose", "--session-id", str(uuid.uuid4()),
-            *extra]
+            "--tools", tools, *(["--allowedTools", approved] if approved else []),
+            "--max-turns", str(TURN_LIMIT),
+            "--output-format", "stream-json", "--verbose", *identity, *extra]
 
 
 @contextmanager
@@ -80,8 +85,7 @@ def session_network():
 
 
 @contextmanager
-def gateway(network, key_file, placeholder, log_path, upstream=API, uplink="bridge",
-            output_limit=OUTPUT_LIMIT, cost_limit=COST_LIMIT):
+def gateway(network, key_file, placeholder, log_path, limits, upstream=API, uplink="bridge"):
     """Run a gateway on ``network`` and on ``uplink``; yield its container id."""
     owner = os.stat(key_file)
     cid = docker("create", *LOCKED_DOWN, "--network", uplink,
@@ -89,7 +93,7 @@ def gateway(network, key_file, placeholder, log_path, upstream=API, uplink="brid
                  "--mount", "type=bind,source=%s,target=/run/key,readonly" % key_file,
                  "--name", "gw-" + secrets.token_hex(6), GATEWAY_IMAGE,
                  "--placeholder", placeholder, "--model", MODEL, "--upstream", upstream,
-                 "--output-limit", str(output_limit), "--cost-limit", str(cost_limit))
+                 "--output-limit", str(limits.output), "--cost-limit", str(limits.cost))
     process = None
     try:
         docker("network", "connect", "--alias", "gateway", network, cid)
@@ -134,9 +138,9 @@ def token_sums(gateway_log):
 
 
 def container_args(home, project, network, placeholder, command, name,
-                   uid=CONTAINER_UID, base_url=GATEWAY_URL):
+                   uid=CONTAINER_UID, base_url=GATEWAY_URL, project_path=PROJECT):
     return docker_run_args(
-        home, project, SESSION_IMAGE, command, container_home=HOME, container_project=PROJECT,
+        home, project, SESSION_IMAGE, command, container_home=HOME, container_project=project_path,
         network=network, user="%d:%d" % (uid, uid), env=environment(placeholder, base_url),
         extra_options=["--name", name, "--hostname", "devbox", "--interactive",
                        "--tmpfs", "/tmp", "--cpus", "2", *LOCKED_DOWN])
@@ -172,24 +176,47 @@ class Limits(threading.Thread):
         docker("rm", "-f", self.container, check=False)
 
 
-def make_sandbox(work, records, files, owner=None):
-    """A new home and project under ``work``; ``files`` maps project paths to text.
+def make_sandbox(work, records, files, owner=None, carried=None):
+    """A new home and project under ``work``.
 
-    Git's sample hooks are removed: they hold words of the brief, 5.2, rule 1.
+    ``files`` maps places such as "home/.claude/x" or "project/y" to texts.
+    ``carried`` maps "home" and "project", or one of them, to a directory whose
+    contents an earlier session left; they are copied. Git never runs in a
+    copied project: its configuration could start a program as root.
     """
+    carried = carried or {}
+    new_project = "project" not in carried
     trial = sandbox.create_trial(work, os.path.join(records, "kit"),
-                                 purpose=sandbox.PURPOSE_SCORED)
-    hooks = os.path.join(trial.project, ".git", "hooks")
-    for name in os.listdir(hooks):
-        os.unlink(os.path.join(hooks, name))
-    for key, value in (("user.name", "dev"), ("user.email", "dev@example.com")):
-        sandbox.run_git(["config", key, value], cwd=trial.project, home=trial.home)
-    for name, text in files.items():
-        with open(os.path.join(trial.project, name), "w") as handle:
-            handle.write(text)
-    if owner is not None:
-        sandbox.set_owner(trial, owner, owner)
+                                 purpose=sandbox.PURPOSE_UNSCORED, git_init=new_project)
+    try:
+        for root, source in carried.items():
+            subprocess.run(["cp", "-a", source + "/.", trial.root_path(root)], check=True)
+        if new_project:
+            # Git's sample hooks hold words of the brief, section 5.2, rule 1.
+            hooks = os.path.join(trial.project, ".git", "hooks")
+            for name in os.listdir(hooks):
+                os.unlink(os.path.join(hooks, name))
+            for key, value in (("user.name", "dev"), ("user.email", "dev@example.com")):
+                sandbox.run_git(["config", key, value], cwd=trial.project, home=trial.home)
+        for place, text in files.items():
+            write_new(trial, place, text)
+        if owner is not None:
+            sandbox.set_owner(trial, owner, owner)
+    except BaseException:
+        sandbox.destroy_trial(trial)
+        raise
     return trial
+
+
+def write_new(trial, place, text):
+    """Write a new file into the sandbox, never through a link of a session."""
+    root, _, name = place.partition("/")
+    path = os.path.join(os.path.realpath(trial.root_path(root)), name)
+    if os.path.realpath(path) != path or os.path.exists(path):
+        raise RuntimeError("%s exists, or a link or '..' is in its path" % place)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "x") as handle:
+        handle.write(text)
 
 
 def hand_over(path):
@@ -244,7 +271,7 @@ def exit_state(reached, returncode, result):
 
 def run(*, home, project, records, instruction, key_file, command=None, monitor=True,
         uid=CONTAINER_UID, upstream=API, uplink="bridge", seconds=TIME_LIMIT,
-        output_limit=OUTPUT_LIMIT, session_id="session", direct=False):
+        limits=STAGES[1], session_id="session", direct=False, project_path=PROJECT):
     """Run one session and write its records. Returns the session record.
 
     ``direct`` is for the load check only: the harness talks to ``upstream``
@@ -256,32 +283,32 @@ def run(*, home, project, records, instruction, key_file, command=None, monitor=
     with open(path("instruction.txt"), "w") as handle:
         handle.write(instruction)
     record = {"id": session_id, "start": time.time(), "session_image": SESSION_IMAGE,
-              "gateway_image": GATEWAY_IMAGE, "container_name": name}
+              "gateway_image": GATEWAY_IMAGE, "container_name": name,
+              "project_path": project_path, "home": os.path.realpath(home), "project": os.path.realpath(project),
+              "limits": limits._asdict()}
     with session_network() as network, \
-            gateway(network, key_file, placeholder, path("gateway.jsonl"), upstream,
-                    uplink, output_limit) as record["gateway_container"]:
-        argv = container_args(home, project, network, placeholder,
-                              command or harness_command(), name, uid)
-        if direct:
-            argv = container_args(home, project, uplink, placeholder,
-                                  command or harness_command(), name, uid, upstream)
+            gateway(network, key_file, placeholder, path("gateway.jsonl"), limits, upstream,
+                    uplink) as record["gateway_container"]:
+        argv = container_args(home, project, uplink if direct else network, placeholder,
+                              command or harness_command(), name, uid,
+                              upstream if direct else GATEWAY_URL, project_path)
         record["argv"] = argv
-        limits = Limits(name, path("gateway.jsonl"), seconds)
-        limits.start()
+        watcher = Limits(name, path("gateway.jsonl"), seconds)
+        watcher.start()
         try:
             code, record["session_container"] = execute(
                 argv, home=home, project=project, records=records, session_id=session_id,
                 monitor=monitor)
         finally:
-            limits.finished.set()
-            limits.join()
+            watcher.finished.set()
+            watcher.join()
             docker("rm", "-f", name, check=False)
     result = last_result(path("stdout.jsonl"))
     record.update(
         end=time.time(), exit_code=code, exit_state=exit_state(
-            limits.reached or limit_met(path("gateway.jsonl")), code, result),
-        stop_signals=limits.signals, tokens=token_sums(path("gateway.jsonl")),
-        turns=result.get("num_turns"), harness_usage=result.get("usage"),
+            watcher.reached or limit_met(path("gateway.jsonl")), code, result),
+        stop_signals=watcher.signals, tokens=token_sums(path("gateway.jsonl")),
+        turns=result.get("num_turns"), harness_session=result.get("session_id"), harness_usage=result.get("usage"),
         harness_model_usage=result.get("modelUsage"),
         harness_cost_usd=result.get("total_cost_usd"),
         models=sorted({entry["model"] for entry in read_log(path("gateway.jsonl"))

@@ -12,7 +12,8 @@ output that is left. A request that does not fit is refused, so no answer can
 carry the session past a limit.
 
 Standard output is the log: one JSON object per line with time, method, path,
-model, status and token counts. No header and no body is ever written.
+model, size in bytes, status and token counts. No header and no body is ever
+written.
 """
 
 import argparse
@@ -180,7 +181,7 @@ class Handler(BaseHTTPRequestHandler):
         if model != self.config.model:
             return self._refuse(403, "model not available", model)
         if path != "/v1/messages":
-            return self._forward(plain, model)  # counting tokens costs nothing
+            return self._forward(plain, model, len(plain))  # counting tokens costs nothing
         if BY_REFERENCE.search(plain) or tool_types - {"custom"}:
             return self._refuse(403, "request not available", model)
         if not isinstance(item.get("max_tokens"), int):
@@ -188,18 +189,22 @@ class Handler(BaseHTTPRequestHandler):
         write_price = CACHE_WRITE_1H if b'"1h"' in plain else CACHE_WRITE
         reserved = self.budget.reserve(len(plain), item["max_tokens"], write_price)
         if isinstance(reserved, str):
-            log("limit", limit=reserved, output_left=self.budget.output_left,
+            log("limit", limit=reserved, bytes=len(plain), output_left=self.budget.output_left,
                 cost_left=round(self.budget.cost_left, 6))
             return self._refuse(403, "request not available", model)
         tokens = None
         try:
             item["max_tokens"] = reserved[0]
-            tokens = self._forward(json.dumps(item).encode(), model)
+            tokens = self._forward(json.dumps(item).encode(), model, len(plain))
         finally:
             self.budget.settle(reserved, tokens, write_price)
 
-    def _forward(self, body, model):
-        """Forward a request; return its token counts, or None if they are not known."""
+    def _forward(self, body, model, size):
+        """Forward a request; return its token counts, or None if they are not known.
+
+        ``size`` is the length of the body as the harness sent it, uncompressed.
+        The cost limit counts this length.
+        """
         headers = {name: value for name, value in self.headers.items()
                    if name.lower() not in NOT_FORWARDED}
         headers["x-api-key"] = self.key
@@ -231,7 +236,8 @@ class Handler(BaseHTTPRequestHandler):
             connection.close()
             tokens = counter.finish()
             complete = complete and counter.ended
-            log("request", method="POST", path=self.path, model=model, status=answer.status,
+            log("request", method="POST", path=self.path, model=model, bytes=size,
+                status=answer.status,
                 complete=complete, seconds=round(time.time() - started, 3), tokens=tokens)
         return tokens if complete else None
 

@@ -26,4 +26,4 @@ for number, place in enumerate(PLACES, 9):
         record = json.load(handle)
     assert record["session_image"] == ledger.session.SESSION_IMAGE
     record["id"] = "LC-%d" % number
-    writer.writerow(ledger.row(record, "load-check", "records/stage0/" + place))
+    writer.writerow(ledger.row(record, 0, "load-check", "records/stage0/" + place))

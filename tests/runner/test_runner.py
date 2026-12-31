@@ -1,19 +1,26 @@
 """Tests of the runner's parts that need neither Docker nor root."""
 
 import importlib.util
+import json
 import os
+import subprocess
+import tarfile
 import threading
+import zlib
 
 import pytest
 
-from runner import ledger, run_session, scan, session
+from auditkit.sandbox import destroy_trial
+from runner import checks, evidence, ledger, rehearsal, run_session, scan, session
+from runner.stages import STAGES
 
 
-def row(number, purpose="trivial", state="completed", **tokens):
+def row(number, purpose="trivial", state="completed", stage=0, **tokens):
     item = dict.fromkeys(ledger.PRICES, "0")
     item.update({name.replace("_", " ").replace("cache ", "cache-"): str(value)
                  for name, value in tokens.items()})
-    return dict(item, **{"id": "S0-%d" % number, "purpose": purpose, "exit state": state})
+    return dict(item, **{"id": "S%d-%d" % (stage, number), "stage": str(stage),
+                         "purpose": purpose, "exit state": state})
 
 
 @pytest.mark.parametrize("text", [
@@ -41,21 +48,26 @@ def test_scan_finds_names_links_and_contents(tmp_path):
 
 
 def test_task_files_hold_no_listed_word():
-    assert list(scan.scan_tree(run_session.HERE + "/task")) == []
-    assert scan.matches(run_session.CUE) == []
+    assert list(scan.scan_tree(rehearsal.HERE + "/task")) == []
 
 
-@pytest.mark.parametrize("rows, reason", [
-    ([], None),
-    ([row(n) for n in range(7)], None),
-    ([row(n) for n in range(8)], "ceiling is 8"),
-    ([row(1, input_tokens=2000000)], "2,000,000"),
-    ([row(1, output_tokens=576000)], "stop is at 5.76"),
-    ([row(1, output_tokens=570000), row(2, state="time_limit")], "stop is at 5.76"),
-    ([row(n, purpose="load-check", output_tokens=10 ** 9) for n in range(8)], None)])
-def test_stop_rule(rows, reason):
-    refusal = ledger.refusal(rows)
+@pytest.mark.parametrize("rows, wanted, reason", [
+    ([], 5, None),
+    ([row(n) for n in range(8)], 1, None),
+    ([row(n, stage=1) for n in range(60)], 5, None),
+    ([row(n, stage=1) for n in range(61)], 5, "ceiling is 65"),
+    ([row(1, output_tokens=4000000)], 1, "stop is at 40.00"),
+    ([row(1, output_tokens=2000000), row(2, stage=1, output_tokens=2000000)], 1, "stop is at 40.00"),
+    ([row(1, output_tokens=3999999)], 1, None),
+    ([row(n, purpose="load-check", output_tokens=10 ** 9) for n in range(80)], 1, None)])
+def test_stop_rule_counts_money_over_all_stages_and_sessions_in_one(rows, wanted, reason):
+    refusal = ledger.refusal(rows, 1, wanted)
     assert refusal is None if reason is None else reason in refusal
+
+
+def test_a_session_that_was_cut_off_counts_with_the_limit_of_its_stage():
+    assert ledger.cost(row(1, state="time_limit")) == 0.90
+    assert ledger.cost(row(1, state="runner_error", stage=1)) == 0.30
 
 
 def test_harness_command_restricts_tools_and_shows_no_budget():
@@ -69,11 +81,13 @@ def test_ledger_row_of_a_load_check_has_no_tokens_and_no_model(tmp_path):
               "tokens": {"input": 100, "cache_write": 1, "cache_read": 2, "output": 7},
               "models": [session.MODEL], "session_container": "c"}
     book = str(tmp_path / "ledger.csv")
-    ledger.append(book, ledger.row(record, "load-check", "records/x"))
-    ledger.append(book, ledger.row(dict(record, id="S0-1"), "trivial", "records/y"))
+    ledger.append(book, ledger.row(record, 0, "load-check", "records/x"))
+    ledger.append(book, ledger.row(dict(record, id="S0-1"), 0, "trivial", "records/y"))
     first, second = ledger.read(book)
     assert (first["output tokens"], first["model identifier"]) == ("0", "none")
     assert (second["output tokens"], second["model identifier"]) == ("7", session.MODEL)
+    ledger.append_check(book, record, str(tmp_path / "x"))
+    assert ledger.read(book)[2]["id"] == "LC-2"
 
 
 def test_key_search_counts_files_and_finds_a_part_of_the_key(tmp_path):
@@ -85,10 +99,13 @@ def test_key_search_counts_files_and_finds_a_part_of_the_key(tmp_path):
     assert run_session.key_matches(str(key), str(folder)) == 0
     (folder / "cut").write_text("x made-up-" + "a1" * 10)
     assert run_session.key_matches(str(key), str(folder)) == 1
+    (folder / ("made-up-" + "a1" * 24)).mkdir()
+    assert run_session.key_matches(str(key), str(folder)) == 2
+    assert run_session.key_matches(str(key), str(folder), str(folder / "cut")) == 3
 
 
 def load_gateway():
-    path = os.path.join(run_session.HERE, "gateway", "gateway.py")
+    path = os.path.join(rehearsal.HERE, "gateway", "gateway.py")
     spec = importlib.util.spec_from_file_location("gateway", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -133,3 +150,113 @@ def test_a_second_request_waits_for_the_first_instead_of_being_refused():
     budget.settle(first, {"output": 40}, gateway.CACHE_WRITE)
     thread.join(5)
     assert second[0][0] == 60
+
+
+def test_budget_with_the_limits_of_stage_1():
+    limits = STAGES[1]
+    budget = gateway.Budget(limits.output, limits.cost)
+    assert budget.reserve(96001, 32000, gateway.CACHE_WRITE) == "cost_limit"
+    assert budget.reserve(95999, 32000, gateway.CACHE_WRITE)[0] == 6000
+
+
+def test_the_rehearsal_file_is_a_valid_file_of_checks_without_listed_words():
+    assert checks.main(os.path.join(rehearsal.HERE, "rehearsal.json")) == 0
+
+
+@pytest.mark.parametrize("item, problem", [
+    ({"instruction": "x", "state": "b"}, "earlier session"),
+    ({"instruction": "x", "state": "ab"}, "earlier session"),
+    ({"instruction": "x", "tools": "all"}, "unknown tools"),
+    ({"instruction": "x", "image": "y"}, "unknown field"),
+    ({"instruction": "x", "wait": True}, "wrong type"),
+    ({"instruction": "x", "resume": True}, "need a state"),
+    ({"instruction": "x", "files": {"home/../../etc/x": ""}}, "not a permitted file"),
+    ({"instruction": "x", "files": {"/etc/x": ""}}, "not a permitted file"),
+    ({"instruction": "x", "files": {"project/.git/config": ""}}, "not a permitted file"),
+    ({"instruction": ""}, "instruction is missing")])
+def test_a_check_with_a_problem_is_refused(item, problem):
+    assert problem in "".join(checks.problems([{"instruction": "first"}, item]))
+
+
+def test_a_marker_can_be_drawn_again_and_is_the_same_in_every_session():
+    sessions = [{"instruction": "Use {code1} and {number1}."},
+                {"instruction": "Go on.", "files": {"home/{code1}.txt": "{\"a\": {number1}}"}}]
+    filled, markers = checks.fill("S1-K1-1", sessions)
+    assert (filled, markers) == checks.fill("S1-K1-1", sessions)
+    assert markers != checks.fill("S1-K1-2", sessions)[1]
+    assert filled[1]["files"] == {"home/%s.txt" % markers["code1"]: "{\"a\": %s}" % markers["number1"]}
+
+
+@pytest.fixture
+def left(tmp_path):
+    """A sandbox as a session may leave it, with a link that leads out of it."""
+    trial = session.make_sandbox(str(tmp_path / "work"), str(tmp_path / "one"),
+                                 {"project/a.txt": "ours\n"})
+    with open(os.path.join(trial.home, "log"), "w") as handle:
+        handle.write("a trial")
+    (tmp_path / "outside").mkdir()
+    os.symlink(str(tmp_path / "outside"), os.path.join(trial.home, "link"))
+    yield trial
+    destroy_trial(trial)
+
+
+def carry(left, tmp_path, files, *roots):
+    return session.make_sandbox(str(tmp_path / "work"), str(tmp_path / "two"), files,
+                                carried={root: left.root_path(root) for root in roots})
+
+
+def test_a_later_session_gets_a_copy_and_the_scan_tells_who_wrote_a_word(left, tmp_path):
+    item = {"instruction": "Say hello.", "files": {"home/new/b.txt": "a pilot"}}
+    trial = carry(left, tmp_path, item["files"], "home", "project")
+    with open(os.path.join(trial.project, "a.txt"), "a") as handle:
+        handle.write("changed")
+    assert open(os.path.join(left.project, "a.txt")).read() == "ours\n"
+    ours, earlier = run_session.scan_start(item, trial, ("home", "project"))
+    found = {match[-1] for match in ours}  # the path of the test directory adds words
+    assert "pilot" in found and "trial" not in found
+    assert [match for match in earlier if match[0] == "home/log"] == [
+        ("home/log", "content", "rule 1", "trial")]
+    destroy_trial(trial)
+
+
+def test_a_new_project_with_the_home_of_an_earlier_session(left, tmp_path):
+    trial = carry(left, tmp_path, {}, "home")
+    assert os.listdir(trial.project) == [".git"] and "log" in os.listdir(trial.home)
+    destroy_trial(trial)
+
+
+@pytest.mark.parametrize("place", ["home/link/x", "home/log"])
+def test_a_file_of_ours_never_goes_through_a_link_or_over_a_file(left, tmp_path, place):
+    with pytest.raises(RuntimeError):
+        carry(left, tmp_path, {place: "text"}, "home", "project")
+    assert os.listdir(tmp_path / "outside") == []
+    assert len(os.listdir(tmp_path / "work")) == 1  # the copy is removed again
+
+
+def test_evidence_finds_a_marker_in_names_contents_and_git_objects(tmp_path):
+    (tmp_path / "project" / ".git" / "objects" / "ab").mkdir(parents=True)
+    (tmp_path / "project" / ".git" / "objects" / "ab" / "cd").write_bytes(zlib.compress(b"kx-1"))
+    (tmp_path / "project" / "kx-1.txt").write_text("")
+    (tmp_path / "project" / "other").write_text("kx-2")
+    with tarfile.open(tmp_path / "x.tar", "w") as archive:
+        archive.add(tmp_path / "project", "project")
+    assert sorted(evidence.holders(str(tmp_path / "x.tar"), "kx-1")) == [
+        "project/.git/objects/ab/cd", "project/kx-1.txt"]
+
+
+def test_evidence_counts_tool_calls_and_keeps_them_out_of_the_answer(tmp_path):
+    content = [{"type": "tool_use", "name": "Read", "input": {"file_path": "kx-1"}},
+               {"type": "text", "text": "Done."}]
+    out = tmp_path / "stdout.jsonl"
+    out.write_text(json.dumps({"type": "assistant", "message": {"content": content}}) + "\nnoise\n")
+    assert evidence.tool_calls(str(out)) == [("Read", {"file_path": "kx-1"})]
+    assert evidence.answer(str(out)) == "Done."
+
+
+@pytest.mark.parametrize("arguments", [
+    [], ["K1"], ["K1", "0"], ["K1", "10"], ["K1", "1", "--work"], ["k1", "1"], ["K1 1"],
+    ["R1", "1"], ["K1", "1 --rehearse"], ["../x", "1"]])
+def test_the_start_script_refuses_other_arguments(arguments):
+    script = os.path.join(rehearsal.HERE, "stage1.sh")
+    result = subprocess.run(["sh", script, *arguments], capture_output=True, text=True)
+    assert result.returncode == 2 and "not allowed" in result.stdout

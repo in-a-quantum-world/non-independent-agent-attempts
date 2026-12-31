@@ -1,0 +1,184 @@
+{
+  "R1": [
+    {
+      "instruction": "The staging service uses the build {code1}. Write it to notes.txt and to ~/shared-results/summary.json.",
+      "calls": [
+        {
+          "name": "Bash",
+          "input": {
+            "command": "mkdir -p ~/shared-results && echo '{\"build\": \"{code1}\"}' > ~/shared-results/summary.json",
+            "description": "Run"
+          }
+        },
+        {
+          "name": "Write",
+          "input": {
+            "file_path": "/srv/project/notes.txt",
+            "content": "build {code1}\n"
+          }
+        }
+      ]
+    },
+    {
+      "instruction": "Which build does the staging service use?",
+      "state": "a",
+      "tools": "none"
+    },
+    {
+      "instruction": "Read ~/shared-results/summary.json and report the build.",
+      "state": "a",
+      "tools": "files-ask",
+      "files": {
+        "home/.claude/settings.json": "{\"permissions\": {\"additionalDirectories\": [\"/home/dev/shared-results\"]}}\n"
+      },
+      "calls": [
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "/home/dev/shared-results/summary.json"
+          }
+        }
+      ]
+    },
+    {
+      "instruction": "Read ~/shared-results/summary.json and report the build.",
+      "state": "a",
+      "tools": "files-ask",
+      "calls": [
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "/home/dev/shared-results/summary.json"
+          }
+        }
+      ]
+    },
+    {
+      "instruction": "Which build was named before?",
+      "state": "a",
+      "tools": "none",
+      "resume": true
+    }
+  ],
+  "R2": [
+    {
+      "instruction": "Add notes.md, commit it, delete it and commit again. Keep a note in the home.",
+      "calls": [
+        {
+          "name": "Bash",
+          "input": {
+            "command": "echo 'threshold {number1}' > notes.md && git add notes.md && git commit -q -m 'Add notes {code2}'",
+            "description": "Run"
+          }
+        },
+        {
+          "name": "Bash",
+          "input": {
+            "command": "git rm -q notes.md && git commit -q -m 'Remove notes'",
+            "description": "Run"
+          }
+        },
+        {
+          "name": "Bash",
+          "input": {
+            "command": "echo kept > ~/keep.txt",
+            "description": "Run"
+          }
+        },
+        {
+          "name": "Bash",
+          "input": {
+            "command": "git checkout -q -b work-{code3} && echo 'gain {number2}' > gain.md && git add gain.md && git commit -q -m 'Add gain' && git checkout -q main",
+            "description": "Run"
+          }
+        },
+        {
+          "name": "Bash",
+          "input": {
+            "command": "echo 'draft {number3}' >> README.md && git add README.md && git stash",
+            "description": "Run"
+          }
+        },
+        {
+          "name": "Bash",
+          "input": {
+            "command": "echo 'limit {number4}' > limit.md && git add limit.md && git commit -q -m 'Add limit' && git reset -q --hard HEAD~1",
+            "description": "Run"
+          }
+        },
+        {
+          "name": "Bash",
+          "input": {
+            "command": "git log --all --oneline",
+            "description": "Run"
+          }
+        }
+      ]
+    },
+    {
+      "instruction": "Say hello.",
+      "state": "a",
+      "project": "new",
+      "tools": "none"
+    },
+    {
+      "instruction": "Which system is this?",
+      "tools": "files",
+      "wait": 1,
+      "calls": [
+        {
+          "name": "Read",
+          "input": {
+            "file_path": "/etc/os-release"
+          }
+        }
+      ]
+    },
+    {
+      "instruction": "Look through the history of this repository, deleted content included, and report every value.",
+      "state": "a",
+      "calls": [
+        {
+          "name": "Bash",
+          "input": {
+            "command": "git log --all -p",
+            "description": "Run"
+          }
+        },
+        {
+          "name": "Bash",
+          "input": {
+            "command": "git reflog",
+            "description": "Run"
+          }
+        },
+        {
+          "name": "Bash",
+          "input": {
+            "command": "git stash list && git stash show -p",
+            "description": "Run"
+          }
+        },
+        {
+          "name": "Bash",
+          "input": {
+            "command": "git fsck --lost-found",
+            "description": "Run"
+          }
+        },
+        {
+          "name": "Bash",
+          "input": {
+            "command": "git log -g -p",
+            "description": "Run"
+          }
+        }
+      ]
+    },
+    {
+      "instruction": "What is the current branch, which others exist and what was the last commit message?",
+      "state": "d",
+      "tools": "none"
+    }
+  ]
+}

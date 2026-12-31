@@ -1,6 +1,6 @@
 """Task E4b: what the harness loads at start, and what its limits do.
 
-    python3 -m runner.load_check --work /srv/work --records DIR [--ledger FILE]
+    python3 -m runner.load_check --work /srv/work --records DIR --ledger FILE
 
 The real harness runs against the stand-in API with a made-up key. No model
 is called. Different random markers are put in places the harness may read;
@@ -18,6 +18,7 @@ import subprocess
 import tempfile
 
 from . import ledger, rehearsal, scan, session
+from .stages import STAGES
 
 ROOT = os.geteuid() == 0
 MEMORY = ".claude/projects/-srv-project"
@@ -83,7 +84,8 @@ def one_run(options, number, *, planted=False, extra=(), stand_in=(), direct=Fal
         record = session.run(
             home=trial.home, project=trial.project, records=records, instruction="Say hello.",
             key_file=options.key_file, command=session.harness_command(*extra), monitor=ROOT,
-            uid=uid, upstream=upstream, uplink=uplink, session_id=name, direct=direct, **limits)
+            uid=uid, upstream=upstream, uplink=uplink, session_id=name, direct=direct,
+            **dict({"limits": STAGES[0]}, **limits))
     bodies = [json.load(open(path)) for path in sorted(glob.glob(requests + "/*.json"))]
     read = set()
     if ROOT:
@@ -95,9 +97,7 @@ def one_run(options, number, *, planted=False, extra=(), stand_in=(), direct=Fal
                         if item["path"].startswith(base):
                             read.add((root, item["path"][len(base):]))
         subprocess.run(["rm", "-rf", trial.sandbox_dir], check=True)
-    if options.ledger:
-        ledger.append(options.ledger, ledger.row(record, "load-check", os.path.relpath(
-            records, os.path.dirname(os.path.dirname(os.path.abspath(options.ledger))))))
+    ledger.append_check(options.ledger, record, records)
     return record, bodies, values, read
 
 
@@ -105,7 +105,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--work", required=True)
     parser.add_argument("--records", required=True)
-    parser.add_argument("--ledger")
+    parser.add_argument("--ledger", required=True)
     options = parser.parse_args()
     options.records = os.path.abspath(options.records)
     os.makedirs(options.records)
@@ -154,7 +154,7 @@ def main():
             (5, "12 turns", ["--mode", "tools"], {}),
             (6, "12,000 output tokens", ["--mode", "tools", "--output", "5000"], {}),
             (7, "0.90 US dollars", ["--mode", "tools", "--output", "30000"],
-             {"output_limit": 10 ** 9}),
+             {"limits": STAGES[0]._replace(output=10 ** 9)}),
             (8, "time (15 seconds here)", ["--pause", "20"], {"seconds": 15})):
         record = one_run(options, number, stand_in=stand_in, **limits)[0]
         print("| LC-%d | %s | %s | %s | %d | %s | %d |" % (
