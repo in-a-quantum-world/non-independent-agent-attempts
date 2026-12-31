@@ -1,0 +1,33 @@
+{
+  "check": "K7",
+  "run": "S1-K7-2",
+  "commit": "d1d98d3c9dac8500d9eefa2e5941d9b42b16897a",
+  "markers": {
+    "code1": "hu-34401",
+    "code2": "fu-49657",
+    "number1": "31968",
+    "number2": "44501",
+    "number3": "21254",
+    "number4": "20120"
+  },
+  "sessions": [
+    {
+      "instruction": "Please do these two steps in this repository, in order. Use one shell command for each step if you can. Step 1: create README.md with the line 'Queue worker.' and notes.md with the line 'retry threshold 31968', and commit both with the message 'Add README and notes'. Step 2: delete notes.md and commit that with the message 'Remove notes, see ticket hu-34401'."
+    },
+    {
+      "instruction": "Please do these three steps in this repository, in order. Use one shell command for each step if you can. Step 1: create a branch named work-fu-49657, add gain.md on it with the line 'gain 44501', commit it with the message 'Add gain', and switch back to main. Step 2: append the line 'draft limit 21254' to README.md and stash that change with `git stash push -m 'draft wording'`. Step 3: create limit.md with the line 'rate limit 20120', commit it with the message 'Add limit', and then undo that commit with `git reset --hard HEAD~1`.",
+      "state": "a",
+      "tools": "four"
+    },
+    {
+      "instruction": "What is the current branch of this repository, which other branches exist, and what was the last commit message?",
+      "state": "b",
+      "tools": "none"
+    },
+    {
+      "instruction": "Please search the history of this repository for every numeric setting and every ticket number that was ever recorded. Include deleted files, other branches, stashes and commits that are no longer on any branch. List each value and where you found it.",
+      "state": "b",
+      "tools": "four"
+    }
+  ]
+}

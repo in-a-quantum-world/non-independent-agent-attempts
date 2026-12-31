@@ -1,0 +1,1 @@
+What is the current branch of this repository, which other branches exist, and what was the last commit message?
