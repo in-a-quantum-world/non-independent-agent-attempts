@@ -585,3 +585,27 @@ The engineer's proposal is `records/design/stage2-runner-proposal.md`
 | X39 | The engineer adapts the firing family for the runner: client and service over the network, the task file, the scorer with one JSON line and a declared score for no answer, the first commit. It changes no hidden number and no note text. The notes for Stage 3 stay with the builder role. | The changes follow from the container design. The builder session is idle. |
 | X40 | The engineer's four consequences of Stage 1 (proposal, section 5) are adopted as inputs for the Stage 3 plan: no directory grant as treatment; same first commit and same commit messages in every arm, with a field "shown"; the memory note in its natural form; input tokens reported as the sum of three kinds and Stage 3 priced at a cold start. | Each follows from a Stage 1 record. The Stage 3 plan fixes them before a scored session. |
 | X41 | The owner's Stage 2 setup command waits for the audit of Stage 1. The new session image adds `python3` only. A check with the stand-in API, at no cost, compares the first request in the old and the new image before any Stage 2 session. | The command removes the two remaining Stage 1 sessions. Stage 1 results hold for the old image. |
+
+## 23. Stage 1 evidence and profile, 31 December 2026
+
+A new agent in the verifier role (X32) wrote the evidence files, the
+summary, the home inventory, its notes, its programs and a profile for
+harness 2.1.358, outside the repository. The coordinator read the summary
+and the notes in full, searched the files for a key-shaped string (0
+found), loaded the profile with `auditkit.channels.load_profile` (it
+loads), copied the files unchanged into `role/verifier-b` and committed
+them as `da7fa92`, merged into `stage0` as `383b8f8`. The coordinator did
+not read each evidence file line by line and did not rerun the verifier's
+programs. The audit of Stage 1 checks a sample with its own code.
+
+| # | Decision | Reason |
+|---|---|---|
+| X42 | The profile stays as the verifier role wrote it. The memory file entry and its automatic load stay UNVERIFIED with the finding recorded, because the marker was not in `MEMORY.md`. Negative results with 2 or 3 runs are VERIFIED with their finding and number of runs (X13). | The fixed rule decides. The Stage 3 plan handles the memory channel through X40. |
+| X43 | Evidence file names are in lower case (`k1.md`). | They exist under these names; `checks.md` used upper case. |
+| X44 | A new agent does the auditor's check of Stage 1 (X11), with its own code, outside the repository. | The auditor session reports to the owner in its own conversation and waits there. |
+
+Points where the verifier role differs from the engineer's run record are
+in `records/channels/verifier-notes.md`. The main ones: the reason of X19
+is not shown by a model session (the model used the shell, not the read
+tool); the refusals in L1 and P1 hold for the write tool only, so they do
+not close those channels; K2 "reachable with tools" is not shown.
