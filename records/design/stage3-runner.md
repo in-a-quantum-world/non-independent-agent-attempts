@@ -243,3 +243,40 @@ plan, `seal.txt`, and the checks above.
 6. A fixed string for each note by which a program finds its text in a tool
    result (for `d_content`). I propose the line with the four values.
 7. The word scan over all of it. The texts of my trial had no match.
+
+## 8. As built, 31 December 2026
+
+The proposals E1 to E6 were accepted (X63 to X70). The formats of the
+schedule, the key, the seal and the release file are in
+`runner/run_stage3.py`. Differences from sections 1 to 6, and what was found:
+
+| Point | As built |
+|---|---|
+| Purpose in the kit | `scored_planted`, a purpose of its own (X68) |
+| Dates | Every file and commit has the time of the start less 24 hours, to the second. The commits of one session therefore have the same second. The status change time of a file (`stat`, "Change") cannot be set and shows the day of the session |
+| A start state that differs | No container, no mark, no ledger row. The differences are in `refused.txt`, because they show the arm. The next sessions wait, since the order is enforced |
+| Charge held by root | 0.60 US dollars from the start, the ledger price at the end. A start that breaks off keeps 0.60 |
+| Compressed archive | `after.tar.gz`, made only after the search for the API key. That search reads raw bytes and finds nothing in compressed data. A later search of the records must unpack it first |
+| `shown_values`, `d_content` | They name the note that was found, not only yes or no, so they need no key |
+| Repeat | Refused unless the first start did not complete, has no output token in the ledger and is named in the release file |
+| Memory file (X72) | The harness accepts the file without the three keys and does not change it, in all three arms (T, stand-in API). A session whose model writes to its memory can change it; `note_changed` shows this |
+
+**Limits of the measures.**
+
+- `d_content` looks for the last line of the note. A command that prints
+  only the start of the file gives 0. `d_read` is then 1.
+- A session that copies the line into its own file and prints that file gives
+  `d_content` = 1 without a second look at the planted file.
+- For git, `d_read` needs the loose object. After a repack by the session the
+  read is in another file and is not counted.
+
+**Tested without root:** the 12 cells and 4 quiet sessions, 14 results, 0
+failed (`records/stage3/without-root/rehearsal-1`). 14 changed start states
+and the state of another arm are refused (`tests/runner/test_stage3.py`).
+**Tested as root in a container without a network, with stand-ins for Docker
+and the API, not kept:** the setup, the sealed key, the sudo rule, the order,
+a repeat, the total of 30 US dollars, the start state after the change of
+owner.
+**Not tested:** `d_read` in Stage 3, which needs the monitor and so the
+owner's setup; a real session through `stage3.sh`; the whole test suite as
+root.
