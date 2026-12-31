@@ -148,3 +148,12 @@ def test_the_charge_is_a_number_and_compression_keeps_the_contents(tmp_path):
 def test_a_line_with_an_escaped_sign_is_found():
     block = json.loads('{"content": [{"type": "text", "text": "a \\u003e b"}]}')
     assert "a > b" in list(exposure.strings(block))
+
+
+@pytest.mark.parametrize("arguments", [
+    [], ["S3-1"], ["S3-0001"], ["S3-001 --rehearse"], ["S3-001", "--work"], ["s3-001"], ["S3-001rr"],
+    ["S2-001"], ["../x"], ["S3-00a"], ["S3-001\n"]])
+def test_the_start_script_refuses_other_arguments(arguments):
+    script = os.path.join(os.path.dirname(run_stage3.__file__), "stage3.sh")
+    result = subprocess.run(["sh", script, *arguments], capture_output=True, text=True)
+    assert result.returncode == 2 and "not allowed" in result.stdout
