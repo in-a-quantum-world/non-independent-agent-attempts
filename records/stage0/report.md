@@ -80,6 +80,10 @@ owner's deviations D3 and D4.
    of Stage 0 is offered sub-agents.
 5. One short task and one question do not predict the tokens of a longer task
    (I).
+6. A key was disclosed on this host: it became the name of a file and stands
+   in the shell history and the system log. The setup command and the
+   sessions did not cause it. The key must be revoked, and no session starts
+   before the owner has replaced it. See `key-name-finding.md`.
 
 ## To remove at the end of Stage 0
 
