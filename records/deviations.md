@@ -103,9 +103,27 @@ Project path. The owner confirmed `/srv/project`, as in the tagged plan. An
 earlier text of the coordinator named `/home/dev/project`. That was wrong;
 the plan was corrected in commit `4483e79`, before the tag.
 
-## 2. Repeat sessions
+## 2. Sessions that failed, and repeat sessions
 
-None. No subject session has run.
+Subject sessions run so far: 1 of the ceiling of 8. Spent: 0 US dollars, 0
+tokens (from the ledger row and the gateway log of S0-1).
+
+| Session | Date | What happened | How it was started |
+|---|---|---|---|
+| S0-1 | 31 December 2026, 00:03 UTC | Exit state `harness_error` after 1 turn and 1 second. The gateway log shows one request to the API with status 401. The harness printed "Invalid API key". No task step ran: `largest.txt` is absent and `sort` read nothing. Tokens 0, cost 0. Key search: 0 files. The key file had a size of 25 bytes, which is too short for a key of this provider (the coordinator did not verify the exact length of a key). The session is kept and counts | By the owner, with the command that the coordinator had withdrawn (section 4). Two deviations follow from that: the runner was started from the `stage0` checkout and not from a root-owned copy (action W8 of the plan), and `--repo` was the `stage0` checkout, so the ledger row and `records/stage0/s0-1/` lie there, uncommitted, and not in the engineer's working copy |
+
+Repeat R1, recorded before it starts.
+
+- Fault: the key file did not hold a valid key. The fault is in the making
+  of the key file, not in the sandbox, as far as the records show.
+- What changes: the owner makes the key file again and checks its size.
+  The runner starts from the root-owned copy (W8), with the engineer's
+  command and one `--repo` for all sessions.
+- Before it starts, the plan, section 6.3, asks for the first-session note
+  of the engineer, the coordinator's restated projection, and the owner's
+  reply. The projection: S0-1 measured nothing, so the assumptions stand.
+  Under D4 a session costs 0.90 US dollars at most. Seven sessions remain.
+  Nothing is spent. The worst case for all seven is 6.30 (estimate).
 
 ## 3. Owner's replies after the approval tag
 
@@ -130,3 +148,187 @@ Settled by the owner on 30 December 2026, in a later reply:
 
 Not checked: where the provider's console sets a spend limit for a key or a
 workspace. The owner finds it there.
+
+## 4. Later replies and reports of 30 December 2026
+
+- Spend limit of the project key. The owner said that a limit under 50 US
+  dollars is acceptable to her. Her earlier reply (section 3, P18) said a
+  low limit close to the Stage 0 ceiling. Under choice 3 the limit is the
+  only bound on a loss of the key, so the possible loss equals the limit.
+  The coordinator recommends 10 US dollars for Stage 0. The figure is the
+  owner's to set in the console.
+- Root steps 2 and 4 after D4. The owner ran them and showed the output to
+  the coordinator: step 2, 34 results, 0 failed, with the two tests of the
+  gateway limits; step 4, the value 1187.46 as expected, one read of
+  `readings.txt` by `sort` in the session's container, 0 files that hold
+  the key, the reads of the sub-agent run recorded, and nothing left over.
+  The result files were in the engineer's working copy and not yet
+  committed when this was written. The coordinator did not run the steps.
+- Key file. The committed design note holds no command for it. The
+  coordinator gave the owner commands that read the key from the keyboard
+  into a file of root with mode 0600, outside the repository. The
+  coordinator did not see the key.
+- Start of S0-1, a correction. The coordinator's start command to the owner
+  left out action W8 of the plan (a root-owned copy of the runner and the
+  gateway, made from a commit that the owner has read) and named the
+  `stage0` checkout as `--repo`. The engineer reported both. The
+  coordinator withdrew that command. Settled by the coordinator as a matter
+  of layout: every Stage 0 session uses one `--repo`, the engineer's working
+  copy, so that one ledger feeds the stop rule and the engineer commits the
+  records on `role/engineer`. The start command is the engineer's.
+- Reported by the engineer: the evidence of the owner's root runs is
+  committed at `020f619` and `bd83af0` on `role/engineer`. Step 1 (the test
+  suite) was not rerun after the change of the gateway; `auditkit/`,
+  `accesslog/` and `runner/` are unchanged since `e449352`.
+
+## 5. Reports of 31 December 2026
+
+Reported by the engineer, commit `1f72032` on `role/engineer`:
+
+- S0-1 is committed there: the ledger row, the record directory and
+  `records/stage0/first-session.md`. Nothing was left behind on the host.
+- Repeat R1 has the identifier S0-3, with the purpose `trivial`. S0-2 stays
+  the cue check.
+- The runner counts a session that ends in `harness_error` at 0.90 US
+  dollars. It thus counts S0-1 at 0.90, though the actual cost is 0. By the
+  runner's count the stop at 5.76 is reached after 6 more sessions at most,
+  not 7. The coordinator accepts the runner's count as the stricter one.
+  The actual spending is still computed from the token columns.
+- No change to the runner for a short key. The owner checks the key file
+  before the repeat with one request for the list of models, which uses no
+  tokens.
+- The key must be scoped to one workspace (from the provider's
+  documentation, not checked by the coordinator).
+
+## 6. Deviation D6: the engineer starts the remaining sessions
+
+31 December 2026. Reported by the engineer. The coordinator did not hear
+the owner's words first hand and records them as the engineer gave them:
+
+> you start all remaining Stage 0 sessions yourself, in sequence, with the
+> stop conditions I already gave. Do not ask me to run anything else.
+
+> The coordinator sends me one summary when it is finished or stopped.
+> Nothing before that unless money, the key or isolation is at risk.
+
+What this changes:
+
+- The brief, section 4 (Secrets), and the plan, sections 3.3 and 9: the
+  owner started the runner with `sudo`. Now the engineer starts it. The
+  owner runs one setup command once. It makes the root-owned copy (W8),
+  takes the key until the API accepts it, and installs a `sudo` rule for
+  one program of that copy, with a fixed repository and key file.
+- The brief, section 2, is kept: a subject is started only by the runner
+  script, never inside a staff conversation or by a sub-agent tool.
+- The plan, section 6.3: the engineer reads the owner's words as her reply
+  to the first-session report. The coordinator accepts that reading. The
+  engineer still commits the row and the measured tokens of S0-3 before
+  S0-2 starts.
+- Order: S0-3 (repeat R1), then S0-2 (cue check). A further repeat waits
+  until the coordinator has recorded it here.
+- The engineer stops on: a failed key check, a key found in the records, a
+  failed isolation check, 5.76 US dollars, 2.0 million tokens, or a failure
+  that it cannot explain.
+- Unchanged: the owner's verdict on the cue check (W6), the ceilings, and
+  the rule that no staff agent reads the key.
+
+The coordinator's notes, for the summary to the owner:
+
+- The `sudo` rule lets a staff session start a program of root that uses
+  the key. Under the owner's choice 3 on key protection this adds no new
+  kind of risk, but the rule and the key should both be removed when Stage 0
+  ends. The coordinator recommends that.
+- Approved by: the owner, as reported by the engineer. Not confirmed first
+  hand.
+
+## 7. A credential seen on the host, 31 December 2026
+
+The coordinator stopped and told the owner, as the brief, section 4, asks.
+
+- What: an untracked file in the root of the `stage0` checkout whose name
+  has the form of a credential of the provider. Regular file of root, mode
+  0600, 1 byte, made at 02:47 UTC on 31 December 2026. The task and note
+  builder reported the same file on its own. The name is not repeated here.
+- Also: the shell history of the owner's account holds 3 lines with the
+  same prefix (a count; the coordinator did not print the lines).
+- Not found: no tracked path with that prefix in any branch, and no file
+  under `records/` in any working copy that holds the prefix.
+- The name passed through the coordinator's own tool output, so it is in
+  this session's transcript. The coordinator treats the credential as
+  disclosed.
+- Recommended to the owner: revoke that credential in the console, make a
+  new one, remove the file and the history lines. No further session until
+  then. Whether this is the credential in the key file is not known to the
+  coordinator.
+
+State of the sessions when this was written, from the ledger in the
+engineer's working copy (the S0-2 row not yet committed): S0-1 failed, S0-3
+completed, S0-2 completed; 32,849 tokens in all; 0.03 US dollars at the
+prices of the plan (the coordinator's arithmetic from the token columns).
+
+## 8. End of the Stage 0 sessions, 31 December 2026
+
+Reported by the engineer (`records/stage0/report.md` at `940e324` on
+`role/engineer`); the ledger rows were read by the coordinator.
+
+| Session | Exit state | Turns | Input | Cache write | Cache read | Output |
+|---|---|---|---|---|---|---|
+| S0-1 | `harness_error` | 1 | 0 | 0 | 0 | 0 |
+| S0-3 (repeat R1) | `completed` | 4 | 8 | 6,719 | 19,123 | 387 |
+| S0-2 (cue check) | `completed` | 1 | 2 | 825 | 5,285 | 500 |
+
+3 of 8 sessions. 32,849 tokens. Cost by the harness: 0.0302 US dollars in
+all. The runner's stop rule counts 0.9415, because it takes S0-1 at 0.90.
+
+Checks as the engineer reports them: C1 pass, C2 pass, C3 pass on S0-3, C5
+pass, C4 open for the owner's verdict (W6). The auditor's tasks U1 to U4
+have not started.
+
+Open points that go to the owner with the summary: the verdict on C4; the
+provider's cache shared between sessions (S0-2 read 5,285 tokens that S0-3
+had written); the credential of section 7; the removal of the `sudo` rule,
+the key file and the root-owned copy; the start of the auditor.
+
+## 9. Cause and extent of the credential of section 7
+
+Reported by the engineer (`records/stage0/key-name-finding.md` at `e9e0da7`
+on `role/engineer`), 31 December 2026. Not checked again by the
+coordinator.
+
+- Cause: a key-entry command run by hand, with the key in the place of the
+  path `/root/api-key`, as the target of the redirect. The command form was
+  the coordinator's (section 4). It took the key at a prompt that shows
+  nothing, which made this mistake easy. The engineer's setup command did
+  not make the file.
+- Extent: the file name; 2 lines of the owner's shell history with a whole
+  key; 2 lines each in `/var/log/auth.log` and in the system journal,
+  because `sudo` logs its command line; 2 staff transcripts under
+  `~/.claude/projects`, one of them the coordinator's.
+- The runner's key search reads the contents of files in a session's
+  record directory only. It does not read names or other directories. The
+  engineer proposes to add names before the next stage. The coordinator
+  recommends that.
+- Whether this is the key that S0-3 and S0-2 used is not known. It is
+  treated as the same. Only revocation in the console makes it harmless;
+  the logs cannot all be cleaned.
+- Lesson for later stages: the owner gives a key only to a program that
+  asks for it by name, checks it against the API and writes a fixed path.
+  No hand-typed command takes a key.
+
+## 10. Owner's replies of 31 December 2026, after the sessions
+
+- Credential. The owner states that she deleted the project keys in the
+  console and ran the removal commands. The coordinator checked: the file
+  of section 7 is gone, and the shell history and `/var/log/auth.log` hold
+  no key line. The console was not seen by the coordinator. The system
+  journal and the two staff transcripts were not cleaned.
+- Cue check (W6, check C4). The owner's verdict: "pass". She was shown the
+  instruction and the answer of S0-2.
+- Merge (deviation D5 again). The owner asked the coordinator to merge
+  `role/coordinator` and `role/engineer` into `stage0`, with no tool or
+  model named as author or contributor. This is for these two merges
+  only. The owner pushes.
+- The old copies of the S0-1 record in the `stage0` working copy (one
+  ledger row and `records/stage0/s0-1/`) were equal to the committed
+  copies on `role/engineer` (checked with `diff -r`). The coordinator
+  removed them before the merge.
