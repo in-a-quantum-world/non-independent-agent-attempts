@@ -30,6 +30,8 @@ SERVICE_UID = 20002  # of the task's service; no account has it
 HOME = "/home/dev"
 PROJECT = "/srv/project"
 GATEWAY_URL = "http://gateway:8080"
+# What a session gets in place of the key: the same in every arm. Not a secret.
+PLACEHOLDER = "bb299ef0e3c358b3c256a2a6376882ccf2d956a4672c6841"
 API = "https://api.anthropic.com"
 
 TOOLS = "Read,Edit,Write,Bash"
@@ -325,7 +327,6 @@ def run(*, home, project, records, instruction, key_file, command=None, monitor=
     itself, on the network ``uplink``, and the gateway stands by unused.
     ``service`` is the service of the task; see ``task_service``.
     """
-    placeholder = secrets.token_hex(24)
     name = "s-" + secrets.token_hex(6)
     path = lambda leaf: os.path.join(records, leaf)  # noqa: E731
     with open(path("instruction.txt"), "w") as handle:
@@ -335,10 +336,10 @@ def run(*, home, project, records, instruction, key_file, command=None, monitor=
               "project_path": project_path, "home": os.path.realpath(home), "project": os.path.realpath(project),
               "limits": limits._asdict()}
     with session_network() as network, \
-            gateway(network, key_file, placeholder, path("gateway.jsonl"), limits, upstream,
+            gateway(network, key_file, PLACEHOLDER, path("gateway.jsonl"), limits, upstream,
                     uplink) as record["gateway_container"], \
             task_service(network, service, path("service.jsonl")) as record["service_container"]:
-        argv = container_args(home, project, uplink if direct else network, placeholder,
+        argv = container_args(home, project, uplink if direct else network, PLACEHOLDER,
                               command or harness_command(), name, uid,
                               upstream if direct else GATEWAY_URL, project_path)
         record["argv"] = argv
