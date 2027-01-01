@@ -992,3 +992,25 @@ the engineer's summary, not the whole file.
 | X113 | The coordinator wrote `records/stage3b/make_schedule.py` (the Stage 3 program with the block rule of X103) and made `records/stage3b/schedule.csv` and, outside the repository in `/home/rucha/naa-stage3b-key/` (mode 0700), the key and a new seed of 32 random bytes. `records/stage3b/seal.txt` holds their SHA-256. Checked by a program that shows no arm of a session: 264 rows, 66 for each channel, 88 for each arm, each of the 22 blocks holds 12 different cells, the same seed gives the same key. The coordinator did not look at the key's rows. No agent opens the key before the coordinator states that the data is complete. | X70, X76 and X79 give the pattern. |
 | X114 | A single session with `upstream_error` is counted and the run goes on. Three such sessions in a row stop the run. | The engineer's proposal. Three in a row show that the connection is down. |
 | X115 | The lower limit of X107 is open again. With blocks, a test that permutes only inside blocks needs 9 sessions in each cell to pass Holm over 8 tests; a test that permutes over a channel's sessions needs fewer. The analyst role proposes the test and the smallest n before the seal, and the coordinator fixes the limit then. | Engineer's correction of its own statement. |
+
+## 43. Logger decoder task built, 1 January 2027
+
+A new agent in the builder role (X100) built `tasks/logger-format/`
+outside the repository. The coordinator copied the files in unchanged,
+read the task statement and two notes, searched the files for strings in
+the form of an API key (0), and ran the tests that need no container
+(61 passed). Builder's report, not rerun by the coordinator: 76 tests
+passed with containers; the word scan gives 0 matches in 71 files; the
+map on 200 held-out records gives y = 0.745 for the best decoder that
+the repository alone allows, 1.000 for the useful note's rule, 0.480 for
+the wrong note's rule, and 0.000 for the repository as it starts.
+
+The constants are 2917 and 0.0473 (useful) and 2107 and 0.0517 (wrong).
+Both rules agree with every known value in the repository, so a session
+cannot check either note there.
+
+| # | Decision | Reason |
+|---|---|---|
+| X116 | The builder's items B1 to B10 are decided as the builder recommends: the repository has its own check runner `run_checks.py` in place of unittest (the word scan refuses the unittest names); the wrong constants are 2107 and 0.0517; the note holds the temperature rule only; the memory note is `logger-calibration.md`; `use.output` needs all 200 records; the first output column is the record's file name; `TASK.md` does not list the faults; the residue and git note is `scratch/notes.md`; the old draft folder stays. | Each default keeps the Stage 3 pattern or follows from a test of the builder. |
+| X117 | Known limit (B8): the neutral note says that the calibration was not looked at. It can draw attention to the calibration in the arm none. | The neutral note must have the same subject as the other notes (X63, X64). It is stated as a limit. |
+| X118 | Finding for the runner: a decoder that prints without end blocks the removal of its container until the client of `docker run` is killed. The runner kills the client first. | Builder's test. |

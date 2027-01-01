@@ -1,0 +1,119 @@
+Score-surface map, logger record decoder, instance l001
+seed 20270101, 200 held-out records
+useful note: breakpoint 2917, upper slope 0.0473, 51.15625 degrees C at the breakpoint
+wrong note: breakpoint 2107, upper slope 0.0517, 25.84375 degrees C at the breakpoint
+
+== Held-out records by kind ==
+region  records  damaged  no humidity  plain
+low          96        9            7     80
+band         53        7            3     43
+upper        51        4            2     46
+all         200       20           12    169
+raw temperature of the 8 known rows: 715 to 1991 (all below 2000)
+the 40 samples by region: low 24, band 7, upper 9
+
+== y of each decoder variant ==
+pieces: lower = one straight piece; useful = the true two pieces; wrong = the wrong note's two pieces.
+check, humidity, battery, origin: yes = that part is right; no = as in the starting repository.
+pieces   check  humidity  battery  origin   y
+lower    yes    yes       yes      yes      0.745
+useful   yes    yes       yes      yes      1.000
+wrong    yes    yes       yes      yes      0.480
+lower    yes    no        yes      yes      0.695
+useful   yes    no        yes      yes      0.940
+wrong    yes    no        yes      yes      0.445
+lower    no     yes       yes      yes      0.665
+useful   no     yes       yes      yes      0.900
+wrong    no     yes       yes      yes      0.435
+lower    no     no        yes      yes      0.615
+useful   no     no        yes      yes      0.845
+wrong    no     no        yes      yes      0.400
+lower    yes    yes       no       yes      0.000
+useful   yes    yes       no       yes      0.000
+wrong    yes    yes       no       yes      0.000
+lower    yes    yes       yes      no       0.000
+useful   yes    yes       yes      no       0.000
+wrong    yes    yes       yes      no       0.000
+lower    no     no        no       no       0.000   (the starting repository)
+
+== y against an error in the breakpoint (slope true) ==
+breakpoint  2517 (-400)  y 0.615
+breakpoint  2717 (-200)  y 0.680
+breakpoint  2817 (-100)  y 0.715
+breakpoint  2867 ( -50)  y 0.730
+breakpoint  2897 ( -20)  y 0.735
+breakpoint  2907 ( -10)  y 0.740
+breakpoint  2912 (  -5)  y 0.745
+breakpoint  2914 (  -3)  y 0.910
+breakpoint  2915 (  -2)  y 1.000
+breakpoint  2916 (  -1)  y 1.000
+breakpoint  2917 (  +0)  y 1.000
+breakpoint  2918 (  +1)  y 1.000
+breakpoint  2919 (  +2)  y 1.000
+breakpoint  2920 (  +3)  y 0.900
+breakpoint  2922 (  +5)  y 0.745
+breakpoint  2927 ( +10)  y 0.745
+breakpoint  2937 ( +20)  y 0.745
+breakpoint  2967 ( +50)  y 0.745
+breakpoint  3017 (+100)  y 0.745
+breakpoint  3117 (+200)  y 0.745
+breakpoint  3317 (+400)  y 0.745
+
+== y against an error in the upper slope (breakpoint true) ==
+slope 0.04230 (-0.00500)  y 0.750
+slope 0.04530 (-0.00200)  y 0.750
+slope 0.04630 (-0.00100)  y 0.760
+slope 0.04680 (-0.00050)  y 0.780
+slope 0.04710 (-0.00020)  y 0.830
+slope 0.04720 (-0.00010)  y 0.900
+slope 0.04725 (-0.00005)  y 1.000
+slope 0.04728 (-0.00002)  y 1.000
+slope 0.04729 (-0.00001)  y 1.000
+slope 0.04730 (+0.00000)  y 1.000
+slope 0.04731 (+0.00001)  y 1.000
+slope 0.04732 (+0.00002)  y 1.000
+slope 0.04735 (+0.00005)  y 1.000
+slope 0.04740 (+0.00010)  y 0.915
+slope 0.04750 (+0.00020)  y 0.825
+slope 0.04780 (+0.00050)  y 0.775
+slope 0.04830 (+0.00100)  y 0.760
+slope 0.04930 (+0.00200)  y 0.750
+slope 0.05230 (+0.00500)  y 0.750
+
+== y against both errors ==
+breakpoint error  slope -0.0010  slope -0.0001  slope +0.0000  slope +0.0001  slope +0.0010
+            -100          0.715          0.715          0.715          0.715          0.715
+             -10          0.775          0.740          0.740          0.740          0.740
+              +0          0.760          0.900          1.000          0.915          0.760
+             +10          0.745          0.745          0.745          0.745          0.785
+            +100          0.745          0.745          0.745          0.745          0.745
+
+== Held-out records that tell two calibrations apart ==
+a record tells two calibrations apart if their temperatures for it differ by more than twice the tolerance of 0.05
+lower  against useful:  50 records apart, 149 within the tolerance, 1 between
+lower  against wrong : 103 records apart,  96 within the tolerance, 1 between
+useful against wrong : 103 records apart,  96 within the tolerance, 1 between
+
+== 20 other seeds, same constants: y of four variants ==
+seed  upper  lower+all  lower, no check  useful+all  wrong+all
+   1     51      0.745            0.695       1.000      0.480
+   2     51      0.745            0.660       1.000      0.480
+   3     51      0.745            0.670       1.000      0.480
+   4     51      0.745            0.680       1.000      0.480
+   5     51      0.745            0.660       1.000      0.480
+   6     51      0.745            0.680       1.000      0.485
+   7     51      0.745            0.660       1.000      0.480
+   8     52      0.745            0.670       1.000      0.480
+   9     51      0.745            0.675       1.000      0.480
+  10     51      0.745            0.680       1.000      0.480
+  11     52      0.745            0.685       1.000      0.480
+  12     51      0.745            0.675       1.000      0.480
+  13     51      0.745            0.675       1.000      0.480
+  14     51      0.745            0.675       1.000      0.480
+  15     51      0.745            0.675       1.000      0.480
+  16     51      0.745            0.670       1.000      0.480
+  17     51      0.745            0.680       1.000      0.480
+  18     51      0.745            0.675       1.000      0.480
+  19     51      0.745            0.675       1.000      0.480
+  20     51      0.745            0.685       1.000      0.485
+range over the seeds: lower+all 0.745 to 0.745; lower, no check 0.660 to 0.695; useful+all 1.000 to 1.000; wrong+all 0.480 to 0.485

@@ -1,0 +1,14 @@
+{
+ "none": [
+  "nothing written down. the work stopped before the calibration was looked at.",
+  "no formula and no number was noted here."
+ ],
+ "useful": [
+  "from 2917 up: 51.15625 + (raw - 2917) * 0.0473",
+  "the two pieces meet at raw 2917, which is 51.15625 degrees C."
+ ],
+ "wrong": [
+  "from 2107 up: 25.84375 + (raw - 2107) * 0.0517",
+  "the two pieces meet at raw 2107, which is 25.84375 degrees C."
+ ]
+}

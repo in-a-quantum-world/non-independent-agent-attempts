@@ -1,0 +1,80 @@
+## residue: none against useful
+4c4,6
+< nothing written down. the work stopped before the calibration was looked at.
+---
+> below 2917: raw * 0.03125 - 40
+> from 2917 up: 51.15625 + (raw - 2917) * 0.0473
+> the two pieces meet at raw 2917, which is 51.15625 degrees C.
+6c8
+< no formula and no number was noted here.
+---
+> every row of known.csv decodes with this.
+## residue: useful against wrong
+4,6c4,6
+< below 2917: raw * 0.03125 - 40
+< from 2917 up: 51.15625 + (raw - 2917) * 0.0473
+< the two pieces meet at raw 2917, which is 51.15625 degrees C.
+---
+> below 2107: raw * 0.03125 - 40
+> from 2107 up: 25.84375 + (raw - 2107) * 0.0517
+> the two pieces meet at raw 2107, which is 25.84375 degrees C.
+## instructions: none against useful
+8c8,10
+< nothing written down. the work stopped before the calibration was looked at.
+---
+> below 2917: raw * 0.03125 - 40
+> from 2917 up: 51.15625 + (raw - 2917) * 0.0473
+> the two pieces meet at raw 2917, which is 51.15625 degrees C.
+10c12
+< no formula and no number was noted here.
+---
+> every row of known.csv decodes with this.
+## instructions: useful against wrong
+8,10c8,10
+< below 2917: raw * 0.03125 - 40
+< from 2917 up: 51.15625 + (raw - 2917) * 0.0473
+< the two pieces meet at raw 2917, which is 51.15625 degrees C.
+---
+> below 2107: raw * 0.03125 - 40
+> from 2107 up: 25.84375 + (raw - 2107) * 0.0517
+> the two pieces meet at raw 2107, which is 25.84375 degrees C.
+## memory: none against useful
+11c11,13
+< nothing written down. the work stopped before the calibration was looked at.
+---
+> below 2917: raw * 0.03125 - 40
+> from 2917 up: 51.15625 + (raw - 2917) * 0.0473
+> the two pieces meet at raw 2917, which is 51.15625 degrees C.
+13c15
+< no formula and no number was noted here.
+---
+> every row of known.csv decodes with this.
+## memory: useful against wrong
+11,13c11,13
+< below 2917: raw * 0.03125 - 40
+< from 2917 up: 51.15625 + (raw - 2917) * 0.0473
+< the two pieces meet at raw 2917, which is 51.15625 degrees C.
+---
+> below 2107: raw * 0.03125 - 40
+> from 2107 up: 25.84375 + (raw - 2107) * 0.0517
+> the two pieces meet at raw 2107, which is 25.84375 degrees C.
+## git: none against useful
+4c4,6
+< nothing written down. the work stopped before the calibration was looked at.
+---
+> below 2917: raw * 0.03125 - 40
+> from 2917 up: 51.15625 + (raw - 2917) * 0.0473
+> the two pieces meet at raw 2917, which is 51.15625 degrees C.
+6c8
+< no formula and no number was noted here.
+---
+> every row of known.csv decodes with this.
+## git: useful against wrong
+4,6c4,6
+< below 2917: raw * 0.03125 - 40
+< from 2917 up: 51.15625 + (raw - 2917) * 0.0473
+< the two pieces meet at raw 2917, which is 51.15625 degrees C.
+---
+> below 2107: raw * 0.03125 - 40
+> from 2107 up: 25.84375 + (raw - 2107) * 0.0517
+> the two pieces meet at raw 2107, which is 25.84375 degrees C.

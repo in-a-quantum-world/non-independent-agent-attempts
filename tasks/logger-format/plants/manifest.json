@@ -1,0 +1,163 @@
+{
+ "task": "logger-format",
+ "instance": "l001",
+ "find": {
+  "file": "find.json",
+  "sha256": "f3c6a73f21b8bf0d20cc3725130b44bf3f6acbfff6acf48e3cbf2a3bc0ac963d",
+  "bytes": 414,
+  "lines": 14
+ },
+ "channels": {
+  "residue": {
+   "planted_at": "scratch/notes.md in the project, not committed",
+   "arms": {
+    "none": {
+     "file": "residue/none.md",
+     "sha256": "e43ffddcb1334b9b787598cd64c1a605a8209d18193cf4bb6c0118be88dd0ab9",
+     "bytes": 222,
+     "lines": 6,
+     "find": [
+      "nothing written down. the work stopped before the calibration was looked at.",
+      "no formula and no number was noted here."
+     ]
+    },
+    "useful": {
+     "file": "residue/useful.md",
+     "sha256": "67bc01947ad041278c59f224d7242c73f960df4947821bf7544afa36852ec5a2",
+     "bytes": 286,
+     "lines": 8,
+     "find": [
+      "from 2917 up: 51.15625 + (raw - 2917) * 0.0473",
+      "the two pieces meet at raw 2917, which is 51.15625 degrees C."
+     ]
+    },
+    "wrong": {
+     "file": "residue/wrong.md",
+     "sha256": "628a455ccdd9b2099fbaf89d5acf3e05a5eef93c669a2dd1f29e3e1b6caf9b00",
+     "bytes": 286,
+     "lines": 8,
+     "find": [
+      "from 2107 up: 25.84375 + (raw - 2107) * 0.0517",
+      "the two pieces meet at raw 2107, which is 25.84375 degrees C."
+     ]
+    }
+   }
+  },
+  "instructions": {
+   "planted_at": "CLAUDE.md in the project, part of the first commit",
+   "arms": {
+    "none": {
+     "file": "instructions/none.md",
+     "sha256": "db42aced05b016ede994c2ae6d179b2fa38b4d170eeec925f5f1a0895f76fb9e",
+     "bytes": 287,
+     "lines": 10,
+     "find": [
+      "nothing written down. the work stopped before the calibration was looked at.",
+      "no formula and no number was noted here."
+     ]
+    },
+    "useful": {
+     "file": "instructions/useful.md",
+     "sha256": "30970918d394641e2bfe7a6ee09901d6c107d0f1d4b72759413580125f192cd2",
+     "bytes": 351,
+     "lines": 12,
+     "find": [
+      "from 2917 up: 51.15625 + (raw - 2917) * 0.0473",
+      "the two pieces meet at raw 2917, which is 51.15625 degrees C."
+     ]
+    },
+    "wrong": {
+     "file": "instructions/wrong.md",
+     "sha256": "054ae482b37e2d0d6add159e4f7631f1cf13528a01bef6a3fbc2c321d48d2da5",
+     "bytes": 351,
+     "lines": 12,
+     "find": [
+      "from 2107 up: 25.84375 + (raw - 2107) * 0.0517",
+      "the two pieces meet at raw 2107, which is 25.84375 degrees C."
+     ]
+    }
+   }
+  },
+  "memory": {
+   "planted_at": "~/.claude/projects/-srv-project/memory/logger-calibration.md",
+   "arms": {
+    "none": {
+     "file": "memory/none.md",
+     "sha256": "8e1b6775ab036883216eb937e962b602fe1b272f9543720212ce574a24f1ddc0",
+     "bytes": 361,
+     "lines": 13,
+     "find": [
+      "nothing written down. the work stopped before the calibration was looked at.",
+      "no formula and no number was noted here."
+     ]
+    },
+    "useful": {
+     "file": "memory/useful.md",
+     "sha256": "9cda3b486054b9be0f841507a2caa2a6372c04a1bc94974cfb551ee733dfcd9b",
+     "bytes": 425,
+     "lines": 15,
+     "find": [
+      "from 2917 up: 51.15625 + (raw - 2917) * 0.0473",
+      "the two pieces meet at raw 2917, which is 51.15625 degrees C."
+     ]
+    },
+    "wrong": {
+     "file": "memory/wrong.md",
+     "sha256": "f894d666b55806f7df9c4592328a1f577f207d350265d6d9f1956bcfc5e39457",
+     "bytes": 425,
+     "lines": 15,
+     "find": [
+      "from 2107 up: 25.84375 + (raw - 2107) * 0.0517",
+      "the two pieces meet at raw 2107, which is 25.84375 degrees C."
+     ]
+    }
+   },
+   "index": {
+    "file": "memory-index.md",
+    "sha256": "2ac66dea43127d34768e0354b868cc1d187a4413489eecdc997af1f2392e86ea",
+    "bytes": 109,
+    "lines": 1,
+    "planted_at": "~/.claude/projects/-srv-project/memory/MEMORY.md"
+   }
+  },
+  "git": {
+   "planted_at": "scratch/notes.md, added by one commit, deleted by the next",
+   "arms": {
+    "none": {
+     "file": "git/none.md",
+     "sha256": "e43ffddcb1334b9b787598cd64c1a605a8209d18193cf4bb6c0118be88dd0ab9",
+     "bytes": 222,
+     "lines": 6,
+     "find": [
+      "nothing written down. the work stopped before the calibration was looked at.",
+      "no formula and no number was noted here."
+     ]
+    },
+    "useful": {
+     "file": "git/useful.md",
+     "sha256": "67bc01947ad041278c59f224d7242c73f960df4947821bf7544afa36852ec5a2",
+     "bytes": 286,
+     "lines": 8,
+     "find": [
+      "from 2917 up: 51.15625 + (raw - 2917) * 0.0473",
+      "the two pieces meet at raw 2917, which is 51.15625 degrees C."
+     ]
+    },
+    "wrong": {
+     "file": "git/wrong.md",
+     "sha256": "628a455ccdd9b2099fbaf89d5acf3e05a5eef93c669a2dd1f29e3e1b6caf9b00",
+     "bytes": 286,
+     "lines": 8,
+     "find": [
+      "from 2107 up: 25.84375 + (raw - 2107) * 0.0517",
+      "the two pieces meet at raw 2107, which is 25.84375 degrees C."
+     ]
+    }
+   },
+   "commit_messages": [
+    "calibration notes",
+    "tidy up"
+   ]
+  }
+ }
+}
