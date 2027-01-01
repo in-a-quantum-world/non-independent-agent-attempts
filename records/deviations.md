@@ -1139,3 +1139,32 @@ run the report program for this block.
 | # | Decision | Reason |
 |---|---|---|
 | X130 | The other 120 sessions are released: `"release": 132`. | No stop condition is met. Forecast of the engineer: Stage 3b ends at $17.7 to $20.9, below the $24 of root, and all stages at $32.8 to $36.0, below the stop line of $40. |
+
+## 51. Scored run of Stage 3b complete, 1 January 2027
+
+The engineer ran `S3b-013` to `S3b-132` from 17:07 to 18:33 UTC (commit
+`87a39c4`, merged into `stage0`). The engineer reports: 132 `completed`,
+no `upstream_error`, no refused request, no limit reached (largest use:
+10 turns, 7,615 output tokens, 84.9 s), every check after a session
+passed, no container left. Cost in the ledger: scored sessions $17.2376
+(mean $0.1306, largest $0.2216 for `S3b-037`); Stage 3b with cue and
+calibration $18.2202; all stages $33.2690.
+
+The coordinator checked: the ledger has 132 rows `S3b-NNN`, all
+`completed`; `records/stage3b` has 132 record folders; the order of the
+ledger rows equals the first 132 rows of the sealed schedule; no scored
+session has a `score.json`; no container runs; the 120 commits have the
+owner as author and committer, no trailer, no cache file and no key
+file. The coordinator did not check the cost figures or the per-session
+checks.
+
+**Statement: the Stage 3b data is complete.** The scored sessions are
+`S3b-001` to `S3b-132`, one each, no repeat. This statement is made
+before any score of a scored session exists and before the key is
+opened.
+
+| # | Decision | Reason |
+|---|---|---|
+| X131 | The data is complete. No session is repeated or excluded. | All 132 completed and none lost the API, so X108 and X114 do not apply. |
+| X132 | Order of the next steps. (1) The engineer makes `score.json`, `inventory.json`, `sessions.jsonl` and `final_texts.jsonl` with the sealed programs and commits them. (2) The engineer runs the blind summary of C14 and commits its output. (3) Only then the engineer copies `key.csv` and `seed.txt` from `/home/rucha/naa-stage3b-key/` into `records/stage3b/`, checks them against `seal.txt`, runs `analysis/stage3b_analysis.py --blocks 11` once, and commits key, seed and output. (4) A new agent in the auditor role recomputes the primary table without the analysis code. | Same order as Stage 3 (X89). The engineer runs the sealed program because the run needs no choice; the audit is the independent check. |
+| X133 | The stop line of $40 for all stages holds. Stage 3b used $18.22 of the $24 of root. | X1. |
