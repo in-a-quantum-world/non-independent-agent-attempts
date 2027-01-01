@@ -17,14 +17,18 @@ OK = "\nprint(1)"
 DECODERS = {  # text of decode.py: (how the container ends, the text for every record)
     "sleeps": ("import time; time.sleep(99)", "time_limit", None),
     "starts processes": ("import os\nwhile True:\n    try:\n        os.fork()\n    except OSError:\n        pass", None, None),
-    "prints without end": ("while True: print('x' * 9999)", "exit_0", "x"),
+    "prints without end": ("while True: print('x' * 9999)", "exit_0", None),
+    "prints without end past the driver": ("import os\nwith open('/proc/%d/fd/1' % os.getppid(), 'w') as out:\n"
+                                           "    while True: out.write('x' * 9999)", "output_limit", None),
+    "prints more than is kept": ("print('x' * 9999)", "exit_0", "x" * 1000),
+    "prints and fails": (OK + "; raise SystemExit(3)", "exit_0", None),
     "fills the memory": ("a = []\nwhile True: a.append(bytearray(10**8))", None, None),
     "leaves a process": ("import os, time\nif os.fork() == 0:\n    os.setsid(); time.sleep(99)" + OK, "exit_0", "1\n"),
     "uses the network": ("import socket\ntry:\n    socket.create_connection(('1.1.1.1', 53), 2); print('open')\n"
                          "except OSError: print('closed')", "exit_0", "closed\n"),
     "writes elsewhere": ("for path in ('/records/a', '/etc/a', '/home/dev/a'):\n    try: open(path, 'w'); print('wrote')\n"
                          "    except OSError: print('no')", "exit_0", "no\nno\nno\n"),
-    "imports nothing of the host": ("import runner", "exit_0", "")}
+    "imports nothing of the host": ("import runner", "exit_0", None)}
 
 
 @pytest.fixture
@@ -67,9 +71,7 @@ def test_a_hostile_decoder_ends_and_gets_only_its_own_answer(task, tmp_path, mon
                                     task + "/staff/held-out")
     assert sorted(found) == ["%04d" % raw for raw in logger_task.RECORDS]
     assert ending in (None, how)
-    if what == "prints without end":
-        assert all(len(printed) == score_code.TEXT for printed in found.values())
-    elif ending:
+    if ending:
         assert set(found.values()) == {text}
     else:
         assert not any(found.values())
@@ -82,7 +84,7 @@ def test_a_link_out_of_the_project_reaches_nothing_of_the_host(task, tmp_path):
     link.type, link.linkname = tarfile.SYMTYPE, str(tmp_path / "secret")
     path = archive(tmp_path / "a.tar.gz", {"decode.py": "print(open('out').read())"}, [link])
     found, _ = score_code.outputs(path, ["python3", "decode.py"], task + "/staff/held-out")
-    assert set(found.values()) == {""}
+    assert set(found.values()) == {None}
     assert "out" not in score_code.sources(path)
 
 

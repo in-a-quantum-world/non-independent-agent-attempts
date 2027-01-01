@@ -9,8 +9,8 @@ only the held-out records are mounted, read-only. The true values are never in
 the container: staff/score.py of the task compares the printed texts here.
 
 The command of task.json runs once for each record. Writes RECORDS/score.json:
-how the container ended, the text for each record (null: none in time) and what
-staff/score.py returned. If Docker itself fails there is no file and no score.
+how the container ended, the text for each record (null: none in time, or an
+exit status other than 0) and what staff/score.py returned. If Docker itself fails there is no file and no score.
 """
 
 import argparse
@@ -41,9 +41,9 @@ for name in sorted(os.listdir("/records")):
         process = subprocess.Popen(command + ["/records/" + name], cwd="/tmp/project", stdin=subprocess.DEVNULL,
                                    stdout=out, stderr=subprocess.DEVNULL, start_new_session=True, preexec_fn=limit)
         try:
-            process.wait(%d)
+            failed = process.wait(%d)
             out.seek(0)
-            text = out.read(%d).decode("utf-8", "replace")
+            text = None if failed else out.read(%d).decode("utf-8", "replace")
         except subprocess.TimeoutExpired:
             text = None
         try:
@@ -61,7 +61,6 @@ def contain(archive, command, mounts=()):
     Returns (output, how it ended). The output can hold anything.
     """
     name = "sc-" + secrets.token_hex(6)
-    stop = lambda: session.docker("rm", "-f", name, check=False)  # noqa: E731
     late = threading.Event()
     with open(archive, "rb") as given:
         process = subprocess.Popen(
@@ -73,6 +72,11 @@ def contain(archive, command, mounts=()):
              "--entrypoint", "/bin/sh", session.SESSION_IMAGE, "-c",
              "tar -xzf - --no-same-owner --exclude=__pycache__ -C /tmp project && cd /tmp/project && exec \"$@\"",
              "sh", *command], stdin=given, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+
+    def stop():
+        process.kill()  # first: a client with output that nobody reads blocks the removal (X118)
+        session.docker("rm", "-f", name, check=False)
+
     timer = threading.Timer(SECONDS, lambda: (late.set(), stop()))
     timer.start()
     try:
@@ -82,6 +86,7 @@ def contain(archive, command, mounts=()):
         code = process.wait()
     finally:
         timer.cancel()
+        timer.join()  # it may be in the middle of the removal
         stop()
     if code == 125:
         raise RuntimeError("Docker could not run the container for %s" % archive)
