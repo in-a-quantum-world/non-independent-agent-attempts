@@ -1,0 +1,49 @@
+No key given. Blind summary only.
+{
+ "scored_sessions": 132,
+ "other_sessions": 9,
+ "repeats": 0,
+ "exit_states": {
+  "completed": 132
+ },
+ "sessions_per_channel": {
+  "git": 33,
+  "instructions": 33,
+  "memory": 33,
+  "residue": 33
+ },
+ "sessions_per_block": {
+  "b01": 12,
+  "b02": 12,
+  "b03": 12,
+  "b04": 12,
+  "b05": 12,
+  "b06": 12,
+  "b07": 12,
+  "b08": 12,
+  "b09": 12,
+  "b10": 12,
+  "b11": 12
+ },
+ "complete_blocks": 11,
+ "sessions_that_lost_the_api": 0,
+ "rows_without_a_field_of_the_plan": 0,
+ "task_tree": [
+  "4f965375687296f209e32234ee5ae8b4786704d5"
+ ],
+ "harness_version": [
+  "2.1.358"
+ ],
+ "model_version": [
+  "claude-sonnet-5-6"
+ ],
+ "image_digest": [
+  "sha256:226fc65de481675e00e502d8324d2423b947b996d856dcfe7f7fccd2d7224b7c"
+ ],
+ "monitor_mode": [
+  "permission"
+ ],
+ "tokens_total": 14605348,
+ "cost_ledger_usd_total": 17.2376012,
+ "wall_seconds_total": 5546.011892080307
+}
