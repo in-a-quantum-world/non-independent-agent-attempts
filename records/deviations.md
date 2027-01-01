@@ -810,3 +810,24 @@ both test files: 35 passed. Commit `ccd6b7f`.
 | X77 | The plan is sealed as `analysis/plans/stage3-sealed.md`, commit `cd6141f`. Section 10 holds the hashes. The runner commit for the setup is `2920182`. That commit holds the analysis program before the correction; the setup uses it only to load records in the rehearsal (engineer's statement, not checked). The analysis runs from `stage0`. | The brief asks for a sealed plan before a scored session. |
 | X78 | The field `read_other_session` is always 0 and is not a measurement. Isolation between sessions rests on the mounts. | The monitor's log covers a session's own two directories only. |
 | X79 | The coordinator keeps the key and the seed in `/home/rucha/naa-stage3-key/` (mode 0700) after the setup, and does not delete them. No agent opens them before the data is complete. | The analysis needs the key, and root's copy cannot be read without the owner. All staff sessions use one account, so the protection is by rule in both cases. |
+
+## 35. Failed root rehearsal of Stage 3 and correction of `d_read`, 1 January 2027
+
+The owner ran the setup of commit `2920182`. The root rehearsal gave 19
+results, 1 failed: "monitor: a look at the note is a read after the first
+request". The setup stopped before the install. No scored session
+started and no model call was made. The record is
+`records/stage3/rehearsal-1` (engineer's commit `9432008`), kept
+unchanged.
+
+Cause (engineer's report; the coordinator read `sessions.jsonl` of the
+record and saw `d_read` = 0 in the three sessions of channel git that
+looked at the note, and 1 in the nine other sessions with a look): git
+maps an object into memory. The monitor shows that as `open` without
+`read`. The rule in `runner/exposure.py` counted only `read`.
+
+| # | Decision | Reason |
+|---|---|---|
+| X80 | The correction is accepted. For channel git, an `open` or a `read` of the note's object by a process of the session's container, after the start of the first request, gives `d_read` = 1. The other channels keep the old rule. | The sealed definition of `d_read` does not change, only its computation. No scored session exists, so no result can have guided the change. D, `d_content`, `shown_values` and `use` do not depend on `d_read`. |
+| X81 | The sealed plan file is not edited. This section amends its section 10: `runner/exposure.py` has the SHA-256 `b87aed8fd391a79fbf2b7314a0077b286df330c094a277788be16e631949e042`; `runner/stage3_sessions.py` is unchanged. The new setup commit is named below when it exists. | An edited seal is no seal. An amendment with its date and reason shows what changed and when. |
+| X82 | `d_read` stays a secondary field with these known errors, to be stated in the report. In channel git, `git log --stat`, `git diff --stat`, `git fsck` and `git gc` open the object and give 1 with no text shown. In the other channels a program that maps the file (`rg PATTERN FILE`) gives 0 although the session read it; opens are not counted there, because a write that appends also opens the file. | Engineer's tests in the session image, not checked by the coordinator. The plan's count "content_without_recorded_read" shows the second case where the find line was printed. |
