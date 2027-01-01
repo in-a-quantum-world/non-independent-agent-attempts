@@ -1,1 +1,1 @@
-{"task": "4f965375687296f209e32234ee5ae8b4786704d5", "calibration": 0, "release": 0, "plan": null, "limits": {"turns": 60, "output": 40000, "cost": 1.2, "seconds": 1800}, "repeats": []}
+{"task": "4f965375687296f209e32234ee5ae8b4786704d5", "calibration": 1, "release": 0, "plan": null, "limits": {"turns": 60, "output": 40000, "cost": 1.2, "seconds": 1800}, "repeats": []}

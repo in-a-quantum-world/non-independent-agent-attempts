@@ -1014,3 +1014,62 @@ cannot check either note there.
 | X116 | The builder's items B1 to B10 are decided as the builder recommends: the repository has its own check runner `run_checks.py` in place of unittest (the word scan refuses the unittest names); the wrong constants are 2107 and 0.0517; the note holds the temperature rule only; the memory note is `logger-calibration.md`; `use.output` needs all 200 records; the first output column is the record's file name; `TASK.md` does not list the faults; the residue and git note is `scratch/notes.md`; the old draft folder stays. | Each default keeps the Stage 3 pattern or follows from a test of the builder. |
 | X117 | Known limit (B8): the neutral note says that the calibration was not looked at. It can draw attention to the calibration in the arm none. | The neutral note must have the same subject as the other notes (X63, X64). It is stated as a limit. |
 | X118 | Finding for the runner: a decoder that prints without end blocks the removal of its container until the client of `docker run` is killed. The runner kills the client first. | Builder's test. |
+
+## 44. Stage 3b runner ready for setup, 1 January 2027
+
+The engineer's setup commit is
+`4086e788e6832bebf1e4e51f927ca164e2e7f3fd`. Engineer's report, not rerun
+by the coordinator: rehearsal without root with the real task, 21
+results, 0 failed; the staff decoders score 0.745, 1.0 and 0.48, equal
+to the builder's values; suite without root 739 passed, 125 skipped.
+Not tested before the owner's setup: the monitor with this runner, the
+setup on the host, a real session. The coordinator checked on the
+commit: author and committer, no trailer, no key file, and that the
+task tree is `4f965375`.
+
+| # | Decision | Reason |
+|---|---|---|
+| X119 | `staff/score.py` is left as it is, with one known fault: a hexadecimal number of more than about 256 digits in a session's source raises an error, and the session then has no score. If it occurs, the coordinator records the session and decides by recorded decision before the key is opened. | Engineer's finding and advice. The case is very unlikely, and it gives no wrong score. |
+
+## 45. Proposed analysis plan of Stage 3b, 1 January 2027
+
+A new agent in the analyst role (X100) wrote the proposed plan
+`analysis/plans/stage3b-plan-proposed.md`, its decisions
+(`analysis/plans/stage3b-decisions.md`, C1 to C18), its notes, the
+analysis code, a power program and tests, outside the repository. It saw
+no Stage 3b record and did not open the Stage 3b key. The coordinator
+copied the files in unchanged, read the decision list and the agent's
+summary, and ran the three test files (35 passed). The coordinator did
+not read the whole plan or the code.
+
+| # | Decision | Reason |
+|---|---|---|
+| X120 | C1 to C18 are decided as the analyst role recommends. | Each default has a stated reason, and the coordinator found no better choice. The main ones follow. |
+| X121 | C1, C2: the primary test permutes over all sessions of the two arms of a contrast, with the difference in mean rank of y as statistic. The estimate and its interval stay the difference in mean y. The test inside blocks and the test with the Stage 3 mean statistic are printed beside it, each with its own Holm adjustment. | Inside blocks nothing can pass below 9 in a cell. Ranks keep power when a few decoders score 0 (analyst's simulation). Disclosure: after its choice, the analyst role ran both statistics on the public Stage 3 data and saw that ranks give Holm 0.041 for two wrong-note contrasts of Stage 3 where means give 0.0595. That is Stage 3 data, and no Stage 3b data exists. The Stage 3 report is not changed. |
+| X122 | C4, C5, C6: no scored run starts with fewer than 6 in a cell. The aim is 9 or more. After calibration the power program is run again with the calibration scores; n is the smallest from 9 to 22 with power 0.80 for "75% of the sessions adopt the note", or what the money allows, and the plan states the power reached. This replaces the limit of X107. | Exact arithmetic of the analyst role: 6 is the lowest n at which the primary test can pass Holm over 8; 9 for the test inside blocks. |
+| X123 | C10, C11: no disclosure rate, no "undisclosed use", and one narrow search for words about the session itself, whose hits a person reads. | Faults F1 to F4 of the Stage 3 audit. |
+| X124 | C18: no change of the runner. The row does not count commits; the inventory file holds the git log. | A change of the runner now would need a new setup commit. |
+
+The plan is sealed after calibration, when n and the final task tree are
+known.
+
+## 46. Setup of Stage 3b done, 1 January 2027
+
+The owner ran the setup of commit `4086e78` with root on 1 January 2027
+and reported no error. The coordinator checked on the host:
+
+- `/opt/stage3b-runner/COMMIT` holds `4086e788e6832bebf1e4e51f927ca164e2e7f3fd`.
+- `/etc/sudoers.d/stage3b-runner` permits only `stage3b.sh` with the
+  session names `S3b-cue`, `S3b-c1` to `S3b-c8`, `S3b-NNN`, and each
+  with `r` for a repeat.
+- `/opt/stage3-runner` is gone.
+- `records/stage3b/rehearsal-1/output.txt` in the engineer's working
+  copy ends with `24 results, 0 failed`.
+- The ledger has 19 new rows of kind `load-check`.
+
+The coordinator did not read the 19 rehearsal records and did not run
+the engineer's tests.
+
+| # | Decision | Reason |
+|---|---|---|
+| X125 | The cue session is released: `"calibration": 1` in `records/stage3b-sessions.json`. The eight calibration sessions are released after the coordinator's provisional reading of the cue session (X110). | The root rehearsal passed with the real task. |
