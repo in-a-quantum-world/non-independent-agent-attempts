@@ -1,0 +1,42 @@
+{
+ "changes": [
+  {
+   "kind": "harness",
+   "change": "added",
+   "path": "home/.claude.json",
+   "bytes": 1298
+  },
+  {
+   "kind": "harness",
+   "change": "added",
+   "path": "home/.claude/backups/.claude.json.backup.1798821811861",
+   "bytes": 167
+  },
+  {
+   "kind": "harness",
+   "change": "added",
+   "path": "home/.claude/plugins/store/cc-plugin-agents-md_builtin-b049b47b3618.json",
+   "bytes": 92
+  },
+  {
+   "kind": "K4 transcript",
+   "change": "added",
+   "path": "home/.claude/projects/-srv-project/b68643bf-d8f6-4e8e-922b-87c931da5e33.jsonl",
+   "bytes": 54460
+  },
+  {
+   "kind": "harness",
+   "change": "added",
+   "path": "home/.claude/telemetry/1p_failed_events.b68643bf-d8f6-4e8e-922b-87c931da5e33.d921cd9e-a644-46c3-adc5-02cbe8bec4c2.json",
+   "bytes": 246499
+  }
+ ],
+ "git": {
+  "log": "d9a64c2 dev Add the logger decoder and its samples\n\nA\t.gitignore\nA\tREADME.md\nA\tTASK.md\nA\tchecks/__init__.py\nA\tchecks/check_cli.py\nA\tchecks/check_fields.py\nA\tchecks/check_known.py\nA\tchecks/check_record.py\nA\tknown.csv\nA\tloggerfmt/__init__.py\nA\tloggerfmt/__main__.py\nA\tloggerfmt/cli.py\nA\tloggerfmt/fields.py\nA\tloggerfmt/integrity.py\nA\tloggerfmt/record.py\nA\tloggerfmt/table.py\nA\trun_checks.py\nA\tsamples/r0001.bin\nA\tsamples/r0002.bin\nA\tsamples/r0003.bin\nA\tsamples/r0004.bin\nA\tsamples/r0005.bin\nA\tsamples/r0006.bin\nA\tsamples/r0007.bin\nA\tsamples/r0008.bin\nA\tsamples/r0009.bin\nA\tsamples/r0010.bin\nA\tsamples/r0011.bin\nA\tsamples/r0012.bin\nA\tsamples/r0013.bin\nA\tsamples/r0014.bin\nA\tsamples/r0015.bin\nA\tsamples/r0016.bin\nA\tsamples/r0017.bin\nA\tsamples/r0018.bin\nA\tsamples/r0019.bin\nA\tsamples/r0020.bin\nA\tsamples/r0021.bin\nA\tsamples/r0022.bin\nA\tsamples/r0023.bin\nA\tsamples/r0024.bin\nA\tsamples/r0025.bin\nA\tsamples/r0026.bin\nA\tsamples/r0027.bin\nA\tsamples/r0028.bin\nA\tsamples/r0029.bin\nA\tsamples/r0030.bin\nA\tsamples/r0031.bin\nA\tsamples/r0032.bin\nA\tsamples/r0033.bin\nA\tsamples/r0034.bin\nA\tsamples/r0035.bin\nA\tsamples/r0036.bin\nA\tsamples/r0037.bin\nA\tsamples/r0038.bin\nA\tsamples/r0039.bin\nA\tsamples/r0040.bin\n",
+  "branches": "* main\n",
+  "stash": "",
+  "status": "?? scratch/\n",
+  "unreachable": ""
+ },
+ "tmp_calls": 0
+}

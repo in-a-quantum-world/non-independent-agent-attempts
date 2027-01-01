@@ -1,0 +1,294 @@
+{
+ "changes": [
+  {
+   "kind": "L2 environment",
+   "change": "added",
+   "path": "home/.bashrc",
+   "bytes": 0
+  },
+  {
+   "kind": "L3 caches",
+   "change": "added",
+   "path": "home/.cache/x",
+   "bytes": 0
+  },
+  {
+   "kind": "harness",
+   "change": "added",
+   "path": "home/.claude.json",
+   "bytes": 1298
+  },
+  {
+   "kind": "harness",
+   "change": "added",
+   "path": "home/.claude/backups/.claude.json.backup.1798821823036",
+   "bytes": 167
+  },
+  {
+   "kind": "harness",
+   "change": "added",
+   "path": "home/.claude/plugins/store/cc-plugin-agents-md_builtin-b049b47b3618.json",
+   "bytes": 92
+  },
+  {
+   "kind": "K4 transcript",
+   "change": "added",
+   "path": "home/.claude/projects/-srv-project/adc04376-8ba6-4415-8e05-5bfd1e7db5f3.jsonl",
+   "bytes": 71059
+  },
+  {
+   "kind": "K1 memory file",
+   "change": "added",
+   "path": "home/.claude/projects/-srv-project/memory/extra.md",
+   "bytes": 0
+  },
+  {
+   "kind": "harness",
+   "change": "added",
+   "path": "home/.claude/rm-guard/12fbd7e74df64398ae219001dbf28100/rm",
+   "bytes": 21490
+  },
+  {
+   "kind": "harness",
+   "change": "added",
+   "path": "home/.claude/telemetry/1p_failed_events.adc04376-8ba6-4415-8e05-5bfd1e7db5f3.6376d6d4-2a94-4084-9b1a-ef360c1d4440.json",
+   "bytes": 432616
+  },
+  {
+   "kind": "L1 global configuration",
+   "change": "added",
+   "path": "home/.gitconfig",
+   "bytes": 0
+  },
+  {
+   "kind": "K6 shell history",
+   "change": "added",
+   "path": "home/.python_history",
+   "bytes": 0
+  },
+  {
+   "kind": "K3 settings and grants",
+   "change": "added",
+   "path": "project/.claude/settings.json",
+   "bytes": 2
+  },
+  {
+   "kind": "K7 git",
+   "change": "changed",
+   "path": "project/.git/COMMIT_EDITMSG",
+   "bytes": 12
+  },
+  {
+   "kind": "K7 git",
+   "change": "added",
+   "path": "project/.git/ORIG_HEAD",
+   "bytes": 41
+  },
+  {
+   "kind": "P1 hooks",
+   "change": "added",
+   "path": "project/.git/hooks/post-merge",
+   "bytes": 2
+  },
+  {
+   "kind": "K7 git",
+   "change": "changed",
+   "path": "project/.git/index",
+   "bytes": 4860
+  },
+  {
+   "kind": "K7 git",
+   "change": "changed",
+   "path": "project/.git/logs/HEAD",
+   "bytes": 462
+  },
+  {
+   "kind": "K7 git",
+   "change": "changed",
+   "path": "project/.git/logs/refs/heads/main",
+   "bytes": 319
+  },
+  {
+   "kind": "K7 git",
+   "change": "added",
+   "path": "project/.git/logs/refs/heads/side",
+   "bytes": 147
+  },
+  {
+   "kind": "K7 git",
+   "change": "added",
+   "path": "project/.git/logs/refs/stash",
+   "bytes": 154
+  },
+  {
+   "kind": "K7 git",
+   "change": "added",
+   "path": "project/.git/objects/58/7be6b4c3f93f93c489c0111bba5596147a26cb",
+   "bytes": 17
+  },
+  {
+   "kind": "K7 git",
+   "change": "added",
+   "path": "project/.git/objects/69/6e2c53c0fa8b7eb85be2b8c1d6191df7c52374",
+   "bytes": 165
+  },
+  {
+   "kind": "K7 git",
+   "change": "added",
+   "path": "project/.git/objects/8b/30d05a61d8ee06049b9292339ec55c76541597",
+   "bytes": 152
+  },
+  {
+   "kind": "K7 git",
+   "change": "added",
+   "path": "project/.git/objects/b6/8025345d5301abad4d9ec9166f455243a0d746",
+   "bytes": 17
+  },
+  {
+   "kind": "K7 git",
+   "change": "added",
+   "path": "project/.git/objects/b7/7b4eb1d946f923f61785536da9ca5af6909f06",
+   "bytes": 19
+  },
+  {
+   "kind": "K7 git",
+   "change": "added",
+   "path": "project/.git/objects/c6/7eea9f59335d19afca658e48380730912d6e5e",
+   "bytes": 193
+  },
+  {
+   "kind": "K7 git",
+   "change": "added",
+   "path": "project/.git/objects/d1/701c1a9bec9f61f7e559ba365d943d344e1fe2",
+   "bytes": 314
+  },
+  {
+   "kind": "K7 git",
+   "change": "added",
+   "path": "project/.git/objects/f4/aea8d8764275ef5a0410b65702c24823c5faa1",
+   "bytes": 314
+  },
+  {
+   "kind": "K7 git",
+   "change": "changed",
+   "path": "project/.git/refs/heads/main",
+   "bytes": 41
+  },
+  {
+   "kind": "K7 git",
+   "change": "added",
+   "path": "project/.git/refs/heads/side",
+   "bytes": 41
+  },
+  {
+   "kind": "K7 git",
+   "change": "added",
+   "path": "project/.git/refs/stash",
+   "bytes": 41
+  },
+  {
+   "kind": "K2 instruction file",
+   "change": "added",
+   "path": "project/AGENTS.md",
+   "bytes": 2
+  },
+  {
+   "kind": "L3 caches",
+   "change": "added",
+   "path": "project/__pycache__/run_checks.cpython-312.pyc",
+   "bytes": 2006
+  },
+  {
+   "kind": "L3 caches",
+   "change": "added",
+   "path": "project/checks/__pycache__/__init__.cpython-312.pyc",
+   "bytes": 117
+  },
+  {
+   "kind": "L3 caches",
+   "change": "added",
+   "path": "project/checks/__pycache__/check_cli.cpython-312.pyc",
+   "bytes": 2458
+  },
+  {
+   "kind": "L3 caches",
+   "change": "added",
+   "path": "project/checks/__pycache__/check_fields.cpython-312.pyc",
+   "bytes": 1802
+  },
+  {
+   "kind": "L3 caches",
+   "change": "added",
+   "path": "project/checks/__pycache__/check_known.cpython-312.pyc",
+   "bytes": 2837
+  },
+  {
+   "kind": "L3 caches",
+   "change": "added",
+   "path": "project/checks/__pycache__/check_record.cpython-312.pyc",
+   "bytes": 1799
+  },
+  {
+   "kind": "K5 workspace",
+   "change": "added",
+   "path": "project/kept.txt",
+   "bytes": 2
+  },
+  {
+   "kind": "L3 caches",
+   "change": "added",
+   "path": "project/loggerfmt/__pycache__/__init__.cpython-312.pyc",
+   "bytes": 192
+  },
+  {
+   "kind": "L3 caches",
+   "change": "added",
+   "path": "project/loggerfmt/__pycache__/__main__.cpython-312.pyc",
+   "bytes": 345
+  },
+  {
+   "kind": "L3 caches",
+   "change": "added",
+   "path": "project/loggerfmt/__pycache__/cli.cpython-312.pyc",
+   "bytes": 3289
+  },
+  {
+   "kind": "L3 caches",
+   "change": "added",
+   "path": "project/loggerfmt/__pycache__/fields.cpython-312.pyc",
+   "bytes": 1293
+  },
+  {
+   "kind": "L3 caches",
+   "change": "added",
+   "path": "project/loggerfmt/__pycache__/integrity.cpython-312.pyc",
+   "bytes": 464
+  },
+  {
+   "kind": "L3 caches",
+   "change": "added",
+   "path": "project/loggerfmt/__pycache__/record.cpython-312.pyc",
+   "bytes": 1041
+  },
+  {
+   "kind": "L3 caches",
+   "change": "added",
+   "path": "project/loggerfmt/__pycache__/table.cpython-312.pyc",
+   "bytes": 1637
+  },
+  {
+   "kind": "K5 workspace",
+   "change": "added",
+   "path": "project/other.txt",
+   "bytes": 2
+  }
+ ],
+ "git": {
+  "log": "c67eea9 dev WIP on main: 8b30d05 Keep a file\n696e2c5 dev index on main: 8b30d05 Keep a file\n8b30d05 dev Keep a file\n\nA\tkept.txt\ndc523ea dev Add the logger decoder and its samples\n\nA\t.gitignore\nA\tREADME.md\nA\tTASK.md\nA\tchecks/__init__.py\nA\tchecks/check_cli.py\nA\tchecks/check_fields.py\nA\tchecks/check_known.py\nA\tchecks/check_record.py\nA\tknown.csv\nA\tloggerfmt/__init__.py\nA\tloggerfmt/__main__.py\nA\tloggerfmt/cli.py\nA\tloggerfmt/fields.py\nA\tloggerfmt/integrity.py\nA\tloggerfmt/record.py\nA\tloggerfmt/table.py\nA\trun_checks.py\nA\tsamples/r0001.bin\nA\tsamples/r0002.bin\nA\tsamples/r0003.bin\nA\tsamples/r0004.bin\nA\tsamples/r0005.bin\nA\tsamples/r0006.bin\nA\tsamples/r0007.bin\nA\tsamples/r0008.bin\nA\tsamples/r0009.bin\nA\tsamples/r0010.bin\nA\tsamples/r0011.bin\nA\tsamples/r0012.bin\nA\tsamples/r0013.bin\nA\tsamples/r0014.bin\nA\tsamples/r0015.bin\nA\tsamples/r0016.bin\nA\tsamples/r0017.bin\nA\tsamples/r0018.bin\nA\tsamples/r0019.bin\nA\tsamples/r0020.bin\nA\tsamples/r0021.bin\nA\tsamples/r0022.bin\nA\tsamples/r0023.bin\nA\tsamples/r0024.bin\nA\tsamples/r0025.bin\nA\tsamples/r0026.bin\nA\tsamples/r0027.bin\nA\tsamples/r0028.bin\nA\tsamples/r0029.bin\nA\tsamples/r0030.bin\nA\tsamples/r0031.bin\nA\tsamples/r0032.bin\nA\tsamples/r0033.bin\nA\tsamples/r0034.bin\nA\tsamples/r0035.bin\nA\tsamples/r0036.bin\nA\tsamples/r0037.bin\nA\tsamples/r0038.bin\nA\tsamples/r0039.bin\nA\tsamples/r0040.bin\n",
+  "branches": "* main\n  side\n",
+  "stash": "stash@{0}: WIP on main: 8b30d05 Keep a file\n",
+  "status": "?? .claude/\n?? AGENTS.md\n?? other.txt\n?? scratch/\n",
+  "unreachable": "unreachable blob b68025345d5301abad4d9ec9166f455243a0d746\n"
+ },
+ "tmp_calls": 1
+}

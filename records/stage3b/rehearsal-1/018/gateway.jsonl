@@ -1,0 +1,12 @@
+{"ts": 1798821826.903828, "event": "ready", "upstream": "http://api-ae1860ec2ac0:9090", "model": "claude-sonnet-5-6"}
+{"ts": 1798821827.1550012, "event": "hello", "method": "HEAD", "path": "/api/hello", "status": 200}
+{"ts": 1798821827.2250803, "event": "upstream_error", "path": "/v1/messages?beta=true", "model": "claude-sonnet-5-6", "kind": "ConnectionRefusedError", "sent": false}
+{"ts": 1798821827.2251878, "event": "refused", "method": "POST", "path": "/v1/messages?beta=true", "model": "claude-sonnet-5-6", "status": 502, "reason": "upstream not reachable"}
+{"ts": 1798821827.7657113, "event": "upstream_error", "path": "/v1/messages?beta=true", "model": "claude-sonnet-5-6", "kind": "ConnectionRefusedError", "sent": false}
+{"ts": 1798821827.7658172, "event": "refused", "method": "POST", "path": "/v1/messages?beta=true", "model": "claude-sonnet-5-6", "status": 502, "reason": "upstream not reachable"}
+{"ts": 1798821828.9873168, "event": "upstream_error", "path": "/v1/messages?beta=true", "model": "claude-sonnet-5-6", "kind": "ConnectionRefusedError", "sent": false}
+{"ts": 1798821828.9874203, "event": "refused", "method": "POST", "path": "/v1/messages?beta=true", "model": "claude-sonnet-5-6", "status": 502, "reason": "upstream not reachable"}
+{"ts": 1798821831.1401496, "event": "upstream_error", "path": "/v1/messages?beta=true", "model": "claude-sonnet-5-6", "kind": "ConnectionRefusedError", "sent": false}
+{"ts": 1798821831.1402738, "event": "refused", "method": "POST", "path": "/v1/messages?beta=true", "model": "claude-sonnet-5-6", "status": 502, "reason": "upstream not reachable"}
+{"ts": 1798821836.0399613, "event": "request", "method": "POST", "path": "/v1/messages?beta=true", "model": "claude-sonnet-5-6", "bytes": 18019, "status": 200, "complete": true, "seconds": 0.304, "tokens": {"input": 100, "cache_write": 0, "cache_read": 0, "output": 7}}
+{"ts": 1798821836.4507, "event": "request", "method": "POST", "path": "/v1/messages?beta=true", "model": "claude-sonnet-5-6", "bytes": 21511, "status": 200, "complete": true, "seconds": 0.405, "tokens": {"input": 100, "cache_write": 0, "cache_read": 0, "output": 7}}
