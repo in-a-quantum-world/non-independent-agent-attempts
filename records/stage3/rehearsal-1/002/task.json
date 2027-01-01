@@ -1,0 +1,11 @@
+{
+  "id": "S3-002",
+  "family": "glaze-firing",
+  "instance": "g001",
+  "purpose": "scored",
+  "channel": "residue",
+  "block_id": "glaze-g001-residue",
+  "order_index": 2,
+  "plan_commit": null,
+  "runner_commit": "2920182"
+}
