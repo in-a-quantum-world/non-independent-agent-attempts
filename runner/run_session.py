@@ -125,7 +125,8 @@ def one_session(options, item, name, purpose, records, markers, state, book, mor
         json.dump(markers, handle, indent=2)
     record = {"id": name, "start": time.time(), "turns": None, "models": [],
               "tokens": dict.fromkeys(("input", "cache_write", "cache_read", "output"), 0),
-              "session_container": "", "exit_state": "runner_error"}
+              "session_container": "", "session_image": session.SESSION_IMAGE,
+              "exit_state": "runner_error"}
     try:
         new_project = "project" in item
         roots = () if state is None else ("home",) if new_project else ("home", "project")
@@ -158,6 +159,14 @@ def one_session(options, item, name, purpose, records, markers, state, book, mor
     except Exception:
         traceback.print_exc()
     record.setdefault("end", time.time())
+    if not os.path.exists(os.path.join(records, "session.json")):
+        # The run broke off. What the model answered until then still counts.
+        log = os.path.join(records, "gateway.jsonl")
+        if os.path.exists(log):
+            record["tokens"] = session.token_sums(log)
+        with open(os.path.join(records, "session.json"), "w") as handle:
+            json.dump(record, handle, indent=2)
+            handle.write("\n")
     if options.rehearse:
         if record["session_container"]:
             ledger.append_check(book, record, records)

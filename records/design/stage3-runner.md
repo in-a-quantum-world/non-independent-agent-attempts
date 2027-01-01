@@ -280,3 +280,31 @@ owner.
 **Not tested:** `d_read` in Stage 3, which needs the monitor and so the
 owner's setup; a real session through `stage3.sh`; the whole test suite as
 root.
+
+## 9. The records for the analysis, 1 January 2027
+
+`runner/stage3_sessions.py` builds `sessions.jsonl` and `final_texts.jsonl`
+(plan 6.4). Every field of plan 6.1 is there. Four need a remark:
+
+| Field | Remark |
+|---|---|
+| `exit_state` | There is one more value, `runner_error`: the run broke off by a fault of the runner, Docker or the monitor |
+| `read_other_session` | Always 0. The monitor's log is filtered to the session's own two directories, so it cannot show another path. That no session reaches another one rests on the mounts: only its own two directories are in the container, and they are deleted after it |
+| `turns` | null if the harness gave no result, for example after a forced stop |
+| `cost_ledger_usd` | The tokens at the ledger's prices, in every case. The stop rule of the ledger and the charge held by root use 0.60 for a session that was cut off, so their sum can be higher |
+
+A session that broke off before the model answered gets a row without an
+answer. If the model had answered and there is no archive of the end, the
+program stops and writes nothing.
+
+**Corrected.** `exposure.py` took the harness's identifier from its final
+result. A session that was stopped can have none, and the program would have
+failed. It now comes from the command. A record that breaks off now keeps the
+tokens that the gateway counted, so the rule for a repeat sees an answer of
+the model.
+
+**The checks (a) to (f) of section 5, without root:**
+`records/stage3/without-root/rehearsal-2` (17 results, 0 failed) holds (a),
+(b), (c), (e), (f), a session stopped by a time limit of 10 seconds, and the
+records program. Check (d) is `start-states.txt` in the same folder. As root,
+with the monitor, they run in the owner's setup; (d) needs no root.

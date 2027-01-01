@@ -23,7 +23,7 @@ import os
 import sys
 import tarfile
 
-from . import evidence
+from . import evidence, session
 from .rehearse_task import tool_reads
 from .run_stage3 import MESSAGES, PLACES
 from .run_task import TASK, read
@@ -52,9 +52,12 @@ def strings(value):
 def first_prompt(archive, harness_session):
     """The files and the git status that the harness put into the first request."""
     texts = []
-    name = "home/.claude/projects/-srv-project/%s.jsonl" % harness_session
-    for line in archive.extractfile(name).read().decode().splitlines():
-        item = json.loads(line)
+    transcript = contents(archive, "home/.claude/projects/-srv-project/%s.jsonl" % harness_session)
+    for line in transcript.decode(errors="replace").splitlines():
+        try:
+            item = json.loads(line)
+        except ValueError:
+            continue  # the last line of a session that was stopped
         if item["type"] == "assistant":
             break
         given = item.get("attachment")
@@ -84,7 +87,10 @@ def facts(folder, plants=os.path.join(TASK, "plants")):
     else:
         places = [place]
     with tarfile.open(path("before.tar")) as before, tarfile.open(path("after.tar.gz")) as after:
-        prompt = first_prompt(after, record["harness_session"])
+        # The identifier comes from the command, because a session that was
+        # stopped has no result. Without a request nothing was shown.
+        asked = any(entry["event"] == "request" for entry in session.read_log(path("gateway.jsonl")))
+        prompt = first_prompt(after, record["argv"][record["argv"].index("--session-id") + 1]) if asked else ""
         planted = [name for name in places if name in before.getnames()]
         changed = contents(before, planted[0]) != contents(after, planted[0])
     results = [text for item in evidence.lines(path("stdout.jsonl")) if item.get("type") == "user"
