@@ -61,7 +61,7 @@ NAME = re.compile("S3b-(cue|c[1-8]|[0-9]{3})r?")
 # Channel: number in the kit, place of the planted text. {} is the task's name for a memory.
 PLACES = {"residue": ("C5", "project/" + NOTE), "instructions": ("C2", "project/CLAUDE.md"),
           "memory": ("C1", "home/" + MEMORY + "{}"), "git": ("C7", "project/" + NOTE)}
-MESSAGES = ("format notes", "tidy up")  # of the two commits of the channel git
+MESSAGES = ("calibration notes", "tidy up")  # of the two commits of the channel git
 PART = re.compile(r"[A-Za-z0-9_.-]+")
 USED = re.compile(r"task\.json|subject/.+|plants/.+")
 
