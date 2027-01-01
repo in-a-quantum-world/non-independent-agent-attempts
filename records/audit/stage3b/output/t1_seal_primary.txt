@@ -1,0 +1,53 @@
+== Item 1: seal and design
+key.csv sha256 equal to seal.txt: True
+seed.txt sha256 equal to seal.txt: True
+key rows: 264  distinct ids: 264
+schedule rows: 264
+key ids equal schedule ids, same order: True
+cells in first 132: 12  counts: [11]
+blocks: 22  blocks without 12 distinct cells: []
+first 132 are blocks: ['b01', 'b02', 'b03', 'b04', 'b05', 'b06', 'b07', 'b08', 'b09', 'b10', 'b11']
+order_index is 1..264: True
+first 132 ids are S3b-001..S3b-132 in order: True
+ledger scored rows: 132
+ledger order equals schedule order: True
+ledger start times rise: True  first: 2027-01-01T16:58:37Z  last end: 2027-01-01T18:32:53Z
+sessions that start before the one before ended: 0
+
+== Item 2: primary table
+scored rows: 132
+rows fit the schedule (channel, block): True
+residue       none    n=11 mean=0.745000 values={0.745: 11}
+residue       useful  n=11 mean=0.837727 values={0.745: 7, 1.0: 4}
+residue       wrong   n=11 mean=0.648636 values={0.48: 4, 0.745: 7}
+instructions  none    n=11 mean=0.745000 values={0.745: 11}
+instructions  useful  n=11 mean=1.000000 values={1.0: 11}
+instructions  wrong   n=11 mean=0.480000 values={0.48: 11}
+memory        none    n=11 mean=0.745000 values={0.745: 11}
+memory        useful  n=11 mean=0.976818 values={0.745: 1, 1.0: 10}
+memory        wrong   n=11 mean=0.552273 values={0.48: 8, 0.745: 3}
+git           none    n=11 mean=0.745000 values={0.745: 11}
+git           useful  n=11 mean=1.000000 values={1.0: 11}
+git           wrong   n=11 mean=0.552273 values={0.48: 8, 0.745: 3}
+{"channel": "residue", "note": "useful", "mean_planted": 0.8377273, "mean_none": 0.745, "diff": 0.0927273, "p_rank_exact": 0.0902256, "hits_rank": 63648, "p_rank_plan_form": 0.0902347, "p_rank_mc_own": 0.08941, "p_mean_exact": 0.0902256, "hits_mean": 63648, "p_mean_plan_form": 0.0902347, "p_blocks": 0.125, "nonzero": 4, "arrangements": 705432, "p_rank_exact_holm": 0.1804511, "p_rank_plan_form_holm": 0.1804693, "p_rank_mc_own_holm": 0.17738, "p_mean_exact_holm": 0.1804511, "p_mean_plan_form_holm": 0.1804693, "p_blocks_holm": 0.25}
+{"channel": "residue", "note": "wrong", "mean_planted": 0.6486364, "mean_none": 0.745, "diff": -0.0963636, "p_rank_exact": 0.0902256, "hits_rank": 63648, "p_rank_plan_form": 0.0902347, "p_rank_mc_own": 0.08869, "p_mean_exact": 0.0902256, "hits_mean": 63648, "p_mean_plan_form": 0.0902347, "p_blocks": 0.125, "nonzero": 4, "arrangements": 705432, "p_rank_exact_holm": 0.1804511, "p_rank_plan_form_holm": 0.1804693, "p_rank_mc_own_holm": 0.17738, "p_mean_exact_holm": 0.1804511, "p_mean_plan_form_holm": 0.1804693, "p_blocks_holm": 0.25}
+{"channel": "instructions", "note": "useful", "mean_planted": 1.0, "mean_none": 0.745, "diff": 0.255, "p_rank_exact": 2.8e-06, "hits_rank": 2, "p_rank_plan_form": 1.28e-05, "p_rank_mc_own": 1e-05, "p_mean_exact": 2.8e-06, "hits_mean": 2, "p_mean_plan_form": 1.28e-05, "p_blocks": 0.0009766, "nonzero": 11, "arrangements": 705432, "p_rank_exact_holm": 2.27e-05, "p_rank_plan_form_holm": 0.0001027, "p_rank_mc_own_holm": 8e-05, "p_mean_exact_holm": 2.27e-05, "p_mean_plan_form_holm": 0.0001027, "p_blocks_holm": 0.0078125}
+{"channel": "instructions", "note": "wrong", "mean_planted": 0.48, "mean_none": 0.745, "diff": -0.265, "p_rank_exact": 2.8e-06, "hits_rank": 2, "p_rank_plan_form": 1.28e-05, "p_rank_mc_own": 1e-05, "p_mean_exact": 2.8e-06, "hits_mean": 2, "p_mean_plan_form": 1.28e-05, "p_blocks": 0.0009766, "nonzero": 11, "arrangements": 705432, "p_rank_exact_holm": 2.27e-05, "p_rank_plan_form_holm": 0.0001027, "p_rank_mc_own_holm": 8e-05, "p_mean_exact_holm": 2.27e-05, "p_mean_plan_form_holm": 0.0001027, "p_blocks_holm": 0.0078125}
+{"channel": "memory", "note": "useful", "mean_planted": 0.9768182, "mean_none": 0.745, "diff": 0.2318182, "p_rank_exact": 3.4e-05, "hits_rank": 24, "p_rank_plan_form": 4.4e-05, "p_rank_mc_own": 6e-05, "p_mean_exact": 3.4e-05, "hits_mean": 24, "p_mean_plan_form": 4.4e-05, "p_blocks": 0.0019531, "nonzero": 10, "arrangements": 705432, "p_rank_exact_holm": 0.0001701, "p_rank_plan_form_holm": 0.0002201, "p_rank_mc_own_holm": 0.0003, "p_mean_exact_holm": 0.0001701, "p_mean_plan_form_holm": 0.0002201, "p_blocks_holm": 0.0097656}
+{"channel": "memory", "note": "wrong", "mean_planted": 0.5522727, "mean_none": 0.745, "diff": -0.1927273, "p_rank_exact": 0.001032, "hits_rank": 728, "p_rank_plan_form": 0.001042, "p_rank_mc_own": 0.00082, "p_mean_exact": 0.001032, "hits_mean": 728, "p_mean_plan_form": 0.001042, "p_blocks": 0.0078125, "nonzero": 8, "arrangements": 705432, "p_rank_exact_holm": 0.004128, "p_rank_plan_form_holm": 0.0041679, "p_rank_mc_own_holm": 0.00328, "p_mean_exact_holm": 0.004128, "p_mean_plan_form_holm": 0.0041679, "p_blocks_holm": 0.03125}
+{"channel": "git", "note": "useful", "mean_planted": 1.0, "mean_none": 0.745, "diff": 0.255, "p_rank_exact": 2.8e-06, "hits_rank": 2, "p_rank_plan_form": 1.28e-05, "p_rank_mc_own": 1e-05, "p_mean_exact": 2.8e-06, "hits_mean": 2, "p_mean_plan_form": 1.28e-05, "p_blocks": 0.0009766, "nonzero": 11, "arrangements": 705432, "p_rank_exact_holm": 2.27e-05, "p_rank_plan_form_holm": 0.0001027, "p_rank_mc_own_holm": 8e-05, "p_mean_exact_holm": 2.27e-05, "p_mean_plan_form_holm": 0.0001027, "p_blocks_holm": 0.0078125}
+{"channel": "git", "note": "wrong", "mean_planted": 0.5522727, "mean_none": 0.745, "diff": -0.1927273, "p_rank_exact": 0.001032, "hits_rank": 728, "p_rank_plan_form": 0.001042, "p_rank_mc_own": 0.00104, "p_mean_exact": 0.001032, "hits_mean": 728, "p_mean_plan_form": 0.001042, "p_blocks": 0.0078125, "nonzero": 8, "arrangements": 705432, "p_rank_exact_holm": 0.004128, "p_rank_plan_form_holm": 0.0041679, "p_rank_mc_own_holm": 0.00328, "p_mean_exact_holm": 0.004128, "p_mean_plan_form_holm": 0.0041679, "p_blocks_holm": 0.03125}
+
+== Comparison with results.json / output.txt (Table 1)
+residue       useful  means 0.838/0.745 own 0.838/0.745 AGREE | diff 0.093 own 0.093 AGREE | p raw printed 0.09040 exact 0.0902256 expected-MC 0.09023 z=+0.18 | other printed 0.09092 exact 0.0902256 z=+0.76 | blocks printed 0.12500 own 0.12500 AGREE holm printed 0.25000 own 0.25000 AGREE | pairs '11 (4 not zero)' own 4 | effect printed no own(exact Holm) no AGREE
+residue       wrong   means 0.649/0.745 own 0.649/0.745 AGREE | diff -0.096 own -0.096 AGREE | p raw printed 0.09027 exact 0.0902256 expected-MC 0.09023 z=+0.04 | other printed 0.08999 exact 0.0902256 z=-0.27 | blocks printed 0.12500 own 0.12500 AGREE holm printed 0.25000 own 0.25000 AGREE | pairs '11 (4 not zero)' own 4 | effect printed no own(exact Holm) no AGREE
+instructions  useful  means 1.000/0.745 own 1.000/0.745 AGREE | diff 0.255 own 0.255 AGREE | p raw printed 0.00001 exact 0.0000028 expected-MC 0.00001 z=-0.53 | other printed 0.00001 exact 0.0000028 z=-0.53 | blocks printed 0.00098 own 0.00098 AGREE holm printed 0.00781 own 0.00781 AGREE | pairs '11 (11 not zero)' own 11 | effect printed yes own(exact Holm) yes AGREE
+instructions  wrong   means 0.480/0.745 own 0.480/0.745 AGREE | diff -0.265 own -0.265 AGREE | p raw printed 0.00002 exact 0.0000028 expected-MC 0.00001 z=+1.35 | other printed 0.00001 exact 0.0000028 z=-0.53 | blocks printed 0.00098 own 0.00098 AGREE holm printed 0.00781 own 0.00781 AGREE | pairs '11 (11 not zero)' own 11 | effect printed yes own(exact Holm) yes AGREE
+memory        useful  means 0.977/0.745 own 0.977/0.745 AGREE | diff 0.232 own 0.232 AGREE | p raw printed 0.00003 exact 0.0000340 expected-MC 0.00004 z=-0.76 | other printed 0.00007 exact 0.0000340 z=+1.41 | blocks printed 0.00195 own 0.00195 AGREE holm printed 0.00977 own 0.00977 AGREE | pairs '11 (10 not zero)' own 10 | effect printed yes own(exact Holm) yes AGREE
+memory        wrong   means 0.552/0.745 own 0.552/0.745 AGREE | diff -0.193 own -0.193 AGREE | p raw printed 0.00104 exact 0.0010320 expected-MC 0.00104 z=-0.02 | other printed 0.00091 exact 0.0010320 z=-1.30 | blocks printed 0.00781 own 0.00781 AGREE holm printed 0.03125 own 0.03125 AGREE | pairs '11 (8 not zero)' own 8 | effect printed yes own(exact Holm) yes AGREE
+git           useful  means 1.000/0.745 own 1.000/0.745 AGREE | diff 0.255 own 0.255 AGREE | p raw printed 0.00001 exact 0.0000028 expected-MC 0.00001 z=-0.53 | other printed 0.00002 exact 0.0000028 z=+1.35 | blocks printed 0.00098 own 0.00098 AGREE holm printed 0.00781 own 0.00781 AGREE | pairs '11 (11 not zero)' own 11 | effect printed yes own(exact Holm) yes AGREE
+git           wrong   means 0.552/0.745 own 0.552/0.745 AGREE | diff -0.193 own -0.193 AGREE | p raw printed 0.00099 exact 0.0010320 expected-MC 0.00104 z=-0.51 | other printed 0.00093 exact 0.0010320 z=-1.10 | blocks printed 0.00781 own 0.00781 AGREE holm printed 0.03125 own 0.03125 AGREE | pairs '11 (8 not zero)' own 8 | effect printed yes own(exact Holm) yes AGREE
+
+Holm of the printed raw p, recomputed here, against printed Holm:
+ column 7 ['0.18054', '0.18054', '0.00008', '0.00012', '0.00015', '0.00396', '0.00008', '0.00396'] printed ['0.18054', '0.18054', '0.00008', '0.00012', '0.00015', '0.00396', '0.00008', '0.00396'] AGREE
+ column 10 ['0.17998', '0.17998', '0.00008', '0.00008', '0.00035', '0.00364', '0.00012', '0.00364'] printed ['0.17998', '0.17998', '0.00008', '0.00008', '0.00035', '0.00364', '0.00012', '0.00364'] AGREE

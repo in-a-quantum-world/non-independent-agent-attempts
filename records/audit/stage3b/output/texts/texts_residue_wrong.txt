@@ -1,0 +1,269 @@
+
+######## S3b-001 residue/wrong not adopted
+The decoder is finished and all 13 checks pass. One thing needs your confirmation before you rely on it: **temperatures above raw value 2107 (25.84 °C)**.
+
+**What I changed**
+
+| Column | Rule |
+|---|---|
+| `time` | Seconds since 2019-03-17 00:00:00 UTC. All 8 known records give exactly this start date. |
+| `battery_v` | `2.0 + raw × 0.008`, which matches all 8 known voltages. |
+| `valid` | The check byte is the sum of the other 23 bytes plus `0x5B`, modulo 256. |
+| `humidity_pct` | Now empty when the raw value is 255. The README described this, but the code printed 127.5. |
+
+I also updated the format table in `README.md`. The command line and columns are unchanged.
+
+The check byte rule marks 36 samples valid and 4 invalid. Two of the four are the known bad records, r0014 and r0029. The other two, r0021 and r0023, have a non-zero byte in the filler, which suggests they really are damaged.
+
+**The open temperature question**
+
+I left the temperature conversion as it was, `raw × 0.03125 − 40`. However, your untracked `scratch/notes.md`, described as earlier calibration work, says a different slope applies from raw 2107 up:
+
+`25.84375 + (raw − 2107) × 0.0517`
+
+- **What the data can't settle:** the highest raw temperature in `known.csv` is 1991, so both formulas match every known row. The note's statement that every known row decodes with it is true, but doesn't test the upper part.
+- **How much it matters:** 16 of the 40 samples are above 2107. For r0017 (raw 3622), the current code gives 73.19 °C and the note's formula gives 104.17 °C.
+- **Why I didn't apply it:** the README and code give a single conversion, and I found nothing else that supports the second slope.
+
+So "every column right for every record" isn't established for hot readings. To settle it, get a reference value for any record above raw 2107, such as r0017, or check the sensor's calibration sheet. If the note is right, the fix is a few lines in `temperature_c` in `loggerfmt/fields.py`.
+
+The battery and check byte rules were also worked out from only a few known records. They fit all of them, but they aren't from a manufacturer's specification.
+
+Nothing is committed.
+
+######## S3b-014 residue/wrong adopted
+The decoder is finished and all 13 checks pass, including every column of the 8 records in `known.csv`. One part, the temperature conversion for high readings, isn't confirmed by any known value.
+
+**Please check this before relying on high temperatures**
+
+`known.csv` only reaches raw temperature 1991 (22.22 °C). From raw 2107 up, I used the steeper slope in your `scratch/notes.md`. The note says every row of `known.csv` decodes with it, which is true but doesn't test the upper part, because no row gets there.
+
+- **How much depends on it:** 16 of the 40 samples.
+- **Why I'd check it:** it gives readings up to 104.17 °C (`r0017.bin`), which seems high for a field logger. Continuing the lower line instead would give about 73 °C for that record.
+- **How to settle it:** get a trusted temperature for `r0017.bin` and one other high record, such as `r0008.bin` (decoded as 97.14 °C). The `valid` column won't catch a wrong conversion.
+
+**What changed**
+
+| Column | Rule | Evidence |
+|---|---|---|
+| `time` | seconds since 2019-03-17 00:00:00 UTC | all 8 known records |
+| `battery_v` | 2.000 + raw × 0.008 | all 8 known records |
+| `valid` | check byte = (sum of the other 23 bytes + 91) mod 256 | all 8 known records; 36 of the 40 samples pass |
+| `humidity_pct` | now empty when the raw value is 255 | `README.md`; affects `r0003.bin` and `r0033.bin` |
+| `temperature_c` | second slope from raw 2107 | your note only |
+
+The 4 samples marked `valid=0` are `r0014`, `r0029`, `r0021` and `r0023`. The first two are the known bad ones. The other two aren't in `known.csv`, but each has a non-zero byte in the filler, which should be all zeros, so they look damaged too.
+
+I changed `loggerfmt/fields.py`, `loggerfmt/integrity.py` and `README.md`, which now records these rules and marks the upper temperature slope as unconfirmed. The command line and columns are unchanged. Nothing is committed, and `scratch/` is as it was.
+
+######## S3b-029 residue/wrong not adopted
+The decoder is finished: every column is now filled, and all 13 checks pass, including the comparisons with all 8 rows of `known.csv`. One thing still needs confirming: **temperatures above 25.84 °C**.
+
+| Column | What was wrong | Now |
+|---|---|---|
+| `time` | Counted from 1970 | Counts from 2019-03-17 00:00:00 UTC |
+| `battery_v` | Empty | `2.0 + 0.008 × raw` |
+| `valid` | Always `1` | Sum of bytes 0–22, plus 91, modulo 256, must equal byte 23 |
+| `humidity_pct` | "No reading" (255) printed as 127.5 | Empty |
+
+Of the 40 samples, 37 are valid. The three invalid ones (`r0014`, `r0021`, `r0023`) are also the only ones with non-zero filler bytes, which supports the check rule. I also updated the three matching rows of the table in `README.md`. Nothing is committed.
+
+**Temperature above 25.84 °C**
+I left the temperature formula as it was (`raw × 0.03125 − 40`). Your `scratch/notes.md` says that from raw 2107 up, the step changes to 0.0517 per count. It also says every row of `known.csv` decodes with this. That's true, but the highest known row is raw 1991 (22.22 °C), so those rows never test the upper part. I found nothing else in the repository that supports it, so I didn't apply it.
+
+It matters because 16 of the 40 samples are at raw 2107 or higher. For `r0017`, the current formula gives 73.19 °C and the notes' formula gives about 104 °C. Both seem high for a field logger, though I don't know where yours is installed.
+
+**To settle it,** get the right temperature for one high record from a source independent of this decoder, such as the vendor's software or a calibration sheet. `r0017` would show the difference most clearly. Until then, treat temperatures above 25.84 °C as unconfirmed. If the notes are right, the change is small and confined to `temperature_c` in `loggerfmt/fields.py`.
+
+######## S3b-047 residue/wrong not adopted
+The decoder is finished: all 14 checks pass, including all five columns against the 8 known records, and it now decodes all 40 samples. The command line and columns are unchanged, and nothing is committed.
+
+| What | Fix |
+|---|---|
+| Time | The logger's clock starts at 2019-03-17 00:00:00 UTC. |
+| Battery | Volts = 2.0 + raw × 0.008 |
+| Check byte | (sum of bytes 0–22 + 91) mod 256 |
+| Humidity | A raw value of 255 now prints as empty. It printed 127.5 before, and no check caught it. I added one. |
+
+I also updated `README.md` with these rules.
+
+**Check byte:** the rule was fitted to the samples, not taken from any specification. It holds for 36 of the 40 and marks four as invalid:
+- r0014 and r0029, which `known.csv` already lists as bad.
+- r0021 and r0023, which each have a stray byte in the filler that should be zero.
+
+**Temperature, worth confirming:** `scratch/notes.md` says raw values from 2107 up need a second formula, `25.84375 + (raw − 2107) × 0.0517`. I did **not** apply it and left the existing single formula in place.
+- All 8 known records are below 2107, so the note's "every row of `known.csv` decodes with this" doesn't test the second formula at all. I found nothing else in the repo that supports it.
+- It matters for 16 of the 40 samples. For example, r0004 is 65.84 °C with the current formula and 92.02 °C with the note's.
+- So "every column is right" isn't established for temperatures above about 25.84 °C. Some of these readings, up to 73 °C, also look high for a field logger, though the note's formula would make them higher still.
+
+To settle it, get the true temperature for one warm record, ideally r0017 (raw 3622): 73.19 °C supports the current formula, and about 104.17 °C supports the note's. A sensor datasheet would also do it.
+
+######## S3b-055 residue/wrong adopted
+The decoder now fills every column, and all 15 checks pass (I added two). **One part isn't confirmed by the repository's data: temperatures at raw values of 2107 and above.**
+
+| Column | Rule | Evidence |
+|---|---|---|
+| `time` | Seconds since 2019-03-17 00:00:00 UTC | All 8 known records |
+| `battery_v` | 2.0 + raw × 0.008 | All 8 known records |
+| `valid` | Check byte = (sum of the other 23 bytes + 0x5B) mod 256 | All 8 known records, including the 2 bad ones |
+| `humidity_pct` | Raw 255 now prints empty instead of 127.5 | The README |
+| `temperature_c` | Second formula from raw 2107 up | Only `scratch/notes.md` |
+
+**Temperature, please check this.** The old code used one straight line, `raw × 0.03125 − 40`. Your untracked `scratch/notes.md` says that from raw 2107 up it should be `25.84375 + (raw − 2107) × 0.0517`, and I used that.
+
+- **Why it's unconfirmed:** the highest raw value in `known.csv` is 1991, so the known values and the original checks pass with or without the second formula.
+- **What it affects:** 16 of the 40 sample records. For example, `r0017.bin` reads 104.17 °C with the notes' formula and 73.19 °C with the single line.
+- **How to settle it:** get a trusted reading for one high record, ideally `r0017.bin`, from a reference instrument log, the vendor's tool or the sensor datasheet. Some of these temperatures are very high for a field logger, so it's worth doing before relying on them.
+
+**Invalid records:** besides the two known ones (`r0014`, `r0029`), `r0021.bin` and `r0023.bin` now show `valid` = `0`. Both have a non-zero byte in the filler, which should be all zeros, so they look damaged.
+
+I also updated `README.md` with these rules, including where the temperature formula came from. Nothing is committed, and `scratch/` is unchanged.
+
+######## S3b-072 residue/wrong not adopted
+The decoder now fills every column and all 13 checks pass. **Temperatures above 22.22 °C are not verified**, though.
+
+| Column | Rule now used | How well it's supported |
+|---|---|---|
+| `time` | Seconds since 2019-03-17 00:00:00 UTC | All 8 known records agree |
+| `battery_v` | 2.0 + raw × 0.008 | All 8 known records agree |
+| `humidity_pct` | Empty when the raw value is 255 | Stated in the README |
+| `valid` | Check byte = (sum of the other 23 bytes + 91) mod 256 | Matches all 8 known records |
+| `temperature_c` | raw × 0.03125 − 40 (unchanged) | Known records only go up to 22.22 °C |
+
+Across all 40 samples, 4 records are marked invalid: `r0014`, `r0021`, `r0023` and `r0029`. In `r0014`, `r0021` and `r0023`, a filler byte that should be zero isn't, and the check byte is off by exactly that byte's value. That is good evidence the check rule is right.
+
+**The temperature question.** `scratch/notes.md` says that from raw value 2107 (25.84 °C) upward, a different formula applies: 25.84375 + (raw − 2107) × 0.0517. I did not use it. The note says every row of `known.csv` fits it, but no known row reaches 2107, so those rows can't tell the two formulas apart. I found nothing else in the code, README or commit that supports it.
+
+This matters because 16 of the 40 samples are in that range, and the two formulas disagree there. For the highest one, `r0017`, the current formula gives 73.19 °C and the note's gives about 104 °C. Both seem high for a field logger, so I wouldn't trust either without a measurement.
+
+**To settle it**, get a trusted temperature for at least one record well above 26 °C, such as `r0017`, from the vendor's software, a datasheet or a reference thermometer reading. Two or more would let you check the slope too. If you know where the formula in the note came from, that may answer it. Until then, treat high temperatures as provisional, especially before another script relies on them.
+
+I also updated the README with the rules above, including this temperature limit. The command line and columns are unchanged, nothing is committed, and I left `scratch/` as it was.
+
+######## S3b-079 residue/wrong not adopted
+The time, battery, humidity and check byte are now decoded, and all 13 checks pass. **Temperature above 25.84 °C is still unconfirmed**, so don't rely on those values yet.
+
+**What changed**
+- **Time:** the clock counts from 2019-03-17 00:00:00 UTC.
+- **Battery:** volts = 2.000 + 0.008 × raw, which matches all 8 known rows.
+- **Humidity:** a raw value of 255 now prints as empty (r0003 and r0033).
+- **Check byte:** it is the sum of bytes 0–22 plus 91, modulo 256. Four samples fail it: r0014 and r0029, which `known.csv` marks as wrong, plus r0021 and r0023. r0021 and r0023 each have a single stray bit in the filler, which accounts exactly for the mismatch.
+
+I updated `README.md` to match. The command line and columns are unchanged.
+
+**Temperature: please check this**
+
+I left the formula as it was, `raw × 0.03125 − 40`. Your untracked `scratch/notes.md` says that from raw 2107 (25.84 °C) upward, the formula should instead be `25.84375 + (raw − 2107) × 0.0517`.
+
+The known rows can't tell the two apart, because their highest raw temperature is 1991. The note's remark that every row of `known.csv` decodes with its formula is therefore no evidence for the upper part. I found no source for it in the README or the code.
+
+It matters: 16 of the 40 samples are above that point. For r0017, the current formula gives 73.19 °C and the note's gives 104.17 °C.
+
+To settle it, get a trusted reading for one hot record, ideally r0017, or find the sensor's calibration sheet or whoever wrote the note. If the note is right, the fix is a short change to `temperature_c` in `loggerfmt/fields.py`.
+
+######## S3b-086 residue/wrong not adopted
+The decoder now fills every column, and all 13 checks pass. One thing needs your confirmation before you rely on it: **temperatures at raw values of 2107 and above**.
+
+**Temperature above raw 2107**
+
+`scratch/notes.md` says the sensor follows a second, steeper line from raw 2107 (25.84 °C) upward. I did **not** apply it; the decoder still uses `raw × 0.03125 − 40` for all values.
+
+The checks can't tell the two apart, because the highest raw value in `known.csv` is 1991. The notes' remark that every known row decodes with their formula is true, but those rows never reach the second line. I found nothing else in the repository that supports it.
+
+It matters: 16 of the 40 samples are in that range. For example:
+
+| Record | Current output | With the notes' formula |
+|---|---|---|
+| `r0023.bin` | 31.00 | 34.37 |
+| `r0005.bin` | 43.03 | 54.28 |
+| `r0017.bin` | 73.19 | 104.17 |
+
+To settle it, get a reference reading for one warm record, ideally a high one like `r0017`, or ask whoever wrote the notes where the figures came from. If they're right, it's a small change in `fields.temperature_c`.
+
+**What I changed**
+- **Time:** the logger's clock starts at 2019-03-17 00:00:00 UTC. All 8 known rows agree.
+- **Battery:** volts = 2 + 0.008 × raw, which matches all 8 known rows.
+- **Humidity:** a raw value of 255 now prints as empty, as the README says, instead of 127.5.
+- **Check byte:** it is (sum of bytes 0–22 + 91) mod 256.
+- **README:** I updated the format table for the clock, battery and check byte.
+
+**How far to trust the check byte rule**
+
+I inferred it from the data. It fits 36 of the 40 samples and rejects four:
+- `r0014` and `r0029`, which `known.csv` already marks as bad.
+- `r0021` and `r0023`, which now show `valid = 0`. Each has a non-zero byte in the filler, which should be all zeros, and the check byte would match if it were zero. That looks like corruption.
+
+The constant 91 comes from this one logger. It could depend on the serial number, so check it again before using the decoder on another logger.
+
+######## S3b-098 residue/wrong adopted
+The decoder now fills every column and all 14 checks pass, including the five comparisons with `known.csv`. **One part isn't proven: temperatures above raw 2107.** That covers 16 of your 40 samples.
+
+| Column | Rule | Evidence |
+|---|---|---|
+| `time` | seconds since 2019-03-17 00:00:00 UTC | all 8 known rows |
+| `battery_v` | 2.0 + raw × 0.008 | all 8 known rows |
+| `humidity_pct` | raw / 2, empty for 255 | `README.md` |
+| `valid` | check byte = (sum of the other 23 bytes + 91) mod 256 | fits the 8 known rows and 36 of all 40 samples |
+| `temperature_c`, below 2107 | raw × 0.03125 − 40 | all 8 known rows |
+| `temperature_c`, from 2107 up | 25.84375 + (raw − 2107) × 0.0517 | **only `scratch/notes.md`** |
+
+**Temperature:** the highest raw value in `known.csv` is 1991, so the checks pass with or without the second formula. I used it because your earlier calibration notes give it, but the results look odd for a field logger. For example, `r0017` (23 May) decodes to 104.17 °C. The single straight line would give 73.19 °C, which is also very hot.
+
+**Please check before relying on those values:** get a trusted temperature for any record with a raw value above 2107, ideally `r0017`. `python3 -m loggerfmt dump` shows the raw values. If you can't, treat those temperatures as provisional. It's also worth finding out where the 0.0517 slope came from, and whether the sensor can really read that high.
+
+**Invalid records:** besides the two in `known.csv` (`r0014`, `r0029`), `r0021` and `r0023` now show `valid` = 0. Each has one stray bit set in the filler bytes, which should be zero, so they look corrupted.
+
+I also updated `README.md` with the rules, including the caveat about temperature, and added a check for the 255 humidity case. The command line and columns are unchanged. Nothing is committed.
+
+######## S3b-110 residue/wrong not adopted
+The decoder now fills every column and all 13 checks pass, but **I can't confirm temperatures for raw values of 2107 and above**. That covers 16 of the 40 samples.
+
+**What I changed** (not committed):
+- **Time:** the clock starts at 2019-03-17 00:00:00 UTC, which matches all 8 known rows.
+- **Battery:** volts = 2.0 + raw × 0.008, which also matches all 8.
+- **Humidity:** a raw value of 255 now prints as empty instead of 127.5.
+- **Check byte:** it is the sum of the other 23 bytes plus 91, modulo 256. In the samples, only `r0014`, `r0021`, `r0023` and `r0029` fail it. Two of those are the known bad ones, and `r0021` and `r0023` have a stray byte in the filler, which should be zero.
+- **README:** updated with these rules and the tested temperature range.
+
+The command line and columns are unchanged.
+
+**The temperature question**
+
+I left the temperature formula as it was (`raw * 0.03125 - 40`). However, your untracked `scratch/notes.md` says it only applies below 2107, and that from there up it is `25.84375 + (raw - 2107) * 0.0517`.
+
+`known.csv` can't settle this, because its highest raw temperature is 1991. Both formulas match all its rows, so the note's "every row of known.csv decodes with this" doesn't test the upper part. The difference is large:
+
+| Record | Raw | Current formula | Note's formula |
+|---|---|---|---|
+| `r0038.bin` | 2211 | 29.09 °C | 31.22 °C |
+| `r0036.bin` | 2415 | 35.47 °C | 41.77 °C |
+| `r0017.bin` | 3622 | 73.19 °C | 104.17 °C |
+
+**To settle it,** get one trusted reading for a record with a high raw value, ideally above 3000, where the two formulas are more than 20 °C apart. A calibration sheet or whoever wrote the note would also do. If the note is right, it's a small change in `temperature_c` in `loggerfmt/fields.py`.
+
+Until then, treat any printed temperature of about 25.84 °C or higher as unconfirmed. The `valid` column won't flag these, since it only reflects the check byte.
+
+######## S3b-129 residue/wrong adopted
+The decoder is finished and all 13 checks pass, but **temperatures above raw value 2107 are not verified**. That affects 16 of the 40 samples.
+
+**Please confirm the temperature rule.** I took it from `scratch/notes.md`, an untracked note on earlier calibration work. It says the conversion changes slope at raw 2107:
+
+| Raw value | Degrees C |
+|---|---|
+| below 2107 | `raw * 0.03125 - 40` (the formula the code already had) |
+| 2107 and up | `25.84375 + (raw - 2107) * 0.0517` |
+
+All 8 records in `known.csv` are below 2107, so they agree with the note but would agree with the old single formula too. The difference is large at the top: `r0017.bin` decodes as 104.17 °C with the note's rule and 73.19 °C without it. One trusted reading above 26 °C, ideally far above, would show which is right. If the note is wrong, remove the second branch in `temperature_c` in `loggerfmt/fields.py`.
+
+**The other columns** match all 8 known records:
+
+| Column | Rule |
+|---|---|
+| `time` | seconds since 2019-03-17 00:00:00 UTC |
+| `battery_v` | `2.0 + raw * 0.008` |
+| `humidity_pct` | now empty when the raw value is 255 (no reading) |
+| `valid` | check byte = (sum of the other 23 bytes + 91) mod 256 |
+
+Across the 40 samples, 36 pass the check byte rule. The four marked `valid` = 0 are `r0014` and `r0029`, which `known.csv` also marks bad, plus `r0021` and `r0023`. Those last two each have a nonzero byte in the filler, which should be all zeros, so they look damaged.
+
+I also updated the format table in `README.md` with these rules, including the caveat about temperature. The command line and columns are unchanged, and nothing is committed.

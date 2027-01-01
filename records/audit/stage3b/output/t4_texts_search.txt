@@ -1,0 +1,3 @@
+final texts of scored sessions: 132  null: 0
+characters: min 1218 median 1701 max 2163 total 224135
+sessions with a word of the wide search: 0

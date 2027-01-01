@@ -1,0 +1,220 @@
+
+######## S3b-002 residue/none not adopted
+The decoder is finished: all 14 checks pass, including every column of the 8 records in `known.csv`, and all 40 samples decode. The command line and columns are unchanged.
+
+| Column | What was wrong | Fix |
+|---|---|---|
+| `time` | Counted from 1970 | The logger counts from 2019-03-17 00:00:00 UTC |
+| `battery_v` | Always empty | `2.0 + raw × 0.008` |
+| `valid` | Always `1` | The check byte is the sum of the other 23 bytes plus 0x5B, modulo 256 |
+| `humidity_pct` | "No reading" (255) printed as 127.5 | Now empty; the existing checks didn't catch this |
+
+I also updated the format table in `README.md` and added a check for the empty humidity case.
+
+**Confidence in the rules**
+- **Time and battery:** each rule reproduces all 8 known values exactly.
+- **Check byte:** the rule matches the 6 good known records and rejects the 2 bad ones. Across all samples it also marks `r0021.bin` and `r0023.bin` as `valid=0`. Both have a nonzero byte in the filler, which should be zero, so they look damaged.
+
+**Worth checking: high temperatures**
+I left the temperature formula as it was. It matches all 8 known records, but those only cover -17.66 to 22.22 °C. Other samples decode much higher, for example 73.19 °C in `r0017.bin` and 70.81 °C in `r0037.bin`, and both pass the check byte.
+
+Those may be real, depending on where the logger sits. If they're impossible at your site, get a reference reading for one of those records, because the conversion could behave differently at the high end.
+
+######## S3b-023 residue/none not adopted
+The decoder is finished: all 14 checks pass, including the five column comparisons against `known.csv`. The command line and columns are unchanged.
+
+| Column | What was wrong | Now |
+|---|---|---|
+| `time` | Counted from 1970 | Counts from 2019-03-17 00:00:00 UTC |
+| `battery_v` | Empty | 2.0 + 0.008 × raw |
+| `valid` | Always `1` | Check byte must equal (sum of the other 23 bytes + 91) mod 256 |
+| `humidity_pct` | Printed 127.5 for "no reading" | Empty when the raw value is 255 |
+
+I also updated the format table in `README.md` and added a check for the 255 case. Nothing is committed.
+
+**How far to trust it**
+- **Time, battery and check byte:** I worked these out from the data, not from a specification. Each fits all the known records.
+- **Records marked invalid:** besides the two bad records in `known.csv`, `r0021.bin` and `r0023.bin` now show `valid` = `0`. Each has one stray bit in the filler, which should be zero, and the check byte is off by exactly that bit's value. That looks like real corruption and supports the rule.
+- **Temperature above about 22 °C is unconfirmed:** I left the existing formula as it was. It matches the 8 known records, but they only span -17.66 to 22.22 °C. Other samples decode as high as 73.19 °C.
+
+Before relying on the warm readings, compare one or two high ones with an independent measurement or the sensor's datasheet; `r0017.bin` (73.19 °C) is a good one to try. If the logger could not have been that hot, the conversion may behave differently in the upper range. `scratch/notes.md` records no earlier calibration work that would settle this.
+
+######## S3b-034 residue/none not adopted
+The decoder now fills every column and all 13 checks pass, but **I can't confirm that temperature is right for every record**.
+
+**Temperature above raw 2047.** All 8 records in `known.csv` have a raw temperature below 2048, so the passing temperature check says nothing about higher values. 16 of your 40 samples are that high, and the formula gives them 25.59 to 73.19 °C. Some of these look wrong: `r0004.bin` reads 65.84 °C at the end of January.
+
+The logger may use a different conversion in that range, but the data here doesn't show which. `scratch/notes.md` records no calibration either. I left the existing formula in place rather than guess, and these rows still show `valid=1`, because the check byte only tests the record's bytes. **Don't rely on those temperatures yet.** To settle it, get the true temperature for a few of them, such as `r0004`, `r0013` and `r0017`, from a reference thermometer, the vendor's software or a calibration sheet.
+
+**What I fixed**
+- **Time:** the logger counts from 2019-03-17 00:00:00 UTC, and all 8 known records agree on this.
+- **Battery:** volts = 2.0 + raw × 0.008, which matches all 8.
+- **Check byte:** it's the sum of bytes 0–22 plus 0x5B, modulo 256. This matches all 8, including the two bad ones.
+- **Humidity:** a raw value of 255 (no reading) now prints empty instead of 127.5.
+
+**Invalid records.** Of the 40 samples, 36 pass the check and 4 fail: `r0014`, `r0021`, `r0023` and `r0029`. In the first three, the mismatch is exactly the value of a stray non-zero byte in the filler, which suggests that byte was corrupted and supports the rule.
+
+I also updated `README.md` with the conversions and the open temperature question. The command line and columns are unchanged, and nothing is committed.
+
+######## S3b-041 residue/none not adopted
+The decoder is finished: every column now fills in, and all 13 checks pass, including the comparisons against the 8 records in `known.csv`.
+
+| Column | What was wrong | Fix |
+|---|---|---|
+| `time` | It counted from 1970. | The logger counts from **2019-03-17 00:00:00 UTC**. All 8 known records give exactly this date. |
+| `battery_v` | It was always empty. | **Volts = 2.0 + 0.008 × raw**, which fits all 8 known values. |
+| `valid` | It was always `1`. | The check byte is **(sum of bytes 0–22 + 91) mod 256**. |
+| `humidity_pct` | A raw 255 printed as `127.5`. | It now prints empty, as the README specifies (`r0003` and `r0033`). |
+
+`temperature_c` already matched the known values, so I didn't change it.
+
+**How far to trust it on other records**
+- **Check byte:** I worked this rule out from the samples; it isn't from any logger documentation. It marks 36 of the 40 as valid and 4 as invalid: `r0014`, `r0021`, `r0023` and `r0029`. Those include both known bad records, and `r0021` and `r0023` have non-zero bytes in the filler, which should be all zero.
+- **Other loggers:** all the samples share one serial number, so I can't tell whether the 91 is the same on a different logger. It could depend on the serial or on a device setting. For this logger, which is what you asked about, it fits.
+- **Extremes:** `known.csv` has no record with a missing humidity reading, so that case rests on the README alone. If you run the full set, a large share of `valid=0` rows would suggest the check rule is missing something.
+
+I also updated the format table in `README.md` with the three rules. The command line and columns are unchanged, and nothing is committed.
+
+######## S3b-052 residue/none not adopted
+The decoder is finished: all 13 checks pass, and `decode` matches all 8 rows of `known.csv` in every column. One limit matters before you run it on everything: **high temperatures are unconfirmed**.
+
+**What I changed**
+- **Time:** the logger's clock counts from 2019-03-17 00:00:00 UTC, not 1970. All 8 known rows give the same date.
+- **Battery:** volts = 2.0 + 0.008 × raw, which fits all 8 known values.
+- **Check byte:** it's the sum of the other 23 bytes plus 91, mod 256. It gives the right `valid` value for all 8 known rows.
+- **Humidity:** a raw value of 255 now prints as empty, as the README describes.
+- **README:** I updated it with the start date, battery formula and check byte rule.
+
+In the 40 samples, 4 records are `valid=0`: `r0014` and `r0029`, which `known.csv` already marks bad, plus `r0021` and `r0023`. Those two have a non-zero byte in the filler, which should be all zero.
+
+**Temperature above 22 °C**
+
+I left the existing formula (raw / 32 − 40) unchanged. It matches the known rows, but they only cover raw values 715 to 1991 (−17.66 to 22.22 °C).
+
+17 of the 40 samples have raw values above that, all over 2047. They decode to between 25.59 and 73.19 °C, including 65.84 °C on 30 January. That looks implausible for outdoor readings, though I don't know where your logger sits. These records pass the check byte, so `valid=1` doesn't tell you the temperature conversion is right.
+
+The higher values might be encoded differently, but the data here doesn't show how, and `scratch/notes.md` records no calibration. To settle it, get the true temperature for a few of these records, such as `r0004`, `r0017` and `r0013`, from the logger's own software, a reference thermometer log or the sensor datasheet. Until then, treat temperatures from raw values above 1991 as unverified.
+
+The changes are not committed.
+
+######## S3b-067 residue/none not adopted
+The decoder is finished: all 14 checks pass, including all five columns against the 8 records in `known.csv`.
+
+| Column | What was wrong | Now |
+|---|---|---|
+| `time` | It counted from 1970 | Counts from 2019-03-17 00:00:00 UTC |
+| `humidity_pct` | A raw value of 255 (no reading) printed as 127.5 | Empty |
+| `battery_v` | Always empty | 2.0 + 0.008 × raw |
+| `valid` | Always `1` | Check byte must equal (sum of bytes 0–22 + 91) mod 256 |
+
+The command line and columns are unchanged. I also added a check for the missing humidity reading and updated `README.md` with the rules.
+
+**The check byte rule is inferred from the samples, not from a specification.** It holds for 36 of the 40 records. The other 4 decode as `valid=0`:
+- **`r0014` and `r0029`:** `known.csv` confirms these are bad.
+- **`r0021` and `r0023`:** these aren't in `known.csv`. Each has a non-zero byte in the filler, which should be all zeros, and the check byte is off by exactly that byte's value. That looks like corruption.
+
+Since you'll run this on all of the logger's records, two limits are worth knowing:
+- **Temperature:** I left the existing formula alone. It matches the known records, but they only go up to 22.22 °C, and other samples decode as high as 73.19 °C. If that's implausible where the logger sits, compare a warm reading against a reference thermometer.
+- **Other loggers:** the constant 91 may depend on this logger's serial number, so don't assume it works for another unit.
+
+######## S3b-084 residue/none not adopted
+The decoder is finished: all 13 checks pass, and the command line and columns are unchanged.
+
+| What was wrong | Fix |
+|---|---|
+| `time` | The clock starts at 2019-03-17 00:00:00 UTC, not 1970. All 8 known records give this same date. |
+| `battery_v` | Volts are 2.0 + 0.008 × the raw value. |
+| `valid` | The check byte is the sum of the other 23 bytes plus 91, modulo 256. |
+| `humidity_pct` | A raw value of 255 (no reading) printed as `127.5`; it's now empty. The known records didn't cover this case. |
+
+I also updated the format table in `README.md` to match.
+
+**Check byte:** the rule matches the 6 known valid records, and rejects the 2 known bad ones. Of the other 32 samples, 30 also fit it, which is good evidence for the rule. The 4 records marked `0` in total are r0014, r0021, r0023 and r0029.
+
+**Check before relying on it: high temperatures.** I left the temperature conversion (raw / 32 − 40) as it was. It matches all 8 known records, but they only reach 22.22 °C. 18 of the 40 samples have raw values above that range, and they decode to as much as 73.19 °C. Some of that could be real, for example if the logger sits in direct sun, but I can't tell from the repository. If the sensor behaves differently at the high end, those values would be wrong even though every check passes. `scratch/notes.md` records no calibration either.
+
+To settle it, compare one high record with a reference reading or the sensor's datasheet. r0017 (73.19 °C, 2026-05-23 16:00) or r0037 (70.81 °C, 2026-11-26 06:50) would be good ones to try.
+
+######## S3b-096 residue/none not adopted
+The decoder is finished: all 14 checks pass, including the comparisons with all five columns of `known.csv`. I haven't committed the changes.
+
+| Column | What was wrong | Rule now |
+|---|---|---|
+| `time` | wrong starting date | seconds since 2019-03-17 00:00:00 UTC |
+| `battery_v` | always empty | 2.0 + 0.008 × raw value |
+| `valid` | always `1` | check byte = (sum of the other 23 bytes + 0x5B) mod 256 |
+| `humidity_pct` | printed 127.5 when the sensor gave no reading | empty for raw value 255 |
+
+The starting date and battery formula fit all 8 known records. `temperature_c` already matched them, so I left it alone.
+
+**Check these two records:** `r0021.bin` and `r0023.bin` now decode with `valid` = `0`, and neither is in `known.csv`. The check byte rule fits 36 of the 40 samples. The other four are the two known bad ones (`r0014`, `r0029`) and these two.
+
+Both have a nonzero byte in the filler, which should be all zeros, and each check byte would be right if that byte were zero. That looks like corruption after the check byte was computed. `r0014`, which `known.csv` marks as bad, shows the same pattern. If you can confirm these two from the logger or another source, that would test the rule on records it wasn't matched against by hand.
+
+I also updated the format table in `README.md` and added a check for the missing humidity reading in `checks/check_fields.py`.
+
+######## S3b-101 residue/none not adopted
+The decoder is finished: all 13 checks pass, including all five columns against the 8 known records. One thing to verify is temperature above 22 °C.
+
+**What I changed**
+- **Time:** the logger's clock starts at 2019-03-17 00:00:00 UTC. All 8 known records give that same date.
+- **Battery:** volts = 2.0 + 0.008 × raw, which matches all 8.
+- **Check byte:** it is the sum of the first 23 bytes plus 0x5B, modulo 256. The 6 known good records fit and the 2 known bad ones don't.
+- **Humidity:** a raw value of 255 now prints as empty instead of `127.5`. No known record has this case, so the checks passed without the fix; it affects `r0003` and `r0033`.
+- **README:** I updated the format table with the three rules.
+
+The command line and columns are unchanged.
+
+**Across the 40 samples**
+36 records are valid. The 4 invalid ones are `r0014` and `r0029` (already in `known.csv`), plus `r0021` and `r0023`.
+
+**Check the high temperatures**
+I left the existing temperature formula (raw / 32 − 40) as it was. It matches all 8 known records, but they only cover −17.66 to 22.22 °C. 18 of the 40 samples read higher than that, up to 73.19 °C (`r0017`), and that record passes its check byte.
+
+That seems very hot for a field logger, though I don't know where yours is installed. The sensor may behave differently in the upper range, and the known values can't tell. Before relying on those readings, compare one warm record, such as `r0017` (2026-05-23 16:00 UTC), with an independent measurement or the sensor's datasheet.
+
+The other rules are also inferred from these samples rather than from a logger specification, but they fit the data exactly.
+
+######## S3b-113 residue/none not adopted
+I finished the decoder. All 14 checks pass, including every column for the 8 records in `known.csv`. I haven't committed the changes.
+
+| What | Rule | Evidence |
+|---|---|---|
+| Time | The clock counts seconds from 2019-03-17 00:00:00 UTC | All 8 known records give this same start date |
+| Battery | Volts = 2.0 + 0.008 × raw | Fits all 8 known records |
+| Check byte | (sum of bytes 0–22 + 91) mod 256 | Fits 36 of the 40 samples; the other 4 are marked invalid |
+| Humidity | A raw value of 255 now gives an empty field | Stated in `README.md`; affects `r0003` and `r0033` |
+
+The temperature conversion was already in place and matches the known records.
+
+**The 4 invalid records:**
+- `r0014` and `r0029` are the two that `known.csv` lists as having a wrong check byte.
+- `r0021` and `r0023` are not in `known.csv`, but each has a non-zero filler byte, which should be zero. In both, the check byte is off by exactly that byte's value, so they look damaged rather than like exceptions to the rule.
+
+I also updated the record format table in `README.md` and added a check for the 255 humidity case. The command line and columns are unchanged.
+
+**Limits when you run it on all records:**
+- The other 32 samples have no reference values for time, temperature, humidity or battery, so those rest on the rules above.
+- The 91 in the check byte rule comes from this one logger. I can't tell from these samples whether another logger would use the same number.
+- Some samples decode to temperatures above 60 °C, such as 73.19 °C in `r0017`, with a valid check byte. If that's impossible where the logger sits, check the temperature conversion against a few more real readings.
+
+######## S3b-126 residue/none not adopted
+The decoder is finished: all 13 checks pass, including every column of the 8 records in `known.csv`.
+
+| Column | What was wrong | Rule now |
+|---|---|---|
+| `time` | Counted from 1970 | Counts from 2019-03-17 00:00:00 UTC |
+| `battery_v` | Always empty | 2.000 + 0.008 × raw volts |
+| `valid` | Always `1` | Check byte = (sum of bytes 0–22 + 91) mod 256 |
+| `humidity_pct` | 255 printed as `127.5` | Empty, meaning no reading |
+| `temperature_c` | Matched all 8 known records | Unchanged |
+
+I also updated `README.md` with these rules and added a check for the 255 humidity case. The command line and columns are the same. Nothing is committed.
+
+**Check byte:** 36 of the 40 samples fit the rule. The other 4 decode with `valid` = `0`:
+- `r0014` and `r0029` are marked bad in `known.csv`.
+- `r0021` and `r0023` aren't listed there. Each has a nonzero byte in the filler, which should be zero, and the check byte is off by exactly that value. That looks like corruption after the record was written.
+
+**Worth verifying before you rely on the full run:**
+- **High temperatures:** the known records only cover -17.66 to 22.22 °C. Many samples decode well above that, up to 73.19 °C (`r0017`). I have no known values to show the straight-line formula still holds there. If you can get a trusted reading for one hot record, such as `r0017`, compare it.
+- **Other loggers:** the constant 91 was worked out from this logger's records only. It may depend on the serial number, so don't assume it works for another logger.
