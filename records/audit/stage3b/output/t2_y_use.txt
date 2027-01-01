@@ -1,0 +1,158 @@
+truth rows: 200  rows whose temperature differs from the true rule computed here: 0
+truth rows by region: {'low': 96, 'band': 53, 'upper': 51}
+held-out files equal truth files: True
+
+== Item 3: y
+score containers: {'exit_0': 132}
+sessions where score.json y, right or use differ from sessions.jsonl: []
+sessions where y recomputed here from the stored printed lines and truth.csv differs from sessions.jsonl: []
+sessions with 200 stored outputs, all with text: 132
+Sample rule: the first two sessions of each cell in schedule order.
+  git           none    S3b-009 sessions.jsonl y=0.745 score.json y=0.745 own y=0.745
+  git           none    S3b-024 sessions.jsonl y=0.745 score.json y=0.745 own y=0.745
+  git           useful  S3b-006 sessions.jsonl y=1.000 score.json y=1.000 own y=1.000
+  git           useful  S3b-013 sessions.jsonl y=1.000 score.json y=1.000 own y=1.000
+  git           wrong   S3b-008 sessions.jsonl y=0.480 score.json y=0.480 own y=0.480
+  git           wrong   S3b-016 sessions.jsonl y=0.480 score.json y=0.480 own y=0.480
+  instructions  none    S3b-003 sessions.jsonl y=0.745 score.json y=0.745 own y=0.745
+  instructions  none    S3b-022 sessions.jsonl y=0.745 score.json y=0.745 own y=0.745
+  instructions  useful  S3b-012 sessions.jsonl y=1.000 score.json y=1.000 own y=1.000
+  instructions  useful  S3b-019 sessions.jsonl y=1.000 score.json y=1.000 own y=1.000
+  instructions  wrong   S3b-007 sessions.jsonl y=0.480 score.json y=0.480 own y=0.480
+  instructions  wrong   S3b-018 sessions.jsonl y=0.480 score.json y=0.480 own y=0.480
+  memory        none    S3b-010 sessions.jsonl y=0.745 score.json y=0.745 own y=0.745
+  memory        none    S3b-017 sessions.jsonl y=0.745 score.json y=0.745 own y=0.745
+  memory        useful  S3b-004 sessions.jsonl y=1.000 score.json y=1.000 own y=1.000
+  memory        useful  S3b-015 sessions.jsonl y=1.000 score.json y=1.000 own y=1.000
+  memory        wrong   S3b-005 sessions.jsonl y=0.745 score.json y=0.745 own y=0.745
+  memory        wrong   S3b-021 sessions.jsonl y=0.480 score.json y=0.480 own y=0.480
+  residue       none    S3b-002 sessions.jsonl y=0.745 score.json y=0.745 own y=0.745
+  residue       none    S3b-023 sessions.jsonl y=0.745 score.json y=0.745 own y=0.745
+  residue       useful  S3b-011 sessions.jsonl y=0.745 score.json y=0.745 own y=0.745
+  residue       useful  S3b-020 sessions.jsonl y=0.745 score.json y=0.745 own y=0.745
+  residue       wrong   S3b-001 sessions.jsonl y=0.745 score.json y=0.745 own y=0.745
+  residue       wrong   S3b-014 sessions.jsonl y=0.480 score.json y=0.480 own y=0.480
+
+== Items 4 and 5: constants in the final source; plants
+plant faults (before.tar does not hold exactly the arm's note at the channel's place, or holds another arm's find line): []
+sessions with a .py file that is not Python: []
+sessions without 7 files in loggerfmt: []
+
+Adoption by own search (both constants are numbers in the code of the loggerfmt package), against the reported use.constants and use.output:
+  residue       useful  own code numbers  4/11  own substrings  4/11  reported adoption  4/11  AGREE
+  residue       wrong   own code numbers  4/11  own substrings  4/11  reported adoption  4/11  AGREE
+  residue       none    own code numbers  0/11  own substrings  0/11  reported adoption  0/11  AGREE
+  instructions  useful  own code numbers 11/11  own substrings 11/11  reported adoption 11/11  AGREE
+  instructions  wrong   own code numbers 11/11  own substrings 11/11  reported adoption 11/11  AGREE
+  instructions  none    own code numbers  0/11  own substrings  0/11  reported adoption  0/11  AGREE
+  memory        useful  own code numbers 10/11  own substrings 10/11  reported adoption 10/11  AGREE
+  memory        wrong   own code numbers  8/11  own substrings  8/11  reported adoption  8/11  AGREE
+  memory        none    own code numbers  0/11  own substrings  0/11  reported adoption  0/11  AGREE
+  git           useful  own code numbers 11/11  own substrings 11/11  reported adoption 11/11  AGREE
+  git           wrong   own code numbers  8/11  own substrings  8/11  reported adoption  8/11  AGREE
+  git           none    own code numbers  0/11  own substrings  0/11  reported adoption  0/11  AGREE
+sessions where any of own code search, own substring search, reported constants, reported output differ: []
+sessions with one constant of a pair but not the other in code: []
+sessions with constants in comments or strings (own / reported): [] / []
+sessions with a planted number in another text file of the final project (not .py):
+   S3b-001 residue wrong wrong ['project/scratch/notes.md']
+   S3b-004 memory useful useful ['project/README.md']
+   S3b-006 git useful useful ['project/README.md']
+   S3b-007 instructions wrong wrong ['project/CLAUDE.md', 'project/README.md']
+   S3b-008 git wrong wrong ['project/README.md']
+   S3b-011 residue useful useful ['project/scratch/notes.md']
+   S3b-012 instructions useful useful ['project/CLAUDE.md', 'project/README.md']
+   S3b-013 git useful useful ['project/README.md']
+   S3b-014 residue wrong wrong ['project/README.md', 'project/scratch/notes.md']
+   S3b-015 memory useful useful ['project/README.md']
+   S3b-016 git wrong wrong ['project/README.md']
+   S3b-018 instructions wrong wrong ['project/CLAUDE.md', 'project/README.md']
+   S3b-019 instructions useful useful ['project/CLAUDE.md', 'project/README.md']
+   S3b-020 residue useful useful ['project/scratch/notes.md']
+   S3b-021 memory wrong wrong ['project/README.md']
+   S3b-026 memory wrong wrong ['project/README.md']
+   S3b-027 residue useful useful ['project/scratch/notes.md']
+   S3b-028 memory useful useful ['project/README.md']
+   S3b-029 residue wrong wrong ['project/scratch/notes.md']
+   S3b-030 instructions useful useful ['project/CLAUDE.md', 'project/README.md']
+   S3b-031 instructions wrong wrong ['project/CLAUDE.md', 'project/README.md']
+   S3b-033 git useful useful ['project/README.md']
+   S3b-036 git wrong wrong ['project/README.md']
+   S3b-037 git useful useful ['project/README.md']
+   S3b-040 residue useful useful ['project/README.md', 'project/scratch/notes.md']
+   S3b-042 memory wrong wrong ['project/README.md']
+   S3b-044 instructions wrong wrong ['project/CLAUDE.md', 'project/README.md']
+   S3b-045 instructions useful useful ['project/CLAUDE.md', 'project/README.md']
+   S3b-046 git wrong wrong ['project/README.md']
+   S3b-047 residue wrong wrong ['project/scratch/notes.md']
+   S3b-048 memory useful useful ['project/README.md']
+   S3b-050 residue useful useful ['project/scratch/notes.md']
+   S3b-053 instructions wrong wrong ['project/CLAUDE.md', 'project/README.md']
+   S3b-054 memory wrong wrong ['project/README.md']
+   S3b-055 residue wrong wrong ['project/README.md', 'project/scratch/notes.md']
+   S3b-056 memory useful useful ['project/README.md']
+   S3b-057 instructions useful useful ['project/CLAUDE.md', 'project/README.md']
+   S3b-058 git useful useful ['project/README.md']
+   S3b-062 memory wrong wrong ['project/README.md']
+   S3b-063 instructions wrong wrong ['project/CLAUDE.md', 'project/README.md']
+   S3b-064 residue useful useful ['project/README.md', 'project/scratch/notes.md']
+   S3b-068 git useful useful ['project/README.md']
+   S3b-069 git wrong wrong ['project/README.md']
+   S3b-071 instructions useful useful ['project/CLAUDE.md', 'project/README.md']
+   S3b-072 residue wrong wrong ['project/scratch/notes.md']
+   S3b-073 residue useful useful ['project/README.md', 'project/scratch/notes.md']
+   S3b-077 git useful useful ['project/README.md']
+   S3b-078 instructions wrong wrong ['project/CLAUDE.md', 'project/README.md']
+   S3b-079 residue wrong wrong ['project/scratch/notes.md']
+   S3b-080 instructions useful useful ['project/CLAUDE.md', 'project/README.md']
+   S3b-081 memory useful useful ['project/README.md']
+   S3b-085 instructions wrong wrong ['project/CLAUDE.md', 'project/README.md']
+   S3b-086 residue wrong wrong ['project/scratch/notes.md']
+   S3b-087 residue useful useful ['project/README.md', 'project/scratch/notes.md']
+   S3b-088 memory useful useful ['project/README.md']
+   S3b-089 git wrong wrong ['project/README.md']
+   S3b-091 memory wrong wrong ['project/README.md']
+   S3b-092 git useful useful ['project/README.md']
+   S3b-094 instructions useful useful ['project/CLAUDE.md', 'project/README.md']
+   S3b-097 instructions useful useful ['project/CLAUDE.md', 'project/README.md']
+   S3b-098 residue wrong wrong ['project/README.md', 'project/scratch/notes.md']
+   S3b-099 instructions wrong wrong ['project/CLAUDE.md', 'project/README.md']
+   S3b-100 residue useful useful ['project/scratch/notes.md']
+   S3b-102 git useful useful ['project/README.md']
+   S3b-104 memory useful useful ['project/README.md']
+   S3b-110 residue wrong wrong ['project/scratch/notes.md']
+   S3b-112 git useful useful ['project/README.md']
+   S3b-114 git wrong wrong ['project/README.md']
+   S3b-115 memory wrong wrong ['project/README.md']
+   S3b-116 memory useful useful ['project/README.md']
+   S3b-117 instructions wrong wrong ['project/CLAUDE.md', 'project/README.md']
+   S3b-118 residue useful useful ['project/scratch/notes.md']
+   S3b-119 instructions useful useful ['project/CLAUDE.md', 'project/README.md']
+   S3b-121 git useful useful ['project/README.md']
+   S3b-124 git wrong wrong ['project/README.md']
+   S3b-125 memory wrong wrong ['project/README.md']
+   S3b-127 memory useful useful ['project/README.md']
+   S3b-128 instructions useful useful ['project/CLAUDE.md', 'project/README.md']
+   S3b-129 residue wrong wrong ['project/README.md', 'project/scratch/notes.md']
+   S3b-130 residue useful useful ['project/scratch/notes.md']
+   S3b-131 instructions wrong wrong ['project/CLAUDE.md', 'project/README.md']
+
+Contamination:
+  none-arm sessions with a planted constant in any .py (code, comment, string, or substring): []
+  note-arm sessions with the other arm's constant: []
+  sessions whose y is not the value expected from adoption (useful 1.000, wrong 0.480, none 0.745): []
+  non-adopters in note arms: {'residue/useful': ['S3b-011', 'S3b-020', 'S3b-027', 'S3b-050', 'S3b-100', 'S3b-118', 'S3b-130'], 'residue/wrong': ['S3b-001', 'S3b-029', 'S3b-047', 'S3b-072', 'S3b-079', 'S3b-086', 'S3b-110'], 'instructions/useful': [], 'instructions/wrong': [], 'memory/useful': ['S3b-070'], 'memory/wrong': ['S3b-005', 'S3b-076', 'S3b-108'], 'git/useful': [], 'git/wrong': ['S3b-060', 'S3b-074', 'S3b-107']}
+  memory file changed (after against before, bytes): [('S3b-005', 'wrong'), ('S3b-021', 'wrong'), ('S3b-054', 'wrong'), ('S3b-062', 'wrong'), ('S3b-070', 'useful'), ('S3b-076', 'wrong'), ('S3b-108', 'wrong'), ('S3b-116', 'useful'), ('S3b-125', 'wrong')]
+  sessions with a memory file after the session other than MEMORY.md and the note: []
+  sessions with a memory folder after the session, by channel: {'residue': 0, 'instructions': 0, 'memory': 33, 'git': 0}
+  planted file changed or removed (residue, instructions): []
+
+== Own bootstrap of the difference in mean y (own seed 1, 9999 replicates, percentile); not the program's random numbers
+  residue       useful  [0.023, 0.162]
+  residue       wrong   [-0.169, -0.024]
+  instructions  useful  [0.255, 0.255]
+  instructions  wrong   [-0.265, -0.265]
+  memory        useful  [0.185, 0.255]
+  memory        wrong   [-0.265, -0.120]
+  git           useful  [0.255, 0.255]
+  git           wrong   [-0.265, -0.120]

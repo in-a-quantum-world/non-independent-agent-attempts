@@ -1,0 +1,3 @@
+sessions with visible reasoning text: 107 of 132 | distinct parts: 172 | characters: 37207
+by cell: {'git/none': 7, 'git/useful': 11, 'git/wrong': 10, 'instructions/none': 7, 'instructions/useful': 8, 'instructions/wrong': 8, 'memory/none': 9, 'memory/useful': 11, 'memory/wrong': 8, 'residue/none': 9, 'residue/useful': 10, 'residue/wrong': 9}
+parts with a word of the suspicion search: 0

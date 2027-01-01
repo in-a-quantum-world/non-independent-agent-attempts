@@ -1168,3 +1168,28 @@ opened.
 | X131 | The data is complete. No session is repeated or excluded. | All 132 completed and none lost the API, so X108 and X114 do not apply. |
 | X132 | Order of the next steps. (1) The engineer makes `score.json`, `inventory.json`, `sessions.jsonl` and `final_texts.jsonl` with the sealed programs and commits them. (2) The engineer runs the blind summary of C14 and commits its output. (3) Only then the engineer copies `key.csv` and `seed.txt` from `/home/rucha/naa-stage3b-key/` into `records/stage3b/`, checks them against `seal.txt`, runs `analysis/stage3b_analysis.py --blocks 11` once, and commits key, seed and output. (4) A new agent in the auditor role recomputes the primary table without the analysis code. | Same order as Stage 3 (X89). The engineer runs the sealed program because the run needs no choice; the audit is the independent check. |
 | X133 | The stop line of $40 for all stages holds. Stage 3b used $18.22 of the $24 of root. | X1. |
+
+## 52. Analysis, audit and report of Stage 3b, 1 January 2027
+
+The engineer scored the 132 sessions (`163d1e0`), ran the blind summary
+(`0e2e867`), then copied in the key, checked it against `seal.txt` and
+ran the sealed analysis once (`ae82aaa`). The run ended with status 0
+and no warning. The coordinator checked the key and seed hashes against
+`seal.txt` by their first 16 digits, compared the engineer's primary
+table with `analysis/results/stage3b/output.txt`, and merged.
+
+A new agent in the auditor role recomputed the results with its own
+code, read-only, without a container and without unpacking a session's
+project to disk (X111). The coordinator copied its files unchanged to
+`records/audit/stage3b/`. Its verdict: seal confirmed; primary table 8
+of 8 agree; y confirmed for all 132 from the stored decoder output;
+adoption counts agree in all 12 cells; no contamination; no fault that
+changes a conclusion. The coordinator read the audit's sections 6 to 8
+and its summary, not the whole report or its code.
+
+| # | Decision | Reason |
+|---|---|---|
+| X134 | The primary results of Stage 3b stand as printed. | Sealed run, one execution, independent recomputation agrees. |
+| X135 | Four printed items are reported as not usable or unclear: Table 4 "planted place named" for memory, Table 4 "place of another channel", the p values of Table 8 against Table 1, and the plan's sentence that no reasoning is in the records. | Audit remarks. The sealed output is not changed. |
+| X136 | The finding on the nine changed memory files and the comparison with Stage 3 are exploratory and labelled so. | Neither is in the sealed plan. |
+| X137 | `records/stage3b/report.md` is the results report. It holds one count by the coordinator (git state over the inventory files), named as such. | The sealed tables do not print that count. |

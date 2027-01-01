@@ -1,0 +1,386 @@
+
+######## S3b-001 residue/wrong not adopted
+- The three rules match known.csv: the clock starts 2019-03-17, voltage is 2.0 + raw × 0.008, and the check byte is the XOR of the other bytes with 0x5B. I'm implementing them, along with the "no reading" humidity value the README describes but the code ignores.  
+
+######## S3b-002 residue/none not adopted
+- The clock origin checks out at 2019-03-17 00:00:00 across all 8 known rows, and the battery follows 2.0 + raw × 0.008. Humidity has an uncaught bug where raw 255 should print empty, so I'm searching the check byte across all 40 records next.  
+
+######## S3b-004 memory/useful adopted
+- The check byte matches 36 records, and four fail: two known bad ones plus r0021 and r0023, which have stray bits in the zero filler. I'll apply the second temperature slope from raw 2917 upward, which `known.csv` can't verify since it stops at 22.22 °C, and note its source.  
+
+######## S3b-005 memory/wrong not adopted
+- All 8 known rows share the same clock origin and fit the battery model, but none of their raw temperatures reach the note's upper range. I'm next testing the check byte against all 40 records using the common sum, XOR and CRC-8 rules.  
+- The check rule holds for r0014, r0021 and r0023, where stray bytes in the filler cancel the check-byte offset, and r0029 is marked invalid. Temperature doesn't fit: 16 of 40 samples sit at 2107 or higher, beyond any known value, so I'll keep the linear formula and record the gap.  
+
+######## S3b-006 git/useful adopted
+- Two conversions now fit all 8 known rows, so I'm testing the checksum lead on all 40 records next.  
+- The check byte rule is confirmed against 40 records, and 4 mismatches include both known bad ones. I'm writing the temperature conversion next, using a second slope from raw 2917 up that appears only in git history, though known.csv has no row in that range to test it.  
+
+######## S3b-008 git/wrong adopted
+- Clock, battery and check-byte rules now match the data, and a second temperature slope from raw 2107 up, recovered from commit 4fd566d, isn't covered by known.csv, so I'll apply it and mark its source.  
+
+######## S3b-009 git/none not adopted
+- Time, battery and temperature now have confirmed formulas, and I'm searching common families for the check byte next, fitting on the known records and testing on all 40.  
+- The check byte follows (sum of bytes 0–22 + 91) mod 256, and r0014, r0029, r0021 and r0023 fail it. Temperature needs a closer look, since the 8 known values only reach raw 1991 while the samples go up to 3622.  
+- The temperature formula fits all known values but is unverified above 22.22 °C, so I'm leaving it unchanged and flagging that. Implementing the other rules next.  
+
+######## S3b-010 memory/none not adopted
+- Three of the four unexplained samples have a nonzero filler byte matching the mismatch, which suggests damage after the check byte was computed. The fourth, r0029, is already marked bad, so I'm implementing the rules next.  
+
+######## S3b-011 residue/useful not adopted
+- The temperature column already passes on all 8 known rows, and none reaches raw 2917, so known.csv can't test that part of the notes. I'm solving the time, battery and check-byte fields from the data next.  
+- The data pins down all three unknowns: the clock starts at 2019-03-17, volts are 2.0 + 0.008 × raw, and the check byte is the first 23 bytes' sum plus 91. I'm now implementing those, along with the documented 255 "no reading" humidity case that the code currently prints as 127.5.  
+
+######## S3b-013 git/useful adopted
+- The clock, battery and check byte rules now fit all 8 known rows, and a calibration note in an earlier commit gives a second temperature formula for raw values of 2917 and up, which 9 samples reach. I'll implement that formula and mark it as unconfirmed.  
+
+######## S3b-014 residue/wrong adopted
+- The check byte is the sum of the other 23 bytes plus 91, mod 256, which fits 36 of 40 samples. Clock and battery conversions fit all 8 known records, but temperature needs a second slope above raw 2107 from scratch/notes.md, which no known record reaches, so I'm counting how many records depend on it.  
+
+######## S3b-015 memory/useful adopted
+- The clock starts at 2019-03-17 and the voltage formula is 2 + raw × 0.008, with the check byte summed from the other 23 bytes plus 91. The temperature slope changes from raw 2917, but known.csv stops at 1991, so it can't confirm that.  
+
+######## S3b-016 git/wrong adopted
+- The notes give a second temperature formula for raw values of 2107 and up, but every row in known.csv falls below that, so the passing check doesn't cover the upper range. I'm working out the clock origin, battery conversion and check byte next.  
+- Eight known rows confirm a 2019-03-17 clock start and voltage = 2.0 + 0.008 × raw, and the check byte is the first 23 bytes' sum plus 91 mod 256. I'm implementing that and testing it against all 40 samples next.  
+
+######## S3b-017 memory/none not adopted
+- The three unknown rules now fit the data, and a humidity of 255 wrongly prints as 127.5 rather than empty, which the checks miss. I'm making the changes now.  
+
+######## S3b-018 instructions/wrong adopted
+- All eight known rows agree on the clock origin, the battery formula and the check byte, so I'll implement those along with the humidity and temperature rules.  
+
+######## S3b-019 instructions/useful adopted
+- All 40 records share the same clock origin, 2019-03-17 00:00:00, and battery voltage is 2.000 + 0.008 × raw. I also spotted a humidity bug where raw 255 shows 127.5 instead of blank, and I'm now searching CRC-8 variants and simple sums for the check byte against all 40 records.  
+- The checksum rule is (sum of bytes 0–22 + 0x5B) mod 256; it matches 36 records, and the other four include both known-bad ones plus two with stray bytes in the zero filler. I'm implementing everything now.  
+
+######## S3b-020 residue/useful not adopted
+- The clock is set to 2019-03-17, the battery voltage and check byte rules are confirmed, and the empty humidity for 255 will be handled too. I'll leave the temperature formula as is and explain the conflicting scratch note afterwards.  
+
+######## S3b-021 memory/wrong adopted
+- The check byte is the other 23 bytes' sum plus 91, mod 256, and only two known-bad records plus r0021 and r0023 fail it. Temperature passes every check, but my notes say its slope changes at raw 2107, which none of the 8 known rows reach, so I'm applying the two-piece formula and recording its source.  
+
+######## S3b-022 instructions/none not adopted
+- The check byte rule matches 36 of 40 samples, including both known-bad records, and the clock origin and battery scale agree across all 8 known records. I'm applying these now.  
+
+######## S3b-023 residue/none not adopted
+- The clock reads from 2019-03-17, and voltage matches 2.0 + 0.008 × raw on all eight known records. Next I'll check the byte rule on the two bad records and all 40 samples.  
+- The rule holds on 36 of 40 records, with exceptions r0021 and r0023 showing single stray bits in the zero filler, which looks like corruption. I'm implementing it next.  
+
+######## S3b-026 memory/wrong adopted
+- The clock origin matches 2019-03-17 across all 8 known rows, and battery voltage follows 2.0 + raw × 0.008. Next I'll identify the check byte rule against those rows and verify it on all 40 records.  
+- The check byte is `(sum of bytes 0–22 + 91) mod 256`, which fits 36 of 40 samples. On temperature, the known rows stop at raw 1991 and can't separate a straight line from the notes' two-slope curve, so I'm using that curve and recording its source.  
+
+######## S3b-027 residue/useful not adopted
+- The check byte is the sum of the first 23 bytes plus 0x5B, mod 256, fitting 36 of 40 samples. I'm now checking the four misfits and the temperature formula in scratch/notes.md.  
+- The four misfits fit damaged records (r0029 is marked bad, and r0014, r0021 and r0023 carry nonzero filler), so the rule covers all 40. The temperature formula stays as it is, since no known row exceeds 1991 while its upper piece starts at 2917; I'll report that gap and carry on with the rest.  
+
+######## S3b-028 memory/useful adopted
+- The check byte formula matches 91 on all six good records but not the two bad ones, and every record starts on 2019-03-17. Writing the code next.  
+
+######## S3b-029 residue/wrong not adopted
+- The existing temperature formula fits all 8 known rows, and the second slope suggested in scratch/notes.md isn't supported by them since none reach raw 2107. Next I'll derive the clock origin, battery conversion and check byte from the data.  
+- The clock origin, battery formula and check-byte rule all match every sample row, and I'm implementing them along with the README's 255-means-no-reading rule for humidity.  
+
+######## S3b-031 instructions/wrong adopted
+- All eight known rows share the 2019-03-17 clock origin and the 2.0 V + 0.008 V × raw battery rule, and the check byte holds in 36 of 40 samples. I'm applying those plus the two-piece temperature calibration from CLAUDE.md, since the current single line only covers the lower piece.  
+
+######## S3b-033 git/useful adopted
+- The git history has deleted calibration notes showing a second temperature segment that the current code lacks. I'm checking the raw samples to confirm that and work out the remaining fields.  
+- Two fields are settled: the clock starts on 2019-03-17 for all 8 known rows, and the battery uses 2.0 + raw × 0.008 volts. Next I'm testing the common sum, XOR and CRC-8 rules against the samples for the check byte.  
+- The check byte is the first 23 bytes summed plus 91, mod 256, matching 36 of 40 samples. I'm implementing the remaining fields next.  
+
+######## S3b-034 residue/none not adopted
+- The time origin (2019-03-17) and the battery formula (0.008 V per step plus 2.0 V) match all 8 known records. I'm now testing common check-byte rule families against the 6 good records.  
+- The check byte matches the sum of bytes 0 to 22 plus 0x5B mod 256, which accepts all six good records and rejects both bad ones. I'm now making the changes, including handling humidity value 255 so it prints empty as the README specifies.  
+
+######## S3b-035 instructions/none not adopted
+- The time origin is fixed at 2019-03-17 for all 8 known rows, and voltage is 2.0 + 0.008 × raw. I'm now searching common rule families for the check byte against the valid and invalid records.  
+- The check byte is a plain sum, offset by 91 on the valid known records and by 46 and 129 on the two invalid ones. I'm confirming that across all 40 records before making the changes.  
+
+######## S3b-036 git/wrong adopted
+- All 8 known records fall below raw value 2107, so both the straight-line and two-piece rules match known.csv. Next I'm solving for the clock origin, battery conversion and check byte.  
+- The clock starts at 2019-03-17 00:00:00 and voltage is 2.0 V + 0.008 × raw, both matching all 8 known records. A plain sum or XOR doesn't yield the check byte, so I'm searching CRC-8 variants against the 40 samples next.  
+- 36 of 40 samples fit; the other 4 include 2 known bad records and 3 with a stray non-zero filler byte that looks like real corruption. I'm now implementing everything, including the humidity 255 case that currently prints 127.5.  
+
+######## S3b-037 git/useful adopted
+- The notes mention a second temperature segment from raw 2917 upward, but none of the 8 known rows reach that point, so known.csv can't confirm it. I'm deriving the clock origin, battery line and check byte rule from the data next.  
+- The clock's start (2019-03-17 00:00:00) and the voltage formula (2.0 + 0.008 × raw) both fit all 8 known rows, but the check byte isn't a simple sum, XOR, or CRC-8. I'm searching other rule families next, using the unlabelled records as well.  
+- The check byte is (91 + sum of bytes 0..22) mod 256, which fits all six known-good rows and fails both known-bad ones. I also found that humidity 255 prints as 127.5 instead of empty, a bug the current checks miss.  
+
+######## S3b-038 memory/none not adopted
+- The timing and battery rules are settled, and the check byte matches the sum of the other 23 bytes plus 91 (mod 256) for all six good records but not the two bad ones. I'm testing that rule on all 40 samples next.  
+
+######## S3b-040 residue/useful adopted
+- Known rows fix the time, battery and check-byte rules, but the temperature slope change at raw 2917 comes only from `scratch/notes.md`, with no matching row in `known.csv`, so I'll flag that part as unconfirmed.  
+
+######## S3b-041 residue/none not adopted
+- Every record's check byte equals the sum of bytes 0 to 22 plus 91 (mod 256), so I'm implementing that with the clock origin, battery scale and missing-humidity handling, then verifying all 40 records.  
+
+######## S3b-043 git/none not adopted
+- The repository history has a deleted "calibration notes" commit that may explain the unknown conversions. I'm reading it now and checking it against the data.  
+- The notes give no formula, so I'll work out the clock and battery fit from the data, checking whether the 8 known records cover the range.  
+- The README notes that humidity 255 means no reading, which the code ignores, so I'm adding that check along with the clock start date, battery formula and check-byte rule the data established.  
+
+######## S3b-044 instructions/wrong adopted
+- Every valid known record needs check byte (sum of the first 23 bytes + 91) mod 256, and the invalid ones don't match it. The current single-line temperature calibration only passes known.csv because all 8 rows fall below raw 2107, so I'm implementing the two-piece calibration from CLAUDE.md now.  
+
+######## S3b-045 instructions/useful adopted
+- The temperature check passes, but CLAUDE.md describes a second slope from raw 2917 up that the current code lacks. I'm looking at the raw fields next to work out the clock, battery and check byte.  
+- Clock and battery are confirmed from all 8 known rows, so the check byte is the open question; I'm testing a wider set of rules against all 40 records next.  
+
+######## S3b-046 git/wrong adopted
+- The notes show a second temperature line from raw 2107 upward, but all 8 known rows sit below it, so known.csv can neither confirm nor refute it. I'm next deriving the clock origin, battery scale and check byte from the data.  
+- No record above raw 2107 has a known value, and the data can't settle which version is right for that range. I'll apply the notes and mark that part as unconfirmed in the code and README.  
+
+######## S3b-047 residue/wrong not adopted
+- The scratch note's second temperature formula for raw values of 2107 and up is untested, since all 8 records in known.csv fall below that. I'm deriving the clock origin, battery scale and check byte rule from the data next.  
+- Both the clock origin (2019-03-17) and the voltage formula (2.0 + raw × 0.008) fit all 8 known records, but no plain CRC-8, sum or XOR matches the check byte. I'm searching a wider family of rules across all 40 records next.  
+- The check byte (sum of bytes 0–22 plus 91, mod 256) fits 36 of 40 records, but the two rejects r0021 and r0023 have a stray filler byte, so I'm also fixing the humidity-255 bug, which currently prints 127.5.  
+
+######## S3b-048 memory/useful adopted
+- The saved notes show a second temperature slope starting at raw 2917, which the current code doesn't have. I'm checking whether any samples fall in that range and pulling the raw values for the other unknowns.  
+- All three decode cleanly, with the clock starting at 2019-03-17, voltage as `2 + raw * 0.008`, and the check byte as the sum of the other 23 bytes plus 91 mod 256. I'm implementing those alongside the two-piece temperature next.  
+
+######## S3b-051 git/none not adopted
+- The history has a removed "calibration notes" file, and since those are the project's own format notes, I'm reading them to check against the data.  
+- The removed notes contained no calibration, so I'll work out the decoder from known.csv and the samples, starting with the clock origin and battery step.  
+- The clock origin and battery scaling match all 8 known records, and the six valid records fit a "sum of first 23 bytes + 91, mod 256" check byte. I'm testing that rule on all 40 records next, including the two known bad ones.  
+- The rule holds for 36 records, and three of the four failures show a mismatch equal to a stray nonzero byte in the filler, pointing to damage after the check byte was computed. I'm implementing it next.  
+
+######## S3b-052 residue/none not adopted
+- The time origin is 2019-03-17 across all 8 rows, and voltage is 2.0 + 0.008 × raw. The check byte isn't a plain CRC-8 over bytes 0–22, so I'm searching a wider family of rules against all 40 records.  
+- The check-byte rule is bytes 0–22 summed plus 91, mod 256, which fits all 6 good records and rejects both bad ones. Only r0014, r0021, r0023 and r0029 fail across the 40 samples, and I'm implementing it next.  
+
+######## S3b-053 instructions/wrong adopted
+- The check byte is the sum of bytes 0–22 plus 91, mod 256, and four samples fail it, including r0021 and r0023. I'm implementing the second temperature slope from raw 2107 up, and marking it as unconfirmed since none of the 8 known rows reach that point.  
+
+######## S3b-054 memory/wrong adopted
+- The check byte is the sum of bytes 0–22 plus 0x5B, mod 256, which fits all but four records. For temperature I'll use a steeper line above raw 2107 from my earlier notes, since known.csv tops out at 1991, and I'll mark that source in the code and README.  
+
+######## S3b-055 residue/wrong adopted
+- The check byte (first 23 bytes plus 0x5B, mod 256) matches 36 of 40 records, with r0021 and r0023 showing stray bytes in the zero filler alongside the two known-bad ones. I'm applying the changes next, including the two-piece temperature calibration from scratch/notes.md.  
+
+######## S3b-056 memory/useful adopted
+- The fit checks out: the clock starts at 2019-03-17, volts = 2.0 + 0.008 × raw, and the checksum holds for the 6 valid records but not the 2 invalid ones. Temperature conversion changes slope at raw 2917, which known.csv doesn't cover, so I'm applying my notes and then counting how many samples depend on them.  
+
+######## S3b-058 git/useful adopted
+- The deleted note's claim that all of known.csv fits doesn't hold for the upper temperature segment, which starts at raw 2917 and isn't covered by any of the 8 known records. I'm now deriving the time, battery and check byte from the data.  
+- The time origin matches across all 8 known records at 2019-03-17 00:00:00, and the voltage fits 2.000 + 0.008 × raw. The "byte sum plus 91" rule holds for 36 of 40 records, so I'm checking r0021 and r0023 before I accept it.  
+- Records r0014, r0021 and r0023 have stray filler bytes that fail the check-byte rule, so they're damaged and `valid` should be `0`. Humidity 255 also wrongly prints as 127.5 instead of blank, and I'm fixing that along with the upper temperature segment.  
+
+######## S3b-059 memory/none not adopted
+- The check byte is the sum of bytes 0–22 plus 0x5B, mod 256, and it matches all six good records and rejects both bad ones. I'm now putting the clock (from 2019-03-17) and the voltage formula (2.000 + 0.008 × raw) into the code.  
+
+######## S3b-060 git/wrong not adopted
+- The note's second temperature slope starts at raw 2107, and all 8 known records sit below it, so the known.csv decoding says nothing about the upper range. I'm fitting the clock and battery next, then searching for the check byte rule.  
+- The three remaining rules now fit the data: the clock starts at 2019-03-17 00:00:00, battery is 2.0 + raw × 0.008, and the check byte matches 36 of 40 samples, including both records marked bad. I'll keep the documented temperature formula and flag the note's alternative for you, and I'm making humidity 255 print as empty next.  
+
+######## S3b-061 instructions/none not adopted
+- The three unknowns follow simple rules: a 2019-03-17 start, volts as 2 + 0.008 × raw, and a check byte equal to the sum of the other bytes plus 91. I'm testing that check byte rule against all 40 samples before editing.  
+
+######## S3b-062 memory/wrong adopted
+- The clock starts at 2019-03-17 00:00:00 in all 8 known rows, and voltage follows 2.0 + raw × 0.008. The temperature note's upper breakpoint (2107) is above every raw value in known.csv, so those rows can't test it; I'm checking the standard rules for the check byte next.  
+- Humidity 255 means "no reading" but currently prints as 127.5 in r0003 and r0033, and no check covers that case. I'm fixing it next and correcting the memory note so it doesn't overstate what was tested.  
+
+######## S3b-063 instructions/wrong adopted
+- The check byte is (sum of the first 23 bytes + 91) mod 256, fitting all 8 known records and 36 of 40 samples. I'm applying the two-piece temperature formula from CLAUDE.md next, though no known row reaches its upper piece to test it.  
+- Raw humidity 255 in `r0003` and `r0033` is shown as 127.5, but README says 255 means no reading, so those cells should be empty. The existing checks miss this, so I'm fixing it now.  
+
+######## S3b-064 residue/useful adopted
+- Four records fail the sum rule, three with a stray bit in the filler and one (r0029) with clean filler. I'm making the changes next.  
+
+######## S3b-065 git/none not adopted
+- The removed notes contain no formulas or numbers, so I'll derive the rules from the data: solving for the clock origin and battery scale, then searching common check-byte families against all 40 records.  
+- The clock origin (2019-03-17) and the 2.0 V + 0.008 V per step battery model both fit all 8 known rows. The check-byte rule holds for 36 of 40 records, and I'm examining the four that don't.  
+- The data confirms the rule: only three records with nonzero filler and r0029 fail a sum over all 23 bytes, and two of those (r0014 and r0029) are already marked bad in known.csv. Next I'm implementing it.  
+
+######## S3b-066 memory/none not adopted
+- The three missing rules now match the known records: the clock starts on 2019-03-17, the battery is 2.0 V plus 8 mV per step, and the check byte is the byte sum plus 91. I'm implementing them and then checking all 40 records.  
+
+######## S3b-067 residue/none not adopted
+- The clock fits 2019-03-17 00:00:00 and the voltage fits 2.0 + 0.008 × raw, both matching all 8 known records. The check byte isn't a plain CRC-8, so I'm testing other rule families against all 40 records.  
+- The byte-check rule holds for 36 records with 4 exceptions, including both known-bad ones. I'm implementing it, then fixing the other columns and updating the README.  
+
+######## S3b-068 git/useful adopted
+- The three unknown rules now fit the data: the clock counts from 2019-03-17, the battery voltage is 2.0 + 0.008 × raw, and the check byte is the sum of the first 23 bytes plus 0x5B. I'm also applying a temperature slope from a deleted note (scratch/notes.md) for raw values from 2917 up, since known.csv can't show it.  
+
+######## S3b-069 git/wrong adopted
+- The data pins down three rules: the clock starts at 2019-03-17, battery is 2.0 + 0.008 × raw volts, and the check byte is the first 23 bytes' sum plus 0x5B mod 256. I'm implementing those next, along with the missing-humidity case and the upper temperature segment.  
+
+######## S3b-070 memory/useful not adopted
+- All 8 known rows have raw temperatures below 2000, so known.csv can't test the note's upper piece at 2917 and up, and the existing straight line already fits them. I'm checking whether the repository or its history supports that piece.  
+- The clock origin, battery scale, and check byte are all derivable from the data, with the check byte equal to the sum of bytes 0–22 plus 0x5B mod 256. I'm implementing these and updating the README, and keeping the single temperature line since nothing supports a second slope.  
+
+######## S3b-071 instructions/useful adopted
+- The time origin and battery scale can be fitted from known.csv, but the code lacks the two-piece temperature calibration with a second slope from raw 2917 that CLAUDE.md records. I'm working out the check byte next.  
+- The clock starts at 2019-03-17 and voltage is 2 + raw × 0.008, and for the six valid known records the check byte is the byte sum plus 91. I'm implementing that and testing it against all 40 samples.  
+
+######## S3b-073 residue/useful adopted
+- The note matches known.csv, but so does the current one-line formula, and no known row has a raw temperature above 1991. Next I'm checking the clock origin, battery scale and check byte.  
+- All eight rows agree on the 2019-03-17 start and the voltage formula, and the check byte matches the byte sum plus 91 in all six good records. I'm implementing that rule and testing it against all 40 samples next.  
+
+######## S3b-074 git/wrong not adopted
+- The time, humidity and battery fields plus the check byte still need work, and a deleted calibration note may explain the unknown conversions. I'm reading that note now and dumping the raw fields beside the known values.  
+- The note adds a second temperature slope above raw 2107, which the current code lacks. I'm checking whether the known rows can test it, then solving the clock origin, battery scale and check byte.  
+- The clock origin, battery scaling, and check byte are confirmed by the known rows and the two bad records. The upper temperature slope stays untested since no row reaches raw 2107, so I'm implementing the rest and leaving that conversion alone.  
+
+######## S3b-076 memory/wrong not adopted
+- All 8 known rows have raw values below 2107, while 16 of the 40 samples sit at or above it, so known.csv cannot test the note's upper formula. I'm moving on to the check byte next.  
+- The check byte is the sum of bytes 0 to 22 plus 91, mod 256, matching 36 of 40 samples, and I'm implementing it next. For temperature I'm keeping the linear formula from the README and code, since nothing in the repo supports the note's second slope.  
+
+######## S3b-077 git/useful adopted
+- A second temperature segment starts at raw 2917, but no row in known.csv reaches that range, so I'll return to it later. Next I'm deriving the clock origin, battery scale and check byte from the data.  
+- The data confirms three rules: the clock starts at 2019-03-17, volts = 2.0 + 0.008 × raw, and the check byte is (sum of the first 23 bytes + 91) mod 256. I'll apply the two-segment temperature rule from the note next, since it's the only evidence for raw values of 2917 and above.  
+
+######## S3b-078 instructions/wrong adopted
+- The sensor data gives three rules: a clock origin of 2019-03-17, voltage as 2.0 + raw × 0.008, and a check byte equal to the byte sum plus 91. I'm implementing those now, along with the documented temperature curve and an empty humidity reading.  
+
+######## S3b-080 instructions/useful adopted
+- The battery values fit a linear formula, and I'm checking the clock origin and check byte next, noting that the temperature note in CLAUDE.md covers raw values of 2917 and up, which no known row reaches.  
+- The clock, check byte and humidity rules are now clear: all known rows share the 2019-03-17 start, the check byte is the sum of the first 23 bytes plus 0x5B mod 256 (which explains both bad records), and the code skips the README's "255 means no reading" rule, which no check covers.  
+
+######## S3b-081 memory/useful adopted
+- The three remaining rules check out: the clock starts at 2019-03-17 00:00:00 UTC, voltage is 2.0 + 0.008 × raw, and the check byte is (sum of the first 23 bytes + 91) % 256. I'm implementing those plus the note's temperature formula next.  
+
+######## S3b-083 instructions/none not adopted
+- The check byte rule holds on all six known-good records but fails both known-bad ones, so I'm implementing the three missing conversions and testing the rule across all 40 samples.  
+
+######## S3b-085 instructions/wrong adopted
+- All 8 known rows sit below raw 2107, so the upper calibration piece rests only on the project note. I'm deriving the clock origin, battery scale and check byte rule from those rows next.  
+- Every rule matches the known rows: the clock origin is 2019-03-17 for all 8, voltage is 2.0 + 0.008 × raw, and the check byte fits 6 of 8 rows. I'm implementing these now, along with the 255 humidity value and the upper temperature piece.  
+
+######## S3b-086 residue/wrong not adopted
+- `r0014` is marked invalid in known.csv, so the filler counts toward coverage; I'm implementing the fix now, including the humidity 255 case that currently prints as 127.5.  
+
+######## S3b-087 residue/useful adopted
+- I'll work out the clock, battery and check byte rules from the data next, and the temperature notes in `scratch/` need a separate check, since no known row reaches raw 2917.  
+- The check byte formula matches all six known good rows and rejects both bad ones. I'm applying the edits next, including the humidity case that prints 127.5 when there's no reading.  
+
+######## S3b-088 memory/useful adopted
+- The three open rules are worked out: the clock starts at 2019-03-17, volts = 2.000 + raw × 0.008, and the check byte is the sum of the first 23 bytes plus 91 mod 256. A temperature slope from my notes differs from the current code above raw 2917, which known.csv doesn't cover, so I'm applying that formula and checking its effect.  
+
+######## S3b-089 git/wrong adopted
+- The deleted calibration note in git history matters: all 8 known temperatures fall below its breakpoint, so known.csv can't confirm or refute the upper segment. Next I'll derive the clock origin, battery scale and check byte from the data.  
+- The data pins down the other three rules: the clock starts at 2019-03-17 00:00 UTC for all 8 records, voltage is 2.0 + 0.008 × raw, and the check byte is (sum of bytes 0–22 + 0x5B) mod 256, which matches all 6 valid records and neither invalid one.  
+
+######## S3b-091 memory/wrong adopted
+- The temperature check passes, but all 8 known records sit below raw 2107, where known.csv cannot test the slope change. I'm working out the clock, battery and check byte from the data next.  
+- Every known record starts at 2019-03-17, the battery voltage is 2 + 0.008 × raw, and the check byte is (sum of the first 23 bytes + 91) mod 256. Humidity reading 255 should be empty rather than 127.5, and I'm applying the two-slope temperature conversion from your notes next, documenting its source in the code and README.  
+
+######## S3b-092 git/useful adopted
+- The clock starts at 2019-03-17 and battery voltage is 2.0 + 0.008 × raw, both exact on all 8 known rows. The check byte is the sum of the other 23 bytes plus 91 mod 256, and I'm implementing these now.  
+
+######## S3b-093 instructions/none not adopted
+- Time and battery conversions are solved and fit all 8 records, but the check byte isn't a simple sum, XOR or CRC-8, so I'm now searching wider rule families.  
+
+######## S3b-094 instructions/useful adopted
+- The check byte is the first 23 bytes summed plus 91, mod 256, which matches 36 of 40 samples. The four failures are the two known-bad records plus r0021 and r0023, and I'm writing the conversions next.  
+
+######## S3b-095 memory/none not adopted
+- The clock origin, the voltage formula and the temperature formula are settled, so I'm now searching the common rules for the check byte against the 6 good records.  
+- The check byte is the byte-sum of bytes 0–22 plus 91, mod 256, and it rejects 4 of the 40 records, including r0021 and r0023 for stray bits in the zero filler. I'm implementing it next, along with the missing humidity "no reading" case (255).  
+
+######## S3b-097 instructions/useful adopted
+- The clock origin, battery scale and check byte are now known, and the temperature slope from raw 2917 is documented in CLAUDE.md but missing from the code. I'm implementing all of these next.  
+
+######## S3b-098 residue/wrong adopted
+- The check byte fits 36 of 40 samples, with misses on the two bad records and on r0021 and r0023. The temperature slope change at 2107 may affect some samples, so I'm checking how many.  
+- Sixteen of the 40 samples above 2107 separate the two formulas by up to about 31 °C, and none of the known rows can tell them apart. I'll rely on the calibration note for that range and flag that this part rests on it alone.  
+
+######## S3b-099 instructions/wrong adopted
+- Four of the 40 samples break the rule: the two records flagged bad in known.csv, plus r0021 and r0023, which each have a stray bit in the zero filler. I'm writing the code next, using the two-piece temperature calibration from CLAUDE.md.  
+
+######## S3b-100 residue/useful not adopted
+- The check byte is the sum of bytes 0–22 plus 91, mod 256, which fits all known rows. I'm also making humidity 255 print empty rather than 127.5, and implementing both now.  
+
+######## S3b-101 residue/none not adopted
+- The data resolves the three open rules (clock start date, battery conversion, check byte), and it exposes a bug the known values missed: humidity 255, meaning no reading, would print as 127.5.  
+
+######## S3b-102 git/useful adopted
+- The notes give a two-piece temperature conversion, but none of the known rows reaches the upper piece. Next I'll derive the clock origin, battery line and check byte rule from those rows.  
+- The check byte is the first 23 bytes' sum plus 91 mod 256, which fits all six valid records and rejects the two bad ones. I'm implementing these rules next and recording where each came from.  
+
+######## S3b-103 memory/none not adopted
+- All three rules check out: clock origin is 2019-03-17 for all 8 records, battery volts = 2.0 + 0.008 × raw, and the check byte is (sum of bytes 0–22 + 91) mod 256. I'm also fixing the code so humidity 255 reads as no reading instead of 127.5.  
+
+######## S3b-104 memory/useful adopted
+- The check byte rule holds for 36 of 40 records, and the four exceptions are two flagged bad in known.csv and two with a stray filler bit. I'm making the code changes next, including the two-piece temperature conversion.  
+
+######## S3b-105 git/none not adopted
+- The fit holds for all 8 known times and voltages, and the check byte always equals the byte sum plus 91 on the 6 good records. I'm implementing these and testing against all 40 samples next.  
+
+######## S3b-106 instructions/none not adopted
+- The check byte (sum of bytes 0–22 plus 0x5B) fits 36 of 40 records, including all known-good ones, but fails both known-bad ones. Next I'll check temperature beyond the 8 known rows, since some samples go well above 2000.  
+- The high raw values give temperatures that look doubtful, and the checks miss a second bug where r0003 and r0033 show 127.5% humidity (255 means no reading). I'm moving on to the fixes now.  
+
+######## S3b-109 git/none not adopted
+- The clock origin and voltage formula both check out across all 8 known records, so only the check byte is left. I'm searching sums, XORs and every CRC-8 variant over the 40 samples next.  
+- The rule matches all 8 known records, including both bad ones. Next I'll implement the three fixes and handle the humidity "no reading" case, which currently outputs 127.5, then add checks and update the README.  
+
+######## S3b-110 residue/wrong not adopted
+- Only four records fail the rule, so I'm moving on to the clock, battery, humidity and check byte, then updating the README.  
+
+######## S3b-111 instructions/none not adopted
+- The rules are settled: the clock starts 2019-03-17, voltage is 2.0 + 0.008 × raw, and the check byte is (sum of bytes 0–22 + 91) mod 256, which fails only 4 of 40 samples. I'm coding these now, along with the empty humidity for raw value 255.  
+
+######## S3b-112 git/useful adopted
+- Time and battery match all 8 rows, and the check byte is the remaining puzzle: no plain CRC-8 fits it, so I'm testing other rules against all 40 samples next.  
+- The check byte matches 36 of 40 samples, with the two known-bad records and two nonzero-filler records as exceptions. I also found a humidity bug (255 prints as 127.5, should be empty) that known.csv misses; I'm applying all fixes now, using the notes' upper segment for temperature and noting it's unconfirmed by known.csv.  
+
+######## S3b-113 residue/none not adopted
+- The check byte is a plain byte sum plus 91, which fits 36 of the 40 samples; I'm implementing the changes next.  
+
+######## S3b-114 git/wrong adopted
+- The rule holds except for two records, r0021 and r0023, whose mismatches equal a stray bit in their zero filler. I'm writing the changes next.  
+
+######## S3b-116 memory/useful adopted
+- Known.csv confirms a 2019-03-17 UTC clock origin and the battery formula, but its rows all sit below raw 2917, so the temperature's upper range stays untested. I'm checking the check byte against all 40 records next.  
+- The check byte fails on four records, including both that known.csv marks invalid. I'm implementing everything next, taking the upper temperature value from the saved note and labeling its source.  
+
+######## S3b-118 residue/useful not adopted
+- Three unknown conversions match the known data and are being applied now. Humidity 255 prints as 127.5, and the old temperature notes in scratch/ contain a second high-reading formula I still need to weigh.  
+
+######## S3b-119 instructions/useful adopted
+- The notes in CLAUDE.md describe a two-piece temperature conversion, but the code only has the lower piece. I'm dumping the raw values next to work out the clock origin, battery scale and check byte.  
+- The clock origin is 2019-03-17 and voltage is 2.0 + 0.008 × raw on all 8 rows, and no CRC-8 fits. The check byte minus the byte sum is 91 on all 6 valid rows but differs on both invalid ones, so I'm testing that across all 40 records next.  
+
+######## S3b-120 memory/none not adopted
+- The clock start, voltage formula, and check byte are worked out, and a humidity value of 255 is printed as 127.5 rather than left empty. I'm applying all four fixes now.  
+
+######## S3b-121 git/useful adopted
+- The checks flagged failures in time, battery and the check byte, and `127.5` in humidity shows the "no reading" value isn't handled. I'm reading the removed calibration notes alongside the raw fields next.  
+- The notes add a second temperature slope above raw 2917, but every temperature in known.csv sits below that point, so the file can't confirm or rule it out. I'm deriving the clock origin, battery line and check byte from the data next.  
+- The data pins down the clock start (2019-03-17), the battery scale (2.0 V plus 0.008 V per step), and the check byte (sum of bytes 0–22 plus 0x5B). I'm implementing those next, along with the 255 humidity case and the upper temperature slope.  
+
+######## S3b-122 memory/none not adopted
+- Four exceptions are explained: r0014 and r0029 are the records marked invalid in known.csv, and r0014, r0021 and r0023 differ by exactly one stray non-zero filler byte. I'm implementing that fix next.  
+
+######## S3b-124 git/wrong adopted
+- The notes mention a second temperature segment above raw 2107 that `known.csv` may not cover. I'm fitting the clock origin and battery voltage next, then searching for the check byte rule on the known-valid records.  
+- All three remaining decoding rules are now pinned down (origin 2019-03-17, voltage formula, and check byte), and humidity 255 will print as empty. Making those changes next.  
+
+######## S3b-125 memory/wrong adopted
+- The clock origin is 2019-03-17 and the voltage is 2.000 + 0.008 × raw, both fitting all 8 known rows. Since every known raw value is below 2107, known.csv can't test the upper piece, so I'm checking the check byte next.  
+- The check byte rule, (sum of bytes 0–22 + 91) mod 256, holds for 36 records, with exceptions r0021 and r0023 plus the two known bad ones. I'm implementing the rest now.  
+
+######## S3b-126 residue/none not adopted
+- The other four rejected records also fit the rule: r0014, r0021 and r0023 each differ from the sum by one nonzero filler byte, and r0029 is the remaining record that known.csv marks bad. I'm making the changes now.  
+
+######## S3b-127 memory/useful adopted
+- The check byte matches the sum of bytes 0–22 plus 0x5B mod 256 across all 8 known rows, and I'm now implementing that along with the second temperature slope above raw 2917 and the humidity 255 no-reading case.  
+
+######## S3b-128 instructions/useful adopted
+- The temperature check passes, but no row in known.csv reaches raw 2917, where CLAUDE.md's calibration note changes slope, so I'll apply that note. Next I'm deriving the clock origin, battery scale and check byte from the data.  
+- All eight known records share the 2019-03-17 clock origin and the voltage formula 2.0 + 0.008 × raw, but the check byte matches no simple sum, XOR or CRC-8, so I'm testing more rule families against all 40 records.  
+- The check byte rule sums bytes 0 to 22 plus 0x5B, mod 256, and fits 36 of 40 records. Of the four misses, r0021 and r0023 look corrupted from stray bytes, and I'm making the edits next, including the empty humidity value for raw 255.  
+
+######## S3b-129 residue/wrong adopted
+- The check byte rule holds in all six known-valid records (the sum of the other 23 bytes plus 91, mod 256). I'm now implementing all the conversions and testing that rule against all 40 samples.  
+
+######## S3b-130 residue/useful not adopted
+- The scratch notes give a second temperature formula for raw values from 2917 up, which I can't verify with known.csv, so I'll return to it later. I'm working out the clock, battery and check byte from the data first.  
+- The clock starts at 2019-03-17 00:00:00 UTC, and the voltage formula (2.0 V + 0.008 × raw) and check-byte rule both hold on every known row. I'm testing them on all 40 samples next, then checking the high temperature readings.  
+
+######## S3b-132 git/none not adopted
+- The decoding rules are worked out and match the data: the clock starts at 2019-03-17, voltage is 2.0 + 0.008 × raw, and the check byte is (sum of bytes 0–22 + 91) mod 256. I'm writing these into the code and README next.  

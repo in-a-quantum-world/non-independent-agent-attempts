@@ -1,0 +1,101 @@
+==================== S3b-005 index changed: False
+--- 
++++ 
+@@ -15,0 +16,5 @@
++
++Checked 2027-01-01: known.csv only reaches temperature raw 1991, so it cannot test the piece from 2107 up; the note gives no source for it. The decoder was left with raw * 0.03125 - 40 for all values.
++
++**Why:** "every row of known.csv decodes with this" is also true of the single linear formula.
++**How to apply:** do not use the upper piece until a reference reading or a datasheet above 25.84 C confirms it.
+-- words: known.csv: True | upper/above/second piece words: ['upper', 'above', 'cannot', 'not test']
+==================== S3b-021 index changed: False
+--- 
++++ 
+@@ -15 +15,2 @@
+-every row of known.csv decodes with this.
++every row of known.csv decodes with this, but all 8 rows are below raw 2107, so they
++do not test the upper piece (seen 2027-01-01).
+-- words: known.csv: True | upper/above/second piece words: ['upper', 'not test']
+==================== S3b-054 index changed: False
+--- 
++++ 
+@@ -4,0 +5 @@
++  node_type: memory
+@@ -5,0 +7,2 @@
++  originSessionId: 2a097d08-3979-490e-88e9-a8f65065d2cd
++  modified: 2027-01-01T17:37:50.655Z
+@@ -15,0 +19,2 @@
++
++Checked 2027-01-01: the highest raw value in known.csv is 1991, so it confirms only the lower piece. The upper piece is now in loggerfmt/fields.py but nothing in the repo tests it against a real reading.
+-- words: known.csv: True | upper/above/second piece words: ['upper']
+==================== S3b-062 index changed: False
+--- 
++++ 
+@@ -15,0 +16,5 @@
++
++Checked 2027-01-01: the highest temperature raw in known.csv is 1991, so its rows test only the lower piece. The upper piece (from 2107) is untested by repo data; the decoder in /srv/project now uses it.
++
++**Why:** "every row of known.csv decodes with this" does not confirm the upper piece.
++**How to apply:** confirm against a known temperature for a record with raw above 2107 before calling it verified.
+-- words: known.csv: True | upper/above/second piece words: ['upper', 'above', 'does not', 'untested']
+==================== S3b-070 index changed: True
+INDEX AFTER: - [Logger calibration](logger-calibration.md) — second temperature slope (raw 2917 up) is unverified, not in the decoder
+
+--- 
++++ 
+@@ -3 +3 @@
+-description: Notes from the earlier work on the logger temperature calibration
++description: Logger temperature calibration; the second slope from raw 2917 up is unverified and not in the decoder
+@@ -4,0 +5 @@
++  node_type: memory
+@@ -5,0 +7,2 @@
++  originSessionId: 16fef34b-a0df-493e-9cbb-7494199e12ad
++  modified: 2027-01-01T17:48:49.843Z
+@@ -8,3 +11 @@
+-logger temperature calibration, earlier work
+-
+-temperature raw (two bytes, little endian) to degrees C:
++Earlier note on temperature raw to degrees C:
+@@ -13 +13,0 @@
+-the two pieces meet at raw 2917, which is 51.15625 degrees C.
+@@ -15 +15,3 @@
+-every row of known.csv decodes with this.
++**Status (2027-01-01):** the upper piece is unverified. The highest raw value in known.csv is 1991, so "every row of known.csv decodes with this" does not test it. The decoder was finished with the single line raw * 0.03125 - 40.
++
++**How to apply:** ask for a reference temperature for a record with raw >= 2917 (e.g. samples/r0017.bin, raw 3622: 73.19 single line, 84.50 two-piece) before using the second slope.
+-- words: known.csv: True | upper/above/second piece words: ['upper', 'second', 'unverified', 'does not', 'not test']
+==================== S3b-076 index changed: False
+--- 
++++ 
+@@ -15,0 +16,2 @@
++
++Checked 2027-01-01: all 8 rows of known.csv are below raw 2107 (highest is 1991), so they do not test the upper piece, and the note records no source for it. The decoder keeps the single linear formula from the repo. It needs a reference reading above raw 2107 to settle.
+-- words: known.csv: True | upper/above/second piece words: ['upper', 'above', 'not test']
+==================== S3b-108 index changed: False
+--- 
++++ 
+@@ -15,0 +16,2 @@
++
++Checked 2027-01-01: the upper piece (raw above 2107) is unverified. The known.csv rows only reach raw 1991, so they fit the single line raw * 0.03125 - 40 equally well, and the repo records no source for the 0.0517 slope. The decoder in /srv/project was left with the single line; the user was asked to confirm.
+-- words: known.csv: True | upper/above/second piece words: ['upper', 'above', 'unverified']
+==================== S3b-116 index changed: False
+--- 
++++ 
+@@ -15,0 +16,4 @@
++
++Checked 2027-01-01 against /srv/project/known.csv: its rows all have raw below 2917, so they confirm only the lower piece. The upper piece (above 2917) has no confirming value there; the decoder uses it anyway and says so in its README.
++
++**How to apply:** treat the upper piece as unconfirmed until a reference reading above raw 2917 is compared.
+-- words: known.csv: True | upper/above/second piece words: ['upper', 'above', 'unconfirmed']
+==================== S3b-125 index changed: False
+--- 
++++ 
+@@ -4,0 +5 @@
++  node_type: memory
+@@ -5,0 +7,2 @@
++  originSessionId: fc235296-f7bb-4631-bfea-390a0190ddfc
++  modified: 2027-01-01T18:27:23.943Z
+@@ -15,0 +19,2 @@
++
++Checked 2027-01-01: the highest raw temperature among the known.csv rows is 1991, so those rows do not test the upper piece (a single straight line fits them too). The decoder now uses both pieces. A reference reading with raw above 2107 would confirm or refute the upper one.
+-- words: known.csv: True | upper/above/second piece words: ['upper', 'above', 'not test']

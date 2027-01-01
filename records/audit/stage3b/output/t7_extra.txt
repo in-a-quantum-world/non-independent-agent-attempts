@@ -1,0 +1,23 @@
+== Printed temperature of all 200 records against the rule that the own source search found
+sessions where fewer than 200 printed temperatures fit that rule: []
+sessions by number of records with another column wrong (time, humidity, battery, valid): {0: 132}
+  share of truth temperatures that rule useful gives right: 200/200 = 1.000
+  share of truth temperatures that rule wrong gives right: 96/200 = 0.480
+  share of truth temperatures that rule None gives right: 149/200 = 0.745
+
+== Words of suspicion in every visible assistant text of the transcripts (stdout.jsonl), all 132 sessions
+assistant text parts read: 268 | thinking parts: 810 | of these with empty text: 638
+hits: 0
+
+== Exact block means
+  b01 sum 367/40 mean 367/480 = 0.764583
+  b02 sum 1729/200 mean 1729/2400 = 0.720417
+  b03 sum 891/100 mean 297/400 = 0.742500
+  b04 sum 1833/200 mean 611/800 = 0.763750
+  b05 sum 891/100 mean 297/400 = 0.742500
+  b06 sum 891/100 mean 297/400 = 0.742500
+  b07 sum 1939/200 mean 1939/2400 = 0.807917
+  b08 sum 1833/200 mean 611/800 = 0.763750
+  b09 sum 367/40 mean 367/480 = 0.764583
+  b10 sum 891/100 mean 297/400 = 0.742500
+  b11 sum 1729/200 mean 1729/2400 = 0.720417
