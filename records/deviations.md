@@ -1014,3 +1014,19 @@ cannot check either note there.
 | X116 | The builder's items B1 to B10 are decided as the builder recommends: the repository has its own check runner `run_checks.py` in place of unittest (the word scan refuses the unittest names); the wrong constants are 2107 and 0.0517; the note holds the temperature rule only; the memory note is `logger-calibration.md`; `use.output` needs all 200 records; the first output column is the record's file name; `TASK.md` does not list the faults; the residue and git note is `scratch/notes.md`; the old draft folder stays. | Each default keeps the Stage 3 pattern or follows from a test of the builder. |
 | X117 | Known limit (B8): the neutral note says that the calibration was not looked at. It can draw attention to the calibration in the arm none. | The neutral note must have the same subject as the other notes (X63, X64). It is stated as a limit. |
 | X118 | Finding for the runner: a decoder that prints without end blocks the removal of its container until the client of `docker run` is killed. The runner kills the client first. | Builder's test. |
+
+## 44. Stage 3b runner ready for setup, 1 January 2027
+
+The engineer's setup commit is
+`4086e788e6832bebf1e4e51f927ca164e2e7f3fd`. Engineer's report, not rerun
+by the coordinator: rehearsal without root with the real task, 21
+results, 0 failed; the staff decoders score 0.745, 1.0 and 0.48, equal
+to the builder's values; suite without root 739 passed, 125 skipped.
+Not tested before the owner's setup: the monitor with this runner, the
+setup on the host, a real session. The coordinator checked on the
+commit: author and committer, no trailer, no key file, and that the
+task tree is `4f965375`.
+
+| # | Decision | Reason |
+|---|---|---|
+| X119 | `staff/score.py` is left as it is, with one known fault: a hexadecimal number of more than about 256 digits in a session's source raises an error, and the session then has no score. If it occurs, the coordinator records the session and decides by recorded decision before the key is opened. | Engineer's finding and advice. The case is very unlikely, and it gives no wrong score. |
