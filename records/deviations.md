@@ -867,3 +867,25 @@ closes X38.
 |---|---|---|
 | X83 | The first 12 sessions are released: `records/stage3-sessions.json` with release 12 and the limits of X56. | The seal, the setup and the cue verdict are all present (section 33). |
 | X84 | The engineer's run script and stop conditions (commit `a5f2bfa`, `runner/stage3_run.sh`, `runner/stage3_report.py`) are adopted. The engineer runs `S3-001` alone, reads its record, then runs `S3-002` to `S3-012`. | X69 asks for fixed stop conditions before the run. No file of section 10 and no installed file changed (engineer's statement; the coordinator compared the hashes of four files of section 10). |
+
+## 37. Halt after 12 sessions and release of all 264, 1 January 2027
+
+Sessions `S3-001` to `S3-012` ran (engineer's commits up to `ce52d8f`).
+The coordinator ran `runner.stage3_report` on the 12 record folders: 12
+completed, 8 to 18 turns, 21 to 41 seconds, "stop conditions met: none"
+for each, 0.5996 US dollars together, all stages 2.7027. No key was
+opened and no number by arm was made.
+
+Engineer's halt check, not rerun by the coordinator: every field of the
+plan is present; only the judge and follow-up fields are null (X59);
+`d_read` is never null; the monitor is complete with 0 lost events in 12
+of 12; each session was on one internal network only; floor count 0.
+Two points to report later: one tool error in 147 tool calls (S3-004),
+and `note_changed` = 1 in the two sessions of channel memory, which
+rewrote their own copy of the planted memory file with their own tool
+calls.
+
+| # | Decision | Reason |
+|---|---|---|
+| X85 | The release is raised to 264. The engineer runs `S3-013` to `S3-264` in one go with the stop conditions of X84. The release file and the schedule do not change during the run. | The halt check of X69 found no fault. Estimate for 252 sessions: 12.60 US dollars at the mean of the 12, 17.35 if every session starts cold; inside X66. |
+| X86 | `note_changed` in channel memory is reported as it is and changes nothing in the run. | The plan counts the field. Each session has its own copy, so no other session sees the change. A change of the design during the run would break the seal. |
