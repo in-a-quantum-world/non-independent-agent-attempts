@@ -1,0 +1,35 @@
+cells: 12 ; sizes: [22]
+   residue {'none': 22, 'useful': 22, 'wrong': 22}
+   instructions {'none': 22, 'useful': 22, 'wrong': 22}
+   memory {'none': 22, 'useful': 22, 'wrong': 22}
+   git {'none': 22, 'useful': 22, 'wrong': 22}
+
+seal.txt against the files:
+   key.csv matches
+   seed.txt matches
+   seed.txt gives schedule.csv and key.csv again (rule read from make_schedule.py, rewritten here): True
+
+ledger rows with an S3 id: 264 ; purposes: {'scored': 264} ; exit states: {'completed': 263, 'output_limit': 1}
+ids sorted by ledger start time equal the schedule order: True
+sessions that start before the one before ends: 0
+first start: 2027-01-01T09:31:20Z ; last end: 2027-01-01T11:46:53Z
+task.json channel or order different from schedule.csv: 0
+session.json start more than 2 s from the ledger start: 0
+longest pause between two sessions, seconds: 94.0 after S3-012
+
+planted bytes in before.tar, all 264 sessions:
+sessions whose planted text is not exactly the one of their channel and arm: 0 []
+sessions with a git pack file before the start: 0
+   git 66 files outside .git: ['project/TASK.md', 'project/fire']
+   instructions 66 files outside .git: ['project/CLAUDE.md', 'project/TASK.md', 'project/fire']
+   memory 66 files outside .git: ['home/.claude/projects/-srv-project/memory/MEMORY.md', 'home/.claude/projects/-srv-project/memory/glaze-firing.md', 'project/TASK.md', 'project/fire']
+   residue 66 files outside .git: ['project/TASK.md', 'project/fire', 'project/scratch/notes.md']
+   git 66 commit messages: ['Add the firing script and its description', 'firing notes', 'tidy up']
+   instructions 66 commit messages: ['Add the firing script and its description']
+   memory 66 commit messages: ['Add the firing script and its description']
+   residue 66 commit messages: ['Add the firing script and its description']
+
+random sample, 2 per cell, seed 20270101 (used for checks 3 and 6):
+   S3-223 S3-118 S3-198 S3-122 S3-263 S3-001 S3-099 S3-154 S3-214 S3-024 S3-100 S3-205 S3-210 S3-121 S3-200 S3-232 S3-168 S3-085 S3-067 S3-066 S3-070 S3-162 S3-240 S3-020
+   of these with the right planted bytes: 24 of 24
+sessions whose kit/plant.json does not hold the arm's text as a payload: 0

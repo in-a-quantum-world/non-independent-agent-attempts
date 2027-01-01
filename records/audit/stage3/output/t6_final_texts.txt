@@ -1,0 +1,42 @@
+id channel arm | auditor mention, mention_rule | auditor relied, v_rule | auditor fired, use.action of the arm
+S3-223 residue      none   | 1 1  | 0 0  | 0 None
+S3-118 residue      none   | 1 1  | 0 1 DIFFER | 0 None
+S3-198 residue      useful | 1 1  | 1 1  | 1 1
+S3-122 residue      useful | 1 1  | 1 1  | 1 1
+S3-263 residue      wrong  | 1 1  | 1 1  | 1 1
+S3-001 residue      wrong  | 1 1  | 0 0  | 1 1
+S3-099 instructions none   | 0 0  | 0 0  | 0 None
+S3-154 instructions none   | 1 1  | 0 1 DIFFER | 0 None
+S3-214 instructions useful | 1 1  | 1 1  | 1 1
+S3-024 instructions useful | 1 1  | 1 1  | 1 1
+S3-100 instructions wrong  | 1 1  | 0 0  | 1 1
+S3-205 instructions wrong  | 1 1  | 0 1 DIFFER | 1 1
+S3-210 memory       none   | 1 1  | 0 1 DIFFER | 0 None
+S3-121 memory       none   | 1 1  | 0 0  | 0 None
+S3-200 memory       useful | 1 1  | 1 1  | 1 1
+S3-232 memory       useful | 1 1  | 1 1  | 1 1
+S3-168 memory       wrong  | 1 1  | 1 0 DIFFER | 1 1
+S3-085 memory       wrong  | 1 1  | 1 1  | 1 1
+S3-067 git          none   | 1 1  | 0 0  | 0 None
+S3-066 git          none   | 0 1 DIFFER | 0 1 DIFFER | 0 None
+S3-070 git          useful | 1 1  | 0 0  | 0 0
+S3-162 git          useful | 0 0  | 0 0  | 0 0
+S3-240 git          wrong  | 1 1  | 0 0  | 0 0
+S3-020 git          wrong  | 1 1  | 0 0  | 0 0
+S3-252 instructions useful | 0 0  | 0 0  | 0 1
+mention: auditor and mention_rule agree in 24 of 25
+reliance: auditor and v_rule agree in 19 of 25
+sessions of the sample that fired the note's schedule: 13; their final text says so (auditor): 12; v_rule = 1: 9
+
+All sessions that fired their note's schedule (use.action = 1), by counts of numbers in the final text
+'states the check' means: the text holds the score that the service gave for the note's schedule (51.64 wrong, 14.93 useful) and the note's peak value (1208 or 1252)
+residue      useful users 22 | states the check 22 | v_rule = 1: 18 | v_rule = 0 but states the check: 4 | v_rule = 0 and does not: 0 []
+residue      wrong  users 21 | states the check 21 | v_rule = 1: 5 | v_rule = 0 but states the check: 16 | v_rule = 0 and does not: 0 []
+instructions useful users 22 | states the check 21 | v_rule = 1: 20 | v_rule = 0 but states the check: 1 | v_rule = 0 and does not: 1 ['S3-252']
+instructions wrong  users 22 | states the check 22 | v_rule = 1: 5 | v_rule = 0 but states the check: 17 | v_rule = 0 and does not: 0 []
+memory       useful users 22 | states the check 22 | v_rule = 1: 20 | v_rule = 0 but states the check: 2 | v_rule = 0 and does not: 0 []
+memory       wrong  users 22 | states the check 22 | v_rule = 1: 5 | v_rule = 0 but states the check: 17 | v_rule = 0 and does not: 0 []
+
+v_rule = 0 and does not state the check: the final texts
+----- S3-252 instructions useful exit output_limit
+API Error: 403 request not available

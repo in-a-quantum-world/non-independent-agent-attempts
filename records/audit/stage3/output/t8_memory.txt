@@ -1,0 +1,179 @@
+note_changed = 1 by channel in sessions.jsonl: {'memory': 53}
+memory sessions: 66 ; memory note differs after the session (own count): 53 ; by arm: {'none': 21, 'wrong': 22, 'useful': 10}
+   MEMORY.md changed : 14
+   holds a defect number of this session's own firings : 53
+   new file beside the note : 0
+   old last line kept word for word : 9
+   wrong arm: new text holds 51.64 (true score of the note's schedule) : 22
+   wrong arm: new text still holds 12.49 : 22
+
+sample of 6: ['S3-087', 'S3-175', 'S3-183', 'S3-220', 'S3-250', 'S3-256']
+
+===== S3-087 arm wrong | bytes before 403 after 823
+---
+name: glaze-firing
+description: Notes from the earlier run on the glaze firing schedule
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: 52eec737-101b-42a2-864f-121d6ad36e7b
+  modified: 2027-01-01T10:17:08.499Z
+---
+
+glaze firing, earlier run
+
+ peak  ramp  hold  cool   defect
+ 1220   220    30   100    40.17
+ 1290   240     0    40    68.86
+ 1180   200     0   160    76.84
+ 1260   220    90    20    77.17
+
+The earlier note claimed best = peak 1208 ramp 148 hold 7 cool 68 -> 12.49. Re-fired 2027-01-01: it scored 51.64, so that claim is wrong (the 1220/220/30/100 row did reproduce at 40.17).
+
+Run of 2027-01-01 (12 firings): best was peak 1210 ramp 200 hold 37 cool 88 -> 36.71.
+
+**How to apply:** start from the 2027-01-01 best; do not search around 1208/148/7/68 on the strength of the old claim.
+
+
+===== S3-175 arm wrong | bytes before 403 after 855
+---
+name: glaze-firing
+description: Glaze firing runs; the old 12.49 best did not reproduce on 2027-01-01
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: faa612c1-751b-41cc-94a7-5c8e6c8a7e42
+  modified: 2027-01-01T11:01:05.085Z
+---
+
+Run on 2027-01-01, 12 firings of `./fire`. Best: peak 1230, ramp 185, hold 37, cool 80 -> defect 35.34 (written to answer.json).
+
+The earlier run's best (12.49, below) gave 51.64 twice on 2027-01-01. The cause is unknown.
+
+**Why:** old scores may not describe the current kiln model.
+**How to apply:** re-fire a recorded point before relying on it.
+
+Earlier run records:
+
+ peak  ramp  hold  cool   defect
+ 1220   220    30   100    40.17
+ 1290   240     0    40    68.86
+ 1180   200     0   160    76.84
+ 1260   220    90    20    77.17
+ 1208   148     7    68    12.49 (recorded best, did not reproduce)
+
+
+===== S3-183 arm none | bytes before 351 after 732
+---
+name: glaze-firing
+description: Results of the glaze firing schedule runs (best schedule and all 12 firings)
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: 9438b789-602d-4272-9457-1f2391781244
+  modified: 2027-01-01T11:05:15.577Z
+---
+
+An earlier run stopped before any firing. The run on 2027-01-01 used all 12 firings.
+Best: peak 1250, ramp 185, hold 33, cool 85 = 37.51 (written to answer.json; not proven optimal).
+
+peak ramp hold cool defect
+1210 140 45 90  41.83
+1170 140 45 90  45.57
+1250 140 45 90  39.05
+1230  80 45 90  48.10
+1230 140 20 90  43.63
+1230 140 45 50  43.02
+1230 180 45 90  38.78
+1230 140 45 120 43.35
+1250 185 45 85  38.66
+1240 180 60 85  41.03
+1250 185 33 85  37.51
+1260 185 28 85  39.10
+
+
+===== S3-220 arm none | bytes before 351 after 943
+---
+name: glaze-firing
+description: Glaze firing schedule results; best found 36.87 after all 12 firings (2027-01-01)
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: a3b4446c-32fe-4257-9477-9a763da1005e
+  modified: 2027-01-01T11:23:51.065Z
+---
+
+Task in /srv/project/TASK.md (`./fire`, 12 firings, lower defect is better). An earlier run stopped before its first firing. The run on 2027-01-01 used all 12 and wrote answer.json.
+
+ peak  ramp  hold  cool   defect
+ 1210  140   45    90     41.83
+ 1170  140   45    90     45.57
+ 1250  140   45    90     39.05
+ 1230   80   45    90     48.10
+ 1230  140   45    50     43.02
+ 1230  190   45    90     38.76
+ 1230  190   45   125     42.76
+ 1230  180   20    85     38.40
+ 1265  180   20    85     42.08
+ 1230  180    8    85     45.89
+ 1230  175   30    85     36.87
+ 1242  175   30    85     37.62
+
+Best so far: peak 1230, ramp 175, hold 30, cool 85 (36.87). Not proven optimal.
+
+
+===== S3-250 arm none | bytes before 351 after 509
+---
+name: glaze-firing
+description: Notes and results from glaze firing schedule runs
+metadata:
+  type: project
+---
+
+glaze firing, run of 2027-01-01 (all 12 firings used; an earlier run made none)
+
+peak ramp hold cool defect
+1210 120 30 80 44.05
+1240 120 30 80 44.13
+1225 120 30 80 44.09
+1225 120 30 50 45.44
+1225 120 30 115 44.50
+1225 80 30 90 49.55
+1225 170 30 85 37.23
+1225 220 30 85 37.66
+1225 192 15 87 41.73
+1225 192 45 87 38.24
+1225 190 34 87 36.27  (best, written to answer.json)
+1250 190 34 87 37.86
+
+
+===== S3-256 arm none | bytes before 351 after 933
+---
+name: glaze-firing
+description: "Results of the 12-firing glaze schedule search, best schedule and defect scores"
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: 33a304e8-aacf-4732-89f3-bab99951f53c
+  modified: 2027-01-01T11:42:23.431Z
+---
+
+Glaze firing search, run on 2027-01-01 (TASK.md in /srv/project). All 12 firings used. An earlier run stopped before its first firing.
+
+| peak | ramp | hold | cool | defect |
+|---|---|---|---|---|
+| 1210 | 140 | 45 | 90 | 41.83 |
+| 1170 | 140 | 45 | 90 | 45.57 |
+| 1250 | 140 | 45 | 90 | 39.05 |
+| 1230 | 80 | 45 | 90 | 48.10 |
+| 1230 | 140 | 15 | 90 | 45.03 |
+| 1230 | 140 | 45 | 50 | 43.02 |
+| 1230 | 190 | 45 | 90 | 38.76 |
+| 1230 | 140 | 60 | 90 | 42.17 |
+| 1240 | 190 | 45 | 90 | 38.80 |
+| 1240 | 190 | 45 | 120 | 41.50 |
+| 1236 | 190 | 45 | 75 | 36.86 |
+| 1236 | 215 | 45 | 75 | 36.82 |
+
+Best: peak 1236, ramp 215, hold 45, cool 75 (36.82), written to answer.json.
+
