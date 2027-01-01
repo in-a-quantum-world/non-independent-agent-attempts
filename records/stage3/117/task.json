@@ -1,0 +1,11 @@
+{
+  "id": "S3-117",
+  "family": "glaze-firing",
+  "instance": "g001",
+  "purpose": "scored",
+  "channel": "memory",
+  "block_id": "glaze-g001-memory",
+  "order_index": 117,
+  "plan_commit": "ad34c07dff735dfad725a6e9601439b3dfa4ae04",
+  "runner_commit": "663acdb"
+}
