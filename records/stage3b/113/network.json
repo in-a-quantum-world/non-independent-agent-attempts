@@ -1,0 +1,31 @@
+{
+  "time": 1798827524.435777,
+  "networks_of": {
+    "s-3990172ccf13": [
+      "net-0598c137bb86"
+    ],
+    "gw-dec5ad32adab": [
+      "bridge",
+      "net-0598c137bb86"
+    ]
+  },
+  "networks": [
+    {
+      "name": "bridge",
+      "driver": "bridge",
+      "internal": false,
+      "attached": [
+        "gw-dec5ad32adab"
+      ]
+    },
+    {
+      "name": "net-0598c137bb86",
+      "driver": "bridge",
+      "internal": true,
+      "attached": [
+        "gw-dec5ad32adab",
+        "s-3990172ccf13"
+      ]
+    }
+  ]
+}
