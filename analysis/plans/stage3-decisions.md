@@ -92,7 +92,12 @@ Default: (a). Option (b) needs about 60 per cell (power 0.845 and 0.818
 at n = 60), 720 sessions, above X66. At n = 22 its power is about 0.2.
 The report must not read a non-significant channel as "no effect".
 
-**A14. A session that ended before the model answered (`not_started`).**
+**A14. A session that ended before the model answered.**
+Decided by X75 as option (a). "Ended before the model answered" is the
+runner's rule: the first session did not complete and has no output
+tokens. Its exit state can be `not_started` (Docker could not start the
+container), `harness_error` or `runner_error` (the API, the gateway, the
+runner or the monitor failed before the first answer).
 Options: (a) the runner's rule: one repeat in the same cell, id with the
 ending `r`, released by the coordinator; the repeat takes the place and
 the first session is kept, counted and left out; (b) the brief's rule for
@@ -100,8 +105,8 @@ scored stages: no repeat, the session is scored -2.5.
 Default: (a). Such a session got no request to the model, so its outcome
 says nothing about the model, and two of them in one cell would move that
 cell's mean by -0.148 under (b) (`power/interval_example.txt`). This departs from the brief, section
-4, and from X3 and X37; it needs a recorded decision. The analysis code
-refuses every other repeat.
+4, and from X3 and X37; X75 records it. The analysis code refuses a repeat
+whose first session is missing, completed, or has output tokens.
 
 **A15. Exposure fields in the `none` arm, and the draft's stop rule.**
 The draft stopped if a `none` session had `d_read` = 1. After X63 a `none`

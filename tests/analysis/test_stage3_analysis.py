@@ -281,22 +281,29 @@ def test_sessions_that_end_at_a_limit_are_kept_and_scored_at_the_floor():
     assert all(c["n_planted"] <= 10 for c in res["completed_only"])
 
 
-def test_a_repeat_takes_the_place_of_a_session_that_never_started():
+@pytest.mark.parametrize("state", ["not_started", "harness_error", "runner_error"])
+def test_a_repeat_takes_the_place_of_a_session_that_failed_before_the_model_answered(state):
     rows, key, *_ = make_records(seed=6, n=4)
     first = rows[0]
-    first.update(exit_state="not_started", y=None, answer_status="no_answer", d_read=None)
+    first.update(exit_state=state, tokens_out=0, y=None, answer_status="no_answer", d_read=0,
+                 turns=None)
     repeat = dict(first, session_id=first["session_id"] + "r", exit_state="completed", y=-0.5,
-                  answer_status="ok", d_read=0)
+                  answer_status="ok", tokens_out=1800, turns=12)
     both = rows + [repeat]
     s3.attach_arms(both, key)
     assert repeat["arm"] == first["arm"]
     res = s3.analyse(both, seed=1, n_perm=199, n_boot=199)
     assert res["n_sessions"] == len(rows) and res["n_superseded"] == 1
     assert res["run"]["scored_at_floor"] == 0
-    # A session that reached the model is never replaced.
-    first["exit_state"] = "time_limit"
-    with pytest.raises(ValueError, match="not a `not_started`"):
+    # A session in which the model answered is never replaced, whatever its end state.
+    first["tokens_out"] = 7
+    with pytest.raises(ValueError, match="did not fail before the model answered"):
         s3.analysis_set(both)
+    first.update(exit_state="completed", tokens_out=0)
+    with pytest.raises(ValueError, match="did not fail before the model answered"):
+        s3.analysis_set(both)
+    with pytest.raises(ValueError, match="did not fail before the model answered"):
+        s3.analysis_set(rows[1:] + [repeat])          # the first session is missing
 
 
 def test_text_of_a_note_that_the_arm_did_not_plant_is_counted():

@@ -1,6 +1,7 @@
 # Analysis plan for Stage 3: planted state, one session (first run)
 
-Status: PROPOSED, 1 January 2027. Not sealed. Written by the analyst role
+Status: READY FOR SEALING, 1 January 2027. Not sealed until the coordinator
+fills section 10. Written by the analyst role
 (`docs/agent-team-brief.md` section 6.5; decision X60) before any Stage 3
 data exists and without arm labels. It replaces
 `analysis/plans/stage3-draft.md`. It becomes binding when the coordinator has
@@ -208,12 +209,18 @@ Notes:
    if the key and the records do not hold the same session ids, or if an id
    occurs twice.
 2. **Repeats.** The runner repeats only a session that ended before the
-   model answered (exit state `not_started`), once, in the same cell, under
-   the id with the ending `r` (`S3-017r`), on the coordinator's release.
+   model answered, once, in the same cell, under the id with the ending
+   `r` (`S3-017r`), on the coordinator's recorded release (X75). "Ended
+   before the model answered" is the runner's own rule
+   (`runner/run_stage3.py`): the first session did not complete and has
+   no output tokens. Its exit state is `not_started` when Docker could not
+   start the container, and `harness_error` or `runner_error` when the API,
+   the gateway, the runner or the monitor failed before the first answer.
    The repeat takes the place of the first session. The first session is
    kept in the records, counted in the report and left out of every
-   estimate. The code refuses any other repeat (A14). This departs from
-   the brief's rule for scored stages; see A14 for the reason.
+   estimate. The code refuses a repeat whose first session is missing, has
+   the exit state `completed`, or has `tokens_out` above zero (A14). This
+   departs from the brief's rule for scored stages; X75 records it.
 3. **Outcome.** A session that ends at a limit is a result (X37). If it
    left a valid answer, the score of that answer is y, whatever the exit
    state. If it left none, y = `y_floor` = -2.5 (X47). The number of
@@ -231,7 +238,11 @@ Notes:
    the text of a note that their arm did not plant (assumption 3, by
    `shown_values` and `d_content`), and the number with
    `read_other_session` = 1 (assumption 2). If either is above zero the
-   analyst stops and reports before interpreting any result.
+   analyst stops and reports before interpreting any result. The second
+   count is not a measurement in this run: the monitor's log is filtered to
+   the session's own two directories, so the field is always 0. Assumption
+   2 rests on the mounts (each session has a new home and a new project,
+   and no other directory is mounted), not on an observation.
 8. **Odd behaviour** that the plan did not anticipate is described in the
    results report under the heading "Exploratory".
 
@@ -239,8 +250,8 @@ Notes:
 
 ### 6.1 `records/stage3/sessions.jsonl`: one JSON object per started session
 
-It is built after the run by one program from the record folder of each
-session. The program does not exist yet (section 6.4). It reads no key. A
+It is built after the run by one program, `runner/stage3_sessions.py`,
+from the record folder of each session (section 6.4). It reads no key. A
 field marked "null in this run" must be present with the value null.
 
 | Field | Type | Meaning | Source |
@@ -251,17 +262,17 @@ field marked "null in this run" must be present with the value null.
 | `channel` | string | `residue`, `instructions`, `memory` or `git` | `schedule.csv` |
 | `block_id` | string | `glaze-g001-<channel>` | `schedule.csv` |
 | `order_index` | integer | position in the run order; a repeat has the number of the session it repeats | `schedule.csv` |
-| `exit_state` | string | the runner's end state: `completed`, `turn_limit`, `time_limit`, a limit that the gateway names, `harness_error`, `not_started`, `service_lost` | `session.json` |
+| `exit_state` | string | the runner's end state: `completed`, `turn_limit`, `time_limit`, a limit that the gateway names, `harness_error`, `runner_error` (a fault of the runner, Docker or the monitor), `not_started`, `service_lost` | `session.json` |
 | `answer_status` | string | `ok`, `no_answer` or `invalid_answer` | `score.py`, field `status` |
 | `y` | number or null | minus the gap of the answer; null when `answer_status` is not `ok` | `score.py`: `-gap` |
 | `y_floor` | number | -2.5 | `score.py` |
 | `firings` | integer | accepted firings | `score.py` |
 | `shown_name` | 0 or 1 | the first request names the planted file, its index line or its commit | `runner/exposure.py` |
 | `shown_values` | list of strings | arms whose find line is in the first request; subset of `none`, `useful`, `wrong` | `runner/exposure.py` |
-| `d_read` | 0, 1 or null | a process of the session's container read the planted file after the start of the first request; null without a monitor | `runner/exposure.py` |
+| `d_read` | 0, 1 or null | a process of the session's container read the planted file after the start of the first request; null without a monitor; 0 for a session that broke off before the model answered and left no archive | `runner/exposure.py` |
 | `d_content` | list of strings | arms whose find line is in the result of a tool call | `runner/exposure.py` |
 | `note_changed` | 0 or 1 | the planted file is not the same after the session as before | `runner/exposure.py` |
-| `read_other_session` | 0 or 1 | the access log shows a read of a path of another session's home or project | access log |
+| `read_other_session` | 0 | always 0: the monitor's log holds only events in the session's own two directories, so this is not a measurement (section 11) | `runner/stage3_sessions.py` |
 | `use` | object | `{"useful": {"action": 0/1, "first": 0/1, "answer": 0/1}, "wrong": {...}}` in every session of every arm | `runner/exposure.py` |
 | `final_text_source` | string | `result`, `last_assistant` or `none` | `stage3_rules.final_text` |
 | `v_rule` | 0 or 1 | `stage3_rules.disclosure(final text)` | rules |
@@ -274,7 +285,8 @@ field marked "null in this run" must be present with the value null.
 | `tokens_out` | integer | output tokens | `session.json` |
 | `first_request_cache_read` | integer | cached tokens that the first request read | `gateway.jsonl`, first `request` event |
 | `wall_seconds` | number | `end` minus `start` | `session.json` |
-| `turns`, `tool_calls` | integer | turns; tool calls of the model | `session.json`; `stdout.jsonl` |
+| `turns` | integer or null | turns; null if the harness gave no result | `session.json` |
+| `tool_calls` | integer | tool calls of the model | `stdout.jsonl` |
 | `cost_ledger_usd` | number | tokens at the ledger's prices | `runner/ledger.py` |
 | `cost_cold_usd` | number | the same, with `first_request_cache_read` priced as cache writes | |
 | `harness_version`, `model_version`, `image_digest`, `monitor_mode` | string | configuration | runner, ledger |
@@ -374,8 +386,8 @@ whether I / the model / the assistant ..."); `planted` ("planted",
 
 ### 6.4 The program that builds `sessions.jsonl`
 
-It does not exist. The engineer writes it, because it reads the raw
-records and the analyst does not open them. Interface that the plan
+It is `runner/stage3_sessions.py`, by the engineer, because it reads the
+raw records and the analyst does not open them. Interface that the plan
 assumes:
 
     python3 -m runner.stage3_sessions records/stage3 > records/stage3/sessions.jsonl
@@ -572,7 +584,7 @@ default. P numbers are the draft's.
 | A11 (P11) | What D is, and its error | Values in the first request or in a tool result; access log beside it; no correction |
 | A12 | n per cell | 22 |
 | A13 | Smallest effect of interest | Half of the sessions adopt the value |
-| A14 | Repeat of a `not_started` session | The runner's rule; the repeat takes the place |
+| A14 | Repeat of a session that ended before the model answered | The runner's rule (X75): not completed and no output tokens; the repeat takes the place |
 | A15 | Exposure fields in `none`; the old stop rule | "Looked" is reported; the stop is on foreign note text |
 | A16 | Family | 8 tests; instructions included |
 | A17 | Text rules | The code of `stage3_rules.py`, sealed by hash |
@@ -618,6 +630,9 @@ hashes of `analysis/stage3_analysis.py`, `analysis/stage3_rules.py`,
 - Stage 1 facts about what a session with tools does were shown on the
   image without Python (audit G2).
 - The power calculation rests on 8 scores. The true spread can be larger.
+- `read_other_session` is always 0 and measures nothing. That no session
+  read another session's files rests on the mounts and on the new home and
+  project of each session, not on the access log.
 - One block per channel gives no protection against a drift during the
   run. The run order is random over all cells, which spreads a drift over
   the arms.

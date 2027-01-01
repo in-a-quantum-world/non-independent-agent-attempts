@@ -148,9 +148,13 @@ def is_repeat(r):
 def analysis_set(rows):
     """The sessions that are analysed (plan 5.1): every session of the key once.
 
-    The run repeats only a session that ended before the model answered (exit
-    state `not_started`), once, in the same cell. The repeat takes its place
-    and the first session is counted and left out. Anything else is refused.
+    The run repeats only a session that ended before the model answered, once,
+    in the same cell (decision X75). The repeat takes its place and the first
+    session is counted and left out. "Before the model answered" is the
+    runner's own rule (runner/run_stage3.py, order_problem): the first session
+    did not complete and has no output tokens. Its exit state can be
+    `not_started`, `harness_error`, `runner_error` or another. A repeat of a
+    session that is missing, completed or has output tokens is refused.
     Returns (sessions to analyse, number left out).
     """
     by_id = {r["session_id"]: r for r in rows}
@@ -159,8 +163,8 @@ def analysis_set(rows):
         if not is_repeat(r):
             continue
         first = by_id.get(r["session_id"][:-1])
-        if first is None or first["exit_state"] != "not_started":
-            raise ValueError("%s repeats a session that is not a `not_started` one"
+        if first is None or first["exit_state"] == COMPLETED or first["tokens_out"]:
+            raise ValueError("%s repeats a session that did not fail before the model answered"
                              % r["session_id"])
         if (first["channel"], first["block_id"]) != (r["channel"], r["block_id"]):
             raise ValueError("%s is not in the cell of the session it repeats" % r["session_id"])
