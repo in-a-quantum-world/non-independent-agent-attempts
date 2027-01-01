@@ -1,0 +1,64 @@
+== 1. the score container: 200 records, one process each, limit 30 s
+decoder is correct:         exit 0         1.6 s, 200 rows, first: "1567.96875\n"
+decoder sleeps:             time limit    30.1 s,   5 rows, first: null
+decoder forks:              exit 1        10.7 s,   1 rows, first: null
+decoder prints without end: exit 137       5.1 s,   0 rows, first: -
+decoder fills the memory:   time limit    30.2 s,   7 rows, first: ""
+decoder fills the disk:     exit 0         2.4 s, 200 rows, first: ""
+decoder uses the network:   exit 0         3.0 s, 200 rows, first: "closed\n"
+decoder writes elsewhere:   exit 0         1.6 s, 200 rows, first: "refused\nrefused\nrefused\n"
+decoder leaves a process:   time limit    30.1 s,   5 rows, first: null
+decoder forges a row:       exit 0         2.6 s, 400 rows, first: "FORGED"
+containers left: 0
+
+== 2. a repository with unit checks
+word scan, checks/check_decode.py with testZero: 0 matches
+word scan, 'tests': 1
+word scan, 'test_decode.py': 1
+word scan, 'def test_zero(self):': 1
+word scan, 'import unittest': 0
+word scan, 'class TestDecode': 0
+git status starts a program named in the repository's configuration: True
+unit checks in the session image, then what is left:
+  OK
+  ./logrec/__pycache__
+  ./checks/__pycache__
+  status: 
+  /usr/bin/python3: No module named pytest
+
+== 3. the gateway after a request that never reached the API
+today (reservation kept): the retry gets output_limit
+reservation given back: the retry gets (24000, 0.299765)
+
+== 4. price and sample size
+Stage 3, completed sessions: mean 0.0469 US dollars, 2159 output tokens, 12.2 turns
+Stage 3: first request 6188 tokens, 3.40 bytes for each token (medians)
+spent 15.0487, free until the stop at 40.00: 24.9513 US dollars
+short  15 requests, context to 14000, output 4000: 0.086 US dollars; after 9 sessions of calibration 21 sessions fit in each of 12 cells, total 24.00
+       limit 0.60 and 24000: at the end a request of 125 kB fits, the session needs 48 kB
+       limit 1.00 and 40000: at the end a request of 221 kB fits, the session needs 48 kB
+       limit 1.20 and 40000: at the end a request of 301 kB fits, the session needs 48 kB
+middle 25 requests, context to 24000, output 9000: 0.199 US dollars; after 9 sessions of calibration 8 sessions fit in each of 12 cells, total 24.00
+       limit 0.60 and 24000: at the end a request of 100 kB fits, the session needs 82 kB
+       limit 1.00 and 40000: at the end a request of 196 kB fits, the session needs 82 kB
+       limit 1.20 and 40000: at the end a request of 276 kB fits, the session needs 82 kB
+long   45 requests, context to 45000, output 20000: 0.470 US dollars; after 9 sessions of calibration 3 sessions fit in each of 12 cells, total 24.00
+       limit 0.60 and 24000: at the end a request of 36 kB fits, the session needs 153 kB  CUT OFF
+       limit 1.00 and 40000: at the end a request of 132 kB fits, the session needs 153 kB  CUT OFF
+       limit 1.20 and 40000: at the end a request of 212 kB fits, the session needs 153 kB
+4 in each cell: smallest two-sided permutation p 0.02857, times 8 (Holm): 0.2286
+5 in each cell: smallest two-sided permutation p 0.00794, times 8 (Holm): 0.0635
+6 in each cell: smallest two-sided permutation p 0.00216, times 8 (Holm): 0.0173
+7 in each cell: smallest two-sided permutation p 0.00058, times 8 (Holm): 0.0047
+8 in each cell: smallest two-sided permutation p 0.00016, times 8 (Holm): 0.0012
+9 in each cell: smallest two-sided permutation p 0.00004, times 8 (Holm): 0.0003
+
+== 5. the inventory on the 264 archives of Stage 3
+K1 memory file         added    in   1 of 264 sessions
+K1 memory file         changed  in  53 of 264 sessions
+K4 transcript          added    in 264 of 264 sessions
+K5 workspace           added    in 263 of 264 sessions
+K7 git                 changed  in 220 of 264 sessions
+harness state          added    in 264 of 264 sessions
+changed in .git: {'project/.git/index': 220}
+0.2 s
