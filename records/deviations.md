@@ -796,3 +796,17 @@ not rerun the power program.
 The plan is sealed when the engineer's program for `sessions.jsonl`
 exists and the commit hashes of section 10 are known. No scored session
 starts before the seal and the owner's cue verdict.
+
+## 34. Seal of the Stage 3 analysis plan, 1 January 2027
+
+The engineer found that the analysis program accepted a repeat only for
+the exit state `not_started`. The analyst role corrected the rule to the
+runner's rule (the first session exists, is not completed, and has no
+output tokens), with tests. The coordinator copied the files in and ran
+both test files: 35 passed. Commit `ccd6b7f`.
+
+| # | Decision | Reason |
+|---|---|---|
+| X77 | The plan is sealed as `analysis/plans/stage3-sealed.md`, commit `cd6141f`. Section 10 holds the hashes. The runner commit for the setup is `2920182`. That commit holds the analysis program before the correction; the setup uses it only to load records in the rehearsal (engineer's statement, not checked). The analysis runs from `stage0`. | The brief asks for a sealed plan before a scored session. |
+| X78 | The field `read_other_session` is always 0 and is not a measurement. Isolation between sessions rests on the mounts. | The monitor's log covers a session's own two directories only. |
+| X79 | The coordinator keeps the key and the seed in `/home/rucha/naa-stage3-key/` (mode 0700) after the setup, and does not delete them. No agent opens them before the data is complete. | The analysis needs the key, and root's copy cannot be read without the owner. All staff sessions use one account, so the protection is by rule in both cases. |
