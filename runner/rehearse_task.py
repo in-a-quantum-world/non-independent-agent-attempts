@@ -28,15 +28,15 @@ except OSError:
 """
 
 
-def tool_reads(folder):
+def tool_reads(folder, signs=("read",)):
     """The files that the session's container read after its first request to the model.
 
     An earlier read cannot come from a tool call. There are such reads: the
     harness runs git status at the start, and git reads every committed file,
     because the change of owner after the commit made its stored state old.
     The result of git status is in the first request, so these reads are over
-    before it. A tool can start before the answer has ended. None if there was
-    no monitor.
+    before it. A tool can start before the answer has ended. `signs` are the
+    events that count as a read. None if there was no monitor.
     """
     if rehearsal.evidence.accesses(folder) is None:
         return None
@@ -47,7 +47,7 @@ def tool_reads(folder):
         os.path.join(folder, "access.jsonl.meta.json")))["pid_containers"]
     return {os.path.relpath(item["path"], os.path.dirname(record["project"]))
             for item in rehearsal.evidence.lines(os.path.join(folder, "access.jsonl"))
-            if item["op"] == "read" and item["ts"] > asked
+            if item["op"] in signs and item["ts"] > asked
             and containers.get(str(item["pid"])) == record["session_container"]}
 
 

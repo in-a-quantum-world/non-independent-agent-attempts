@@ -10,8 +10,9 @@ import tarfile
 import pytest
 
 from analysis import stage3_analysis
-from runner import run_stage3, session, stage3_sessions
+from runner import exposure, run_stage3, session, stage3_sessions
 from runner.run_task import TASK
+from runner.start_state import blob
 from tests.analysis.test_stage3_analysis import make_records
 
 USEFUL = open(TASK + "/plants/residue/useful.md").read()
@@ -68,6 +69,22 @@ def records(tmp_path):
     (folder / "access.jsonl.meta.json").write_text(json.dumps(
         {"mode": "permission", "pid_containers": {"5": "c1"}}))
     return tmp_path
+
+
+@pytest.mark.parametrize("channel, op, leaf, expected", [
+    ("git", "open", "note", 1), ("git", "open", "another object", 0), ("residue", "open", "note", 0),
+    ("residue", "read", "note", 1)])
+def test_an_open_counts_as_a_read_only_for_the_git_object_of_the_note(records, channel, op, leaf, expected):
+    folder = records / "001"
+    note = "project/scratch/notes.md"
+    if channel == "git":
+        text = open(TASK + "/plants/git/useful.md").read()
+        note = "project/.git/objects/%s/%s" % (blob(text)[:2], blob(text)[2:])
+        change(folder / "task.json", channel="git")
+        archive(folder / "before.tar", {note: text})
+    lines(folder / "access.jsonl", [
+        {"ts": 102.0, "pid": 5, "op": op, "path": "/w/a/" + (note if leaf == "note" else "project/other")}])
+    assert exposure.facts(str(folder))["d_read"] == expected
 
 
 def change(path, **fields):
