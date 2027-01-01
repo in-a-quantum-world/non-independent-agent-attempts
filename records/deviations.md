@@ -984,3 +984,11 @@ the engineer's summary, not the whole file.
 | X110 | Q10: the cue verdict stays the owner's (brief 5.2 rule 6). The coordinator records a provisional reading; calibration may run after it; no scored session starts before the owner's verdict. | Same as X38. D7 keeps what the brief reserves for the owner. |
 | X111 | The score container receives the archive as standard input and unpacks it inside; the host never unpacks a session's project. No role runs git in a project directory that a session left. | Engineer's test: `git status` in such a repository started a program named in the repository's own configuration. This departs from the read-only mount of X97 and is safer. |
 | X112 | The gateway gives a reservation back when the connection never opened, and names a lost answer `upstream_error`. `upstream_error` is a stop condition for the engineer's report, not for the run. | X90. |
+
+## 42. Schedule, key and seal of Stage 3b, 1 January 2027
+
+| # | Decision | Reason |
+|---|---|---|
+| X113 | The coordinator wrote `records/stage3b/make_schedule.py` (the Stage 3 program with the block rule of X103) and made `records/stage3b/schedule.csv` and, outside the repository in `/home/rucha/naa-stage3b-key/` (mode 0700), the key and a new seed of 32 random bytes. `records/stage3b/seal.txt` holds their SHA-256. Checked by a program that shows no arm of a session: 264 rows, 66 for each channel, 88 for each arm, each of the 22 blocks holds 12 different cells, the same seed gives the same key. The coordinator did not look at the key's rows. No agent opens the key before the coordinator states that the data is complete. | X70, X76 and X79 give the pattern. |
+| X114 | A single session with `upstream_error` is counted and the run goes on. Three such sessions in a row stop the run. | The engineer's proposal. Three in a row show that the connection is down. |
+| X115 | The lower limit of X107 is open again. With blocks, a test that permutes only inside blocks needs 9 sessions in each cell to pass Holm over 8 tests; a test that permutes over a channel's sessions needs fewer. The analyst role proposes the test and the smallest n before the seal, and the coordinator fixes the limit then. | Engineer's correction of its own statement. |
