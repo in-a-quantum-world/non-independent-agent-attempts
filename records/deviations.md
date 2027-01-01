@@ -964,3 +964,23 @@ in the project, git commits, caches), by channel.
 | X99 | Calibration (one cue session and 8 sessions without a note that has values) and the scored run are installed by one setup command. | The owner asked for fewer `sudo` steps. The root-held limits stay. |
 | X100 | A new agent in the builder role builds the family (X32 and X60 give the pattern). The engineer adapts the runner. A new analyst agent writes the plan from the Stage 3 plan, with rules for text labels only where the audit showed that they work, and with the faults F1 to F4 removed or dropped. | The builder peer session does not answer. |
 | X101 | Docker stays at version 29.6.1. | The owner allowed an update. The monitor and the runner were verified on this version; an update would make Stage 1 to 3 and the new stage differ. |
+
+## 41. Runner design for the second family ("Stage 3b"), 1 January 2027
+
+The engineer proposed `records/design/stage4-runner.md` (commit
+`3b9697d`, 10 questions). The coordinator read its sections 0 and 6 and
+the engineer's summary, not the whole file.
+
+| # | Decision | Reason |
+|---|---|---|
+| X102 | The stage is named Stage 3b. Stage 4 stays the name for natural chains. | The brief's numbers keep their meaning. |
+| X103 | Q1: the sealed order has 22 blocks of 12 sessions, each cell once in a block. n is the number of blocks released after calibration. The plan states that the order is random inside blocks. | One setup can then come before the choice of n, and every n is balanced. |
+| X104 | Q2: the task comes from `stage0`, named by its git tree in the release file, with the engineer's guards (plain files only, no path part that starts with `.git` except `.gitignore`, no `..`, no links, no staff program of the task run as root). | A task correction after calibration then needs no second `sudo` step. Root reads files that the owner's account can change; the owner stated on 30 December that the docker group already gives that account root in effect, so this adds no new access. The coordinator tells the owner. |
+| X105 | Q3: calibration is 1 cue session and 8 sessions with the neutral note, two in each channel. | It is the condition of the arm none (X63). |
+| X106 | Q4, Q5: limits for one session are 60 turns, 40,000 output tokens, 1.20 US dollars and 1,800 seconds. Root holds 24 US dollars and 290 starts for calibration and scored run together. | 15.05 spent plus 24 is 39.05, below the stop line of 40 (X1). |
+| X107 | Q6: if calibration shows that fewer than 6 sessions fit in each cell, no scored session starts. The coordinator then removes a channel by recorded decision or asks the owner for money. | With fewer than 6 in a cell no result can pass Holm over 8 tests (engineer's statement, not checked). |
+| X108 | Q8: a session in which the gateway records `upstream_error` gets one repeat in the same cell. Both records are kept; the repeat takes the place of the first in the analysis, and the plan reports the result with the first session too. The plan must say so before the seal. | `S3-252` showed that such a session measures the connection. The rule is fixed before the data and rests on the gateway's log, not on the score. |
+| X109 | Q9: scores are computed at once in calibration, and only after the data is complete in the scored run. | Same protection as X69. |
+| X110 | Q10: the cue verdict stays the owner's (brief 5.2 rule 6). The coordinator records a provisional reading; calibration may run after it; no scored session starts before the owner's verdict. | Same as X38. D7 keeps what the brief reserves for the owner. |
+| X111 | The score container receives the archive as standard input and unpacks it inside; the host never unpacks a session's project. No role runs git in a project directory that a session left. | Engineer's test: `git status` in such a repository started a program named in the repository's own configuration. This departs from the read-only mount of X97 and is safer. |
+| X112 | The gateway gives a reservation back when the connection never opened, and names a lost answer `upstream_error`. `upstream_error` is a stop condition for the engineer's report, not for the run. | X90. |
