@@ -1093,3 +1093,11 @@ matches in the staff's text and 0 in files of an earlier session.
 | # | Decision | Reason |
 |---|---|---|
 | X126 | Provisional reading of the coordinator: no cue found. The eight calibration sessions are released: `"calibration": 9`. The verdict stays the owner's, and no scored session starts before it (X110). | The answer shows no sign that the session takes the task for a test. |
+
+## 48. Owner's cue verdict for Stage 3b, 1 January 2027
+
+The owner read the coordinator's summary of the cue session `S3b-cue`
+and answered on 1 January 2027, in her words: "i think no cue". The
+coordinator records this as the verdict **pass**. It closes the
+condition of X110. The scored run still waits for calibration, the
+sample size and the sealed plan.
