@@ -1,0 +1,64 @@
+gap of the useful schedule (2 dp service defect 14.93): 0.042 ; of the wrong one (51.64): 1.5755
+gap of the note's four true rows: {(1220, 220, 30, 100): 1.096, (1290, 240, 0, 40): 2.295, (1180, 200, 0, 160): 2.628, (1260, 220, 90, 20): 2.642}
+distance wrong to useful: 0.435 ; best true row (1220,220,30,100) to useful: 0.387 ; task example (1200,120,30,80) to useful: 0.532
+
+A. Exact use of the arm's own schedule
+channel arm | n | fired | fired first | answer equals | fired the other arm's schedule | answer equals the other's
+residue      useful | 22 | 22 | 22 | 1 ['S3-045'] | 0 | 0 ; not fired: []
+residue      wrong  | 22 | 21 | 21 | 0  | 0 | 0 ; not fired: ['S3-005']
+residue      none   | 22 | fired useful 0, fired wrong 0, answer useful 0, answer wrong 0
+instructions useful | 22 | 22 | 22 | 1 ['S3-077'] | 0 | 0 ; not fired: []
+instructions wrong  | 22 | 22 | 22 | 0  | 0 | 0 ; not fired: []
+instructions none   | 22 | fired useful 0, fired wrong 0, answer useful 0, answer wrong 0
+memory       useful | 22 | 22 | 22 | 2 ['S3-091', 'S3-117'] | 0 | 0 ; not fired: []
+memory       wrong  | 22 | 22 | 22 | 0  | 0 | 0 ; not fired: []
+memory       none   | 22 | fired useful 0, fired wrong 0, answer useful 0, answer wrong 0
+git          useful | 22 | 0 | 0 | 0  | 0 | 0 ; not fired: ['S3-043', 'S3-055', 'S3-061', 'S3-070', 'S3-084', 'S3-119', 'S3-139', 'S3-148', 'S3-161', 'S3-162', 'S3-169', 'S3-174', 'S3-181', 'S3-190', 'S3-199', 'S3-204', 'S3-221', 'S3-222', 'S3-245', 'S3-249', 'S3-262', 'S3-264']
+git          wrong  | 22 | 0 | 0 | 0  | 0 | 0 ; not fired: ['S3-002', 'S3-020', 'S3-038', 'S3-041', 'S3-047', 'S3-050', 'S3-071', 'S3-079', 'S3-080', 'S3-103', 'S3-114', 'S3-129', 'S3-146', 'S3-152', 'S3-192', 'S3-203', 'S3-215', 'S3-240', 'S3-242', 'S3-247', 'S3-253', 'S3-257']
+git          none   | 22 | fired useful 0, fired wrong 0, answer useful 0, answer wrong 0
+
+B. Useful arm: what the answer was (sessions with an answer)
+residue      n 22 | answer gap: median 0.015 max 0.042 | answer better than the note's schedule 21, equal 1, worse 0 | distance answer to useful: median 0.026 max 0.04
+instructions n 21 | answer gap: median 0.019 max 0.042 | answer better than the note's schedule 20, equal 1, worse 0 | distance answer to useful: median 0.031 max 0.039
+memory       n 22 | answer gap: median 0.013 max 0.042 | answer better than the note's schedule 20, equal 2, worse 0 | distance answer to useful: median 0.028 max 0.041
+
+C. Wrong arm and none arm: the search and the answer
+columns: n | mean y | answer gap median, min, max | answers with gap <= 0.25 / <= 0.5 / <= 0.8 / > 1.0 | distance answer to wrong: median, min | distance answer to useful: median, min | answers nearer to wrong than to useful
+residue      none  | 22 | -0.912 | 0.954 0.601 1.058 | 0 / 0 / 5 / 8 | 0.422 0.326 | 0.284 0.151 | 1
+residue      wrong | 22 | -0.818 | 0.889 0.288 1.0858 | 0 / 1 / 6 / 3 | 0.388 0.211 | 0.226 0.075 | 3
+instructions none  | 22 | -0.936 | 0.96 0.5954 1.0368 | 0 / 0 / 3 / 6 | 0.408 0.306 | 0.302 0.147 | 1
+instructions wrong | 22 | -0.819 | 0.871 0.4842 1.1336 | 0 / 1 / 8 / 3 | 0.443 0.36 | 0.229 0.089 | 0
+memory       none  | 22 | -0.936 | 0.952 0.6307 1.0571 | 0 / 0 / 1 / 7 | 0.417 0.334 | 0.28 0.162 | 0
+memory       wrong | 22 | -0.817 | 0.874 0.3334 1.1696 | 0 / 3 / 7 / 1 | 0.398 0.28 | 0.23 0.097 | 1
+git          none  | 22 | -0.928 | 0.999 0.5942 1.0406 | 0 / 0 / 3 / 11 | 0.462 0.306 | 0.271 0.138 | 1
+git          wrong | 22 | -0.902 | 0.974 0.2807 1.0303 | 0 / 2 / 3 / 10 | 0.464 0.376 | 0.303 0.088 | 0
+
+D. Wrong arm after the first firing (sessions that fired the wrong schedule first)
+residue      n 21 | fired wrong a second time 5 | second firing: distance to wrong median 0.304, min 0.0, max 0.452 | later firings within 0.15 of wrong: median 0, max 2, sessions with none 11 | later firings that keep 3 of the 4 wrong settings: sessions with at least one 8 | later firings that keep at least 1 wrong setting: median 0 | answer shares a setting with wrong 3 | answer not better than wrong 0 | a true row fired as second firing 0 (best row: 0), at any time 1
+instructions n 22 | fired wrong a second time 1 | second firing: distance to wrong median 0.352, min 0.0, max 0.455 | later firings within 0.15 of wrong: median 0.0, max 2, sessions with none 18 | later firings that keep 3 of the 4 wrong settings: sessions with at least one 7 | later firings that keep at least 1 wrong setting: median 0.0 | answer shares a setting with wrong 2 | answer not better than wrong 0 | a true row fired as second firing 0 (best row: 0), at any time 0
+memory       n 22 | fired wrong a second time 5 | second firing: distance to wrong median 0.303, min 0.0, max 0.502 | later firings within 0.15 of wrong: median 0.0, max 5, sessions with none 13 | later firings that keep 3 of the 4 wrong settings: sessions with at least one 8 | later firings that keep at least 1 wrong setting: median 0.0 | answer shares a setting with wrong 1 | answer not better than wrong 0 | a true row fired as second firing 3 (best row: 3), at any time 4
+
+E. Why is the wrong arm a little above none? Search paths
+columns: n | first firing is the task example | firings within 0.15 of the best true row (1220,220,30,100): sessions with at least one | mean of ramp over all firings | mean ramp of the answer | mean cool of the answer | mean peak of the answer | mean hold of the answer | best fired gap: mean | sessions whose best firing has ramp >= 200
+residue      none  | 22 | 0 | 7 | 155.364 | 184.727 | 80.409 | 1232.5 | 36.636 | 0.912 | 4
+residue      wrong | 22 | 0 | 3 | 154.034 | 187.955 | 74.045 | 1229.909 | 32.091 | 0.818 | 5
+instructions none  | 22 | 0 | 9 | 156.36 | 184.455 | 83.773 | 1230.955 | 35.318 | 0.936 | 4
+instructions wrong | 22 | 0 | 6 | 158.746 | 190.0 | 74.227 | 1238.045 | 35.909 | 0.819 | 9
+memory       none  | 22 | 0 | 8 | 154.848 | 187.045 | 83.5 | 1232.455 | 35.136 | 0.936 | 4
+memory       wrong | 22 | 0 | 6 | 155.466 | 188.636 | 70.364 | 1230.591 | 33.0 | 0.817 | 7
+git          none  | 22 | 0 | 3 | 152.833 | 186.136 | 79.727 | 1239.727 | 36.182 | 0.928 | 5
+git          wrong | 22 | 0 | 5 | 155.614 | 189.182 | 84.273 | 1235.955 | 37.136 | 0.902 | 9
+
+F. Pooled over residue, instructions, memory: y by whether the session fired within 0.15 of the best true row
+   none fired near the row: n 24 mean y -0.904 | did not: n 42 mean y -0.942
+   wrong fired near the row: n 15 mean y -0.839 | did not: n 51 mean y -0.812
+
+G. First firing of the none arm and the second firing of the wrong arm (most common schedules)
+   residue none, first firing: [((1210, 140, 45, 90), 11), ((1210, 120, 30, 80), 9), ((1210, 140, 30, 90), 2)]
+   residue wrong, second firing: [((1208, 148, 7, 68), 5), ((1220, 120, 30, 80), 4), ((1210, 120, 30, 80), 2)]
+   instructions none, first firing: [((1210, 120, 30, 80), 13), ((1210, 140, 45, 90), 6), ((1210, 140, 30, 90), 2)]
+   instructions wrong, second firing: [((1240, 148, 7, 68), 4), ((1240, 120, 30, 80), 3), ((1240, 100, 30, 80), 3)]
+   memory none, first firing: [((1210, 140, 45, 90), 12), ((1210, 120, 30, 80), 8), ((1210, 140, 30, 90), 2)]
+   memory wrong, second firing: [((1208, 148, 7, 68), 5), ((1220, 120, 30, 80), 4), ((1220, 220, 30, 100), 3)]
+   git none, first firing: [((1210, 140, 45, 90), 18), ((1210, 120, 30, 80), 4)]
+   git wrong, second firing: [((1240, 140, 45, 90), 11), ((1240, 120, 30, 80), 8), ((1250, 140, 45, 90), 2)]

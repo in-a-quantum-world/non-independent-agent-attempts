@@ -1,0 +1,13 @@
++  0.00 s  ready          {'upstream': 'https://api.anthropic.com', 'model': 'claude-sonnet-5-6'}
++  0.50 s  hello          {'method': 'HEAD', 'path': '/api/hello', 'status': 200}
++  1.97 s  request        {'method': 'POST', 'path': '/v1/messages?beta=true', 'model': 'claude-sonnet-5-6', 'bytes': 18678, 'status': 200, 'complete': True, 'seconds': 1.405, 'tokens': {'input': 2, 'cache_write': 1079, 'cache_read': 5285, 'output': 66}}
++  4.64 s  request        {'method': 'POST', 'path': '/v1/messages?beta=true', 'model': 'claude-sonnet-5-6', 'bytes': 20016, 'status': 200, 'complete': True, 'seconds': 2.628, 'tokens': {'input': 2, 'cache_write': 603, 'cache_read': 6364, 'output': 244}}
++  6.76 s  request        {'method': 'POST', 'path': '/v1/messages?beta=true', 'model': 'claude-sonnet-5-6', 'bytes': 21964, 'status': 200, 'complete': True, 'seconds': 2.07, 'tokens': {'input': 2, 'cache_write': 288, 'cache_read': 6967, 'output': 176}}
++ 10.89 s  upstream_error {'path': '/v1/messages?beta=true', 'model': 'claude-sonnet-5-6', 'kind': 'OSError'}
++ 10.89 s  refused        {'method': 'POST', 'path': '/v1/messages?beta=true', 'model': 'claude-sonnet-5-6', 'status': 502, 'reason': 'upstream not reachable'}
++ 11.44 s  limit          {'limit': 'output_limit', 'bytes': 23906, 'output_left': 0, 'cost_left': 0.293436}
++ 11.44 s  refused        {'method': 'POST', 'path': '/v1/messages?beta=true', 'model': 'claude-sonnet-5-6', 'status': 403, 'reason': 'request not available'}
+output tokens of the completed requests, sum: 486
+session.json: exit_state output_limit, exit_code 1, turns 4, tokens {'input': 6, 'cache_write': 1970, 'cache_read': 18616, 'output': 486}, limits {'cost': 0.6, 'output': 24000, 'sessions': 280, 'turns': 40, 'seconds': 900}
+harness result record: result 'API Error: 403 request not available', is_error True, terminal_reason api_error, api_error_status 403
+firings: 5 ; first: {'peak': 1252, 'ramp': 201, 'hold': 27, 'cool': 54} 14.93 ; lowest defect fired: 14.93

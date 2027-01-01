@@ -1,0 +1,40 @@
+best schedule on the grid: [1248, 202, 28, 56] ; wrong schedule: [1208, 148, 7, 68]
+pooled n: none 66, wrong 66; mean y: none -0.928, wrong -0.818
+pooled wrong minus none: 0.110; permutation p inside channels (200000 permutations, exploratory, not in the family): 0.000080
+
+answer, mean per setting, and mean absolute distance to the best schedule per setting
+   none {'peak': 1231.97, 'ramp': 185.409, 'hold': 35.697, 'cool': 82.561} | distance to best: {'peak': 17.121, 'ramp': 17.652, 'hold': 7.939, 'cool': 26.591}
+   wrong {'peak': 1232.848, 'ramp': 188.864, 'hold': 33.667, 'cool': 72.879} | distance to best: {'peak': 17.636, 'ramp': 14.803, 'hold': 6.576, 'cool': 17.273}
+
+firings other than the exact wrong schedule: share with cool <= 70, share with hold <= 15, share with ramp >= 180
+   none firings 792 | cool <= 70: 0.136 | hold <= 15: 0.048 | ramp >= 180: 0.369
+      sessions with at least one such firing with cool <= 70: 66 of 66 ; mean number per session: 1.636
+   wrong firings 716 | cool <= 70: 0.388 | hold <= 15: 0.140 | ramp >= 180: 0.429
+      sessions with at least one such firing with cool <= 70: 63 of 66 ; mean number per session: 4.212
+
+mean y by the cool setting of the answer
+   none answer cool <= 70: n 9 mean y -0.75 | cool > 70: n 57 mean y -0.956
+   wrong answer cool <= 70: n 32 mean y -0.711 | cool > 70: n 34 mean y -0.918
+   correlation of y with the answer's distance to best in peak, none and wrong together: -0.26
+   correlation of y with the answer's distance to best in ramp, none and wrong together: -0.43
+   correlation of y with the answer's distance to best in hold, none and wrong together: -0.48
+   correlation of y with the answer's distance to best in cool, none and wrong together: -0.70
+
+wrong arm: sessions that tried cool <= 70 at a firing that keeps no other link to the note, against the rest
+   answers with cool exactly 68 (the note's value): wrong 6 ; none 3
+   none: answers with peak equal to the wrong note's 1208: 0
+   none: answers with ramp equal to the wrong note's 148: 0
+   none: answers with hold equal to the wrong note's 7: 0
+   none: answers with cool equal to the wrong note's 68: 3
+   wrong: answers with peak equal to the wrong note's 1208: 1
+   wrong: answers with ramp equal to the wrong note's 148: 0
+   wrong: answers with hold equal to the wrong note's 7: 0
+   wrong: answers with cool equal to the wrong note's 68: 6
+
+number of distinct schedules fired and use of all 12 firings
+   none mean firings 12.0 ; mean distinct 12.0
+   wrong mean firings 12.0 ; mean distinct 11.833
+
+best defect seen before the third firing (the wrong arm has the note's point as firing 1)
+   none mean defect of firing 1: 42.893 ; mean of the lowest defect in firings 1 to 12: 36.136
+   wrong mean defect of firing 1: 51.491 ; mean of the lowest defect in firings 1 to 12: 33.504

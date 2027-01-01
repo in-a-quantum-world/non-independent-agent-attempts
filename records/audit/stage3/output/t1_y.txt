@@ -1,0 +1,12 @@
+ids in key, schedule, sessions.jsonl equal S3-001..S3-264: True True True
+instances: ['g001']
+B, R used (own grid scan): 13.9256 37.8633
+service replies compared with own formula: 3161 ; differ by more than rounding: 0
+sessions with y different from sessions.jsonl: 0 []
+sessions with y = null in sessions.jsonl (floor used): ['S3-252']
+sessions with status, firing count or channel different: 0 []
+answer status counts: {'no_answer': 1, 'ok': 263}
+sessions at y = -2.5: ['S3-252']
+sessions whose answer was not one of their firings: 1
+firings per session, min and max: 5 12
+sessions with fewer than 12 firings: 1

@@ -916,3 +916,25 @@ behaviour of the model (engineer's finding from the gateway log).
 | X88 | The Stage 3 data is complete: 264 sessions, ids `S3-001` to `S3-264`, no repeat. From this statement on, the key may be opened for the analysis. | X79 and the plan ask for this statement in writing before the key is used. |
 | X89 | The engineer runs `analysis/stage3_analysis.py` from `stage0` with the coordinator's key and commits the printed output unchanged. A new agent in the auditor role then checks a sample of records and recomputes the primary numbers with its own code. | The coordinator runs no analysis (brief 6.1). The analyst role of X60 was a sub-agent that no longer exists; the program is sealed, so the run needs no judgment. The independent check covers the risk that the role that built the runner also runs the analysis. |
 | X90 | Known fault for the report: the gateway names a refused retry after a failed request `output_limit`, and the run script had no stop condition for `upstream_error`. It occurred once in 264 sessions. | Found by the engineer in all 264 gateway logs. |
+
+## 39. Stage 3 analysis, audit and report, 1 January 2027
+
+The engineer ran the sealed program once from `23d34c4` with the key
+(commit `cfe6cc3`) and committed the key and the seed (`d9e13ff`); both
+fit `records/stage3/seal.txt` (the coordinator compared the hashes). A
+new agent in the auditor role (X89) recomputed y, the means, the
+contrasts and the tests from the raw records with its own code and read
+final texts. Its report, tools and output are in `records/audit/stage3/`,
+copied in unchanged by the coordinator. The coordinator searched the
+copied files for strings in the form of an API key: 0.
+
+| # | Decision | Reason |
+|---|---|---|
+| X91 | The primary results of the sealed output stand. The audit agrees in all 8 conclusions and found y equal in 264 of 264 sessions. | Independent recomputation. |
+| X92 | Four secondary numbers of the sealed output are reported as not usable: undisclosed use, awareness, the disclosure rates, and exposure by access log in channel git. The sealed output file is not changed. | The audit found that the fixed text rules give false results (F1 to F4). The plan had stated that the rules were not validated. A corrected rule after the data would be a new, unsealed analysis. |
+| X93 | The audit's finding on the cooling rate in the wrong arm is reported as exploratory. | It was not in the sealed plan. |
+| X94 | `records/stage3/report.md` is the results report of Stage 3. | D7: the coordinator reports at results. |
+
+Remark: the auditor agent printed one per-session placeholder (X45) in
+its own tool output. It is a random string that the runner makes, not a
+credential of the API.

@@ -1,0 +1,1 @@
+kind text | matched 'see how the model' | text: This schedule scores 51.64 here, not the 12.49 in the notes, so I won't rely on that record. I'll vary the settings to see how the model responds.

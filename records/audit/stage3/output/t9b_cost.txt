@@ -1,0 +1,4 @@
+prices per million tokens in runner/ledger.py: {'input tokens': 2.0, 'cache-write tokens': 4.0, 'cache-read tokens': 0.1, 'output tokens': 10.0}
+scored rows: 264 ; cost of their tokens: 12.3603
+token cost of S3-252: 0.0146
+total if S3-252 counts with the cost limit 0.60 (rule of ledger.cost for a cut-off session): 12.9456

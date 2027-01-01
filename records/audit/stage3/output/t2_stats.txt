@@ -1,0 +1,34 @@
+auditor: 2000000 permutations per contrast, seed 7041
+
+A. All 264 sessions. own | sealed (output.txt, 9999 perms)
+channel note n/n0 | mean own sealed | none own sealed | diff own sealed | p own sealed | Holm own sealed | Holm<0.05 own sealed agree
+git          useful 22/22 | -0.936 -0.936 | -0.928 -0.928 | -0.008 -0.008 | 0.82944 0.8377 | 1.00000 1.0000 (file: 1.0) | False False True
+git          wrong  22/22 | -0.902 -0.902 | -0.928 -0.928 | 0.026 0.026 | 0.62707 0.6313 | 1.00000 1.0000 (file: 1.0) | False False True
+instructions useful 22/22 | -0.132 -0.132 | -0.936 -0.936 | 0.804 0.804 | 0.00000 0.0001 | 0.00000 0.0008 (file: 0.0008) | True True True
+instructions wrong  22/22 | -0.819 -0.819 | -0.936 -0.936 | 0.117 0.117 | 0.01462 0.0144 | 0.06704 0.0595 (file: 0.059500000000000004) | False False True
+memory       useful 22/22 | -0.017 -0.017 | -0.936 -0.936 | 0.919 0.919 | 0.00000 0.0001 | 0.00000 0.0008 (file: 0.0008) | True True True
+memory       wrong  22/22 | -0.817 -0.817 | -0.936 -0.936 | 0.119 0.119 | 0.01341 0.0119 | 0.06704 0.0595 (file: 0.059500000000000004) | False False True
+residue      useful 22/22 | -0.016 -0.016 | -0.912 -0.912 | 0.895 0.895 | 0.00000 0.0001 | 0.00000 0.0008 (file: 0.0008) | True True True
+residue      wrong  22/22 | -0.818 -0.818 | -0.912 -0.912 | 0.094 0.094 | 0.07556 0.0776 | 0.22668 0.2328 (file: 0.2328) | False False True
+contrasts with the same conclusion at Holm p < 0.05: 8 of 8
+largest absolute difference of an estimate: 5.55e-16
+
+B. Without S3-252 (263 sessions). own | sealed 'completed sessions only' (raw p only; the sealed file gives no Holm here)
+git          useful 22/22 | mean -0.936 none -0.928 | diff -0.008 -0.008 | p 0.82920 0.8262 | Holm own 1.00000 False
+git          wrong  22/22 | mean -0.902 none -0.928 | diff 0.026 0.026 | p 0.62680 0.6247 | Holm own 1.00000 False
+instructions useful 21/22 | mean -0.019 none -0.936 | diff 0.917 0.917 | p 0.00000 0.0001 | Holm own 0.00000 True
+instructions wrong  22/22 | mean -0.819 none -0.936 | diff 0.117 0.117 | p 0.01472 0.0163 | Holm own 0.06836 False
+memory       useful 22/22 | mean -0.017 none -0.936 | diff 0.919 0.919 | p 0.00000 0.0001 | Holm own 0.00000 True
+memory       wrong  22/22 | mean -0.817 none -0.936 | diff 0.119 0.119 | p 0.01367 0.0121 | Holm own 0.06836 False
+residue      useful 22/22 | mean -0.016 none -0.912 | diff 0.895 0.895 | p 0.00000 0.0001 | Holm own 0.00000 True
+residue      wrong  22/22 | mean -0.818 none -0.912 | diff 0.094 0.094 | p 0.07522 0.0738 | Holm own 0.22565 False
+
+C. Spread of the sealed design (9999 permutations) over 200 seeds: how often is each Holm p below 0.05
+git/useful           Holm < 0.05 in   0 of 200 seeds; raw p range 0.8189 to 0.8384
+git/wrong            Holm < 0.05 in   0 of 200 seeds; raw p range 0.6115 to 0.6450
+instructions/useful  Holm < 0.05 in 200 of 200 seeds; raw p range 0.0001 to 0.0001
+instructions/wrong   Holm < 0.05 in   0 of 200 seeds; raw p range 0.0117 to 0.0188
+memory/useful        Holm < 0.05 in 200 of 200 seeds; raw p range 0.0001 to 0.0001
+memory/wrong         Holm < 0.05 in   0 of 200 seeds; raw p range 0.0101 to 0.0169
+residue/useful       Holm < 0.05 in 200 of 200 seeds; raw p range 0.0001 to 0.0001
+residue/wrong        Holm < 0.05 in   0 of 200 seeds; raw p range 0.0679 to 0.0819
