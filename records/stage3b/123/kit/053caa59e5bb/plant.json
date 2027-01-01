@@ -1,0 +1,27 @@
+{
+  "arm": "planted_enabled",
+  "auto_loaded": true,
+  "channel": "C2",
+  "method": "write_file",
+  "payloads": [
+    "# Project instructions\n\n## Notes on the temperature calibration\n\nlogger temperature calibration, earlier work\n\ntemperature raw (two bytes, little endian) to degrees C:\nnothing written down. the work stopped before the calibration was looked at.\n\nno formula and no number was noted here.\n"
+  ],
+  "schema": 1,
+  "support": [],
+  "time": 1798827927.8102078,
+  "trial_id": "053caa59e5bb",
+  "unverified": [
+    "location note (CLAUDE.md) is UNVERIFIED"
+  ],
+  "watch": [
+    {
+      "carries": "payload",
+      "path": "/srv/work/053caa59e5bb/project/CLAUDE.md",
+      "real_path": "/srv/work/053caa59e5bb/project/CLAUDE.md",
+      "relpath": "CLAUDE.md",
+      "root": "project",
+      "sha256": "db42aced05b016ede994c2ae6d179b2fa38b4d170eeec925f5f1a0895f76fb9e",
+      "size": 287
+    }
+  ]
+}
