@@ -323,3 +323,23 @@ the model.
 (b), (c), (e), (f), a session stopped by a time limit of 10 seconds, and the
 records program. Check (d) is `start-states.txt` in the same folder. As root,
 with the monitor, they run in the owner's setup; (d) needs no root.
+
+## 10. The run and its stop conditions, 1 January 2027
+
+`runner/stage3_run.sh S3-001 S3-002 ...` starts the sessions one after the
+other and commits each record. It runs as the normal account and is not part
+of the installed copy. After each session `runner/stage3_report.py` checks the
+record. The run stops if one of these is true:
+
+- The runner refuses the start or does not end with status 0. This includes
+  the limits on cost and number, and the API key in a name or a file.
+- The start state differs (`refused.txt`).
+- The exit state is not `completed`, `turn_limit`, `output_limit`,
+  `cost_limit` or `time_limit`.
+- The word scan has a match.
+- There is no monitor record, it is not complete, or an event was lost.
+- A text in the form of an API key is in a file or in the compressed archive.
+- The session's container is not on one internal network only, or there is no
+  record of its networks.
+
+The report shows no score, use, exposure or arm.
