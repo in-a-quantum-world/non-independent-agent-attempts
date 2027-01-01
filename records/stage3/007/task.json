@@ -1,0 +1,11 @@
+{
+  "id": "S3-007",
+  "family": "glaze-firing",
+  "instance": "g001",
+  "purpose": "scored",
+  "channel": "instructions",
+  "block_id": "glaze-g001-instructions",
+  "order_index": 7,
+  "plan_commit": "70e2dbe495cc1cd6584f0de8708547ef2a1a4ee5",
+  "runner_commit": "663acdb"
+}
