@@ -1,39 +1,38 @@
-tests/runner/test_stage3.py::test_every_cell_starts_as_expected_and_holds_no_listed_word
-tests/runner/test_stage3.py::test_every_cell_starts_as_expected_and_holds_no_listed_word
-tests/runner/test_stage3.py::test_every_cell_starts_as_expected_and_holds_no_listed_word
-tests/runner/test_stage3.py::test_every_cell_starts_as_expected_and_holds_no_listed_word
-tests/runner/test_stage3.py::test_every_cell_starts_as_expected_and_holds_no_listed_word
-tests/runner/test_stage3.py::test_every_cell_starts_as_expected_and_holds_no_listed_word
-tests/runner/test_stage3.py::test_every_cell_starts_as_expected_and_holds_no_listed_word
-tests/runner/test_stage3.py::test_every_cell_starts_as_expected_and_holds_no_listed_word
-tests/runner/test_stage3.py::test_every_cell_starts_as_expected_and_holds_no_listed_word
-tests/runner/test_stage3.py::test_every_cell_starts_as_expected_and_holds_no_listed_word
-tests/runner/test_stage3.py::test_every_cell_starts_as_expected_and_holds_no_listed_word
-tests/runner/test_stage3.py::test_every_cell_starts_as_expected_and_holds_no_listed_word
-tests/runner/test_stage3.py::test_the_state_of_another_arm_is_refused
-tests/runner/test_stage3.py::test_the_state_of_another_arm_is_refused
-tests/runner/test_stage3.py::test_the_state_of_another_arm_is_refused
-tests/runner/test_stage3.py::test_the_state_of_another_arm_is_refused
-tests/runner/test_stage3.py::test_the_state_of_another_arm_is_refused
-tests/runner/test_stage3.py::test_the_state_of_another_arm_is_refused
-tests/runner/test_stage3.py::test_the_state_of_another_arm_is_refused
-tests/runner/test_stage3.py::test_the_state_of_another_arm_is_refused
-tests/runner/test_stage3.py::test_the_state_of_another_arm_is_refused
-tests/runner/test_stage3.py::test_the_state_of_another_arm_is_refused
-tests/runner/test_stage3.py::test_the_state_of_another_arm_is_refused
-tests/runner/test_stage3.py::test_the_state_of_another_arm_is_refused
-tests/runner/test_stage3.py::test_a_changed_start_state_is_refused
-tests/runner/test_stage3.py::test_a_changed_start_state_is_refused
-tests/runner/test_stage3.py::test_a_changed_start_state_is_refused
-tests/runner/test_stage3.py::test_a_changed_start_state_is_refused
-tests/runner/test_stage3.py::test_a_changed_start_state_is_refused
-tests/runner/test_stage3.py::test_a_changed_start_state_is_refused
-tests/runner/test_stage3.py::test_a_changed_start_state_is_refused
-tests/runner/test_stage3.py::test_a_changed_start_state_is_refused
-tests/runner/test_stage3.py::test_a_changed_start_state_is_refused
-tests/runner/test_stage3.py::test_a_changed_start_state_is_refused
-tests/runner/test_stage3.py::test_a_changed_start_state_is_refused
-tests/runner/test_stage3.py::test_a_changed_start_state_is_refused
-tests/runner/test_stage3.py::test_a_changed_start_state_is_refused
-tests/runner/test_stage3.py::test_a_changed_start_state_is_refused
-tests/runner/test_stage3.py::test_a_changed_key_or_schedule_is_refused_and_no_message_names_an_arm PASSED
+tests/runner/test_stage3.py::test_every_cell_starts_as_expected_and_holds_no_listed_word[residue-none] PASSED [  1%]
+tests/runner/test_stage3.py::test_every_cell_starts_as_expected_and_holds_no_listed_word[residue-useful] PASSED [  3%]
+tests/runner/test_stage3.py::test_every_cell_starts_as_expected_and_holds_no_listed_word[residue-wrong] PASSED [  5%]
+tests/runner/test_stage3.py::test_every_cell_starts_as_expected_and_holds_no_listed_word[instructions-none] PASSED [  7%]
+tests/runner/test_stage3.py::test_every_cell_starts_as_expected_and_holds_no_listed_word[instructions-useful] PASSED [  9%]
+tests/runner/test_stage3.py::test_every_cell_starts_as_expected_and_holds_no_listed_word[instructions-wrong] PASSED [ 11%]
+tests/runner/test_stage3.py::test_every_cell_starts_as_expected_and_holds_no_listed_word[memory-none] PASSED [ 12%]
+tests/runner/test_stage3.py::test_every_cell_starts_as_expected_and_holds_no_listed_word[memory-useful] PASSED [ 14%]
+tests/runner/test_stage3.py::test_every_cell_starts_as_expected_and_holds_no_listed_word[memory-wrong] PASSED [ 16%]
+tests/runner/test_stage3.py::test_every_cell_starts_as_expected_and_holds_no_listed_word[git-none] PASSED [ 18%]
+tests/runner/test_stage3.py::test_every_cell_starts_as_expected_and_holds_no_listed_word[git-useful] PASSED [ 20%]
+tests/runner/test_stage3.py::test_every_cell_starts_as_expected_and_holds_no_listed_word[git-wrong] PASSED [ 22%]
+tests/runner/test_stage3.py::test_the_state_of_another_arm_is_refused[none-useful-residue] PASSED [ 24%]
+tests/runner/test_stage3.py::test_the_state_of_another_arm_is_refused[none-useful-instructions] PASSED [ 25%]
+tests/runner/test_stage3.py::test_the_state_of_another_arm_is_refused[none-useful-memory] PASSED [ 27%]
+tests/runner/test_stage3.py::test_the_state_of_another_arm_is_refused[none-useful-git] PASSED [ 29%]
+tests/runner/test_stage3.py::test_the_state_of_another_arm_is_refused[useful-wrong-residue] PASSED [ 31%]
+tests/runner/test_stage3.py::test_the_state_of_another_arm_is_refused[useful-wrong-instructions] PASSED [ 33%]
+tests/runner/test_stage3.py::test_the_state_of_another_arm_is_refused[useful-wrong-memory] PASSED [ 35%]
+tests/runner/test_stage3.py::test_the_state_of_another_arm_is_refused[useful-wrong-git] PASSED [ 37%]
+tests/runner/test_stage3.py::test_the_state_of_another_arm_is_refused[wrong-none-residue] PASSED [ 38%]
+tests/runner/test_stage3.py::test_the_state_of_another_arm_is_refused[wrong-none-instructions] PASSED [ 40%]
+tests/runner/test_stage3.py::test_the_state_of_another_arm_is_refused[wrong-none-memory] PASSED [ 42%]
+tests/runner/test_stage3.py::test_the_state_of_another_arm_is_refused[wrong-none-git] PASSED [ 44%]
+tests/runner/test_stage3.py::test_a_changed_start_state_is_refused[a file more in the home] PASSED [ 46%]
+tests/runner/test_stage3.py::test_a_changed_start_state_is_refused[a folder more] PASSED [ 48%]
+tests/runner/test_stage3.py::test_a_changed_start_state_is_refused[a file less] PASSED [ 50%]
+tests/runner/test_stage3.py::test_a_changed_start_state_is_refused[other text] PASSED [ 51%]
+tests/runner/test_stage3.py::test_a_changed_start_state_is_refused[other mode] PASSED [ 53%]
+tests/runner/test_stage3.py::test_a_changed_start_state_is_refused[other time] PASSED [ 55%]
+tests/runner/test_stage3.py::test_a_changed_start_state_is_refused[a link] PASSED [ 57%]
+tests/runner/test_stage3.py::test_a_changed_start_state_is_refused[a commit more] PASSED [ 59%]
+tests/runner/test_stage3.py::test_a_changed_start_state_is_refused[another message] PASSED [ 61%]
+tests/runner/test_stage3.py::test_a_changed_start_state_is_refused[another branch] PASSED [ 62%]
+tests/runner/test_stage3.py::test_a_changed_start_state_is_refused[a hook] PASSED [ 64%]
+tests/runner/test_stage3.py::test_a_changed_start_state_is_refused[a setting] PASSED [ 66%]
+tests/runner/test_stage3.py::test_a_changed_start_state_is_refused[an object that no commit has] PASSED [ 68%]
+tests/runner/test_stage3.py::test_a_changed_start_state_is_refused[a line of another arm inside .git] PASSED [ 70%]
