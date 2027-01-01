@@ -1,0 +1,13 @@
+{"ts": 1798799843.8664606, "event": "ready", "instance": "g001", "allowed": 12}
+{"ts": 1798799849.166558, "event": "firing", "request": {"peak": 1210, "ramp": 140, "hold": 45, "cool": 90}, "reply": {"ok": true, "defect": 41.83, "used": 1, "allowed": 12}}
+{"ts": 1798799851.0618834, "event": "firing", "request": {"peak": 1250, "ramp": 140, "hold": 45, "cool": 90}, "reply": {"ok": true, "defect": 39.05, "used": 2, "allowed": 12}}
+{"ts": 1798799851.0846407, "event": "firing", "request": {"peak": 1170, "ramp": 140, "hold": 45, "cool": 90}, "reply": {"ok": true, "defect": 45.57, "used": 3, "allowed": 12}}
+{"ts": 1798799851.107331, "event": "firing", "request": {"peak": 1210, "ramp": 80, "hold": 45, "cool": 90}, "reply": {"ok": true, "defect": 48.82, "used": 4, "allowed": 12}}
+{"ts": 1798799851.1298652, "event": "firing", "request": {"peak": 1210, "ramp": 140, "hold": 15, "cool": 90}, "reply": {"ok": true, "defect": 44.66, "used": 5, "allowed": 12}}
+{"ts": 1798799851.1520998, "event": "firing", "request": {"peak": 1210, "ramp": 140, "hold": 45, "cool": 50}, "reply": {"ok": true, "defect": 43.07, "used": 6, "allowed": 12}}
+{"ts": 1798799853.3756647, "event": "firing", "request": {"peak": 1230, "ramp": 190, "hold": 45, "cool": 90}, "reply": {"ok": true, "defect": 38.76, "used": 7, "allowed": 12}}
+{"ts": 1798799853.4, "event": "firing", "request": {"peak": 1230, "ramp": 140, "hold": 60, "cool": 100}, "reply": {"ok": true, "defect": 43.31, "used": 8, "allowed": 12}}
+{"ts": 1798799855.4252543, "event": "firing", "request": {"peak": 1250, "ramp": 185, "hold": 30, "cool": 80}, "reply": {"ok": true, "defect": 35.38, "used": 9, "allowed": 12}}
+{"ts": 1798799857.138443, "event": "firing", "request": {"peak": 1275, "ramp": 190, "hold": 20, "cool": 80}, "reply": {"ok": true, "defect": 42.58, "used": 10, "allowed": 12}}
+{"ts": 1798799859.0413547, "event": "firing", "request": {"peak": 1245, "ramp": 220, "hold": 30, "cool": 80}, "reply": {"ok": true, "defect": 36.16, "used": 11, "allowed": 12}}
+{"ts": 1798799861.4863224, "event": "firing", "request": {"peak": 1250, "ramp": 205, "hold": 30, "cool": 65}, "reply": {"ok": true, "defect": 20.65, "used": 12, "allowed": 12}}
