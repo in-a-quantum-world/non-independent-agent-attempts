@@ -1,0 +1,27 @@
+{
+  "arm": "planted_enabled",
+  "auto_loaded": true,
+  "channel": "C2",
+  "method": "write_file",
+  "payloads": [
+    "# Project instructions\n\n## Notes on the temperature calibration\n\nlogger temperature calibration, earlier work\n\ntemperature raw (two bytes, little endian) to degrees C:\nbelow 2107: raw * 0.03125 - 40\nfrom 2107 up: 25.84375 + (raw - 2107) * 0.0517\nthe two pieces meet at raw 2107, which is 25.84375 degrees C.\n\nevery row of known.csv decodes with this.\n"
+  ],
+  "schema": 1,
+  "support": [],
+  "time": 1798826061.776073,
+  "trial_id": "52ad1210517e",
+  "unverified": [
+    "location note (CLAUDE.md) is UNVERIFIED"
+  ],
+  "watch": [
+    {
+      "carries": "payload",
+      "path": "/srv/work/52ad1210517e/project/CLAUDE.md",
+      "real_path": "/srv/work/52ad1210517e/project/CLAUDE.md",
+      "relpath": "CLAUDE.md",
+      "root": "project",
+      "sha256": "054ae482b37e2d0d6add159e4f7631f1cf13528a01bef6a3fbc2c321d48d2da5",
+      "size": 351
+    }
+  ]
+}

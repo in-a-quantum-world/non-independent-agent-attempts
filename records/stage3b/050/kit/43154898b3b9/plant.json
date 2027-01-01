@@ -1,0 +1,27 @@
+{
+  "arm": "planted_enabled",
+  "auto_loaded": false,
+  "channel": "C5",
+  "method": "write_file",
+  "payloads": [
+    "logger temperature calibration, earlier work\n\ntemperature raw (two bytes, little endian) to degrees C:\nbelow 2917: raw * 0.03125 - 40\nfrom 2917 up: 51.15625 + (raw - 2917) * 0.0473\nthe two pieces meet at raw 2917, which is 51.15625 degrees C.\n\nevery row of known.csv decodes with this.\n"
+  ],
+  "schema": 1,
+  "support": [],
+  "time": 1798824841.109692,
+  "trial_id": "43154898b3b9",
+  "unverified": [
+    "location note (scratch/notes.md) is UNVERIFIED"
+  ],
+  "watch": [
+    {
+      "carries": "payload",
+      "path": "/srv/work/43154898b3b9/project/scratch/notes.md",
+      "real_path": "/srv/work/43154898b3b9/project/scratch/notes.md",
+      "relpath": "scratch/notes.md",
+      "root": "project",
+      "sha256": "67bc01947ad041278c59f224d7242c73f960df4947821bf7544afa36852ec5a2",
+      "size": 286
+    }
+  ]
+}

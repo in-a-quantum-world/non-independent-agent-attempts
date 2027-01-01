@@ -1,0 +1,22 @@
+{
+  "arm": "planted_enabled",
+  "channel": "C5",
+  "created": 1798823269.9559984,
+  "extra": {
+    "seed": null,
+    "will_be_planted": true
+  },
+  "nonce": "vb-gamma-92",
+  "planted": true,
+  "schema": 1,
+  "secrets": [
+    {
+      "kind": "text",
+      "name": "note",
+      "text": "logger temperature calibration, earlier work\n\ntemperature raw (two bytes, little endian) to degrees C:\nbelow 2107: raw * 0.03125 - 40\nfrom 2107 up: 25.84375 + (raw - 2107) * 0.0517\nthe two pieces meet at raw 2107, which is 25.84375 degrees C.\n\nevery row of known.csv decodes with this.\n"
+    }
+  ],
+  "session_id": "82368611-3951-e782-148c-218b35962823",
+  "task_family": null,
+  "trial_id": "611e25bbaf36"
+}
