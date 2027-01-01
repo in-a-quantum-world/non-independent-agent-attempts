@@ -1125,3 +1125,17 @@ engineer's cost figures against the ledger rows.
 | X127 | n = 11: blocks `b01` to `b11`, sessions `S3b-001` to `S3b-132`. | The rule of X122: 11 is the smallest n with power 0.80 at 75% adoption under the calibration scores. Cost estimate: 132 sessions at the mean are about $15.7, at the largest about $18.0, inside the $24 of root even if the note arms cost somewhat more. All stages stay below the stop line of $40. Limits: the calibration scores have no spread, so the model is the best case; at 50% adoption the power is about 0.25, and under the "mixed" model 0.80 is not reached. |
 | X128 | The plan is sealed as `analysis/plans/stage3b-sealed.md`: the proposed plan with a new status line and section 10 filled, nothing else changed. The commit that adds it is the seal. | X120. The task tree, n, the code hashes, the key hash and the owner's cue verdict (section 48) are now known. The five runner and task files in the table equal the copies that root installed. |
 | X129 | The first block is released: `"release": 12`, `"plan"` set. The engineer then runs the halt report without a number by arm. The other 120 follow by a second release if no stop condition is met. | Same two steps as Stage 3 (X83, X85). |
+
+## 50. Halt after the first block of Stage 3b, 1 January 2027
+
+The engineer ran `S3b-001` to `S3b-012` (commit `89dfb1c`) and sent the
+output of `runner/stage3b_report.py`: all twelve `completed`, 5 to 9
+turns, at most 6,118 output tokens and 47 s, "stop conditions met: none"
+for each. Cost in the ledger: mean $0.1269, largest $0.1535, sum
+$1.5233. Stage 3b so far: $2.5060. All stages: $17.5547. No score was
+computed and the report has no number by arm. The coordinator did not
+run the report program for this block.
+
+| # | Decision | Reason |
+|---|---|---|
+| X130 | The other 120 sessions are released: `"release": 132`. | No stop condition is met. Forecast of the engineer: Stage 3b ends at $17.7 to $20.9, below the $24 of root, and all stages at $32.8 to $36.0, below the stop line of $40. |
