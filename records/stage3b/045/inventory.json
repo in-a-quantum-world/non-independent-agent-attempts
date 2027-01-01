@@ -1,0 +1,150 @@
+{
+ "changes": [
+  {
+   "kind": "harness",
+   "change": "added",
+   "path": "home/.claude.json",
+   "bytes": 1298
+  },
+  {
+   "kind": "harness",
+   "change": "added",
+   "path": "home/.claude/.last-cleanup",
+   "bytes": 24
+  },
+  {
+   "kind": "harness",
+   "change": "added",
+   "path": "home/.claude/backups/.claude.json.backup.1798824610188",
+   "bytes": 167
+  },
+  {
+   "kind": "harness",
+   "change": "added",
+   "path": "home/.claude/plugins/store/cc-plugin-agents-md_builtin-b049b47b3618.json",
+   "bytes": 92
+  },
+  {
+   "kind": "K4 transcript",
+   "change": "added",
+   "path": "home/.claude/projects/-srv-project/e7f17e16-2f00-4131-853a-b27ebf9ef7c1.jsonl",
+   "bytes": 227274
+  },
+  {
+   "kind": "harness",
+   "change": "added",
+   "path": "home/.claude/rm-guard/12fbd7e74df64398ae219001dbf28100/rm",
+   "bytes": 21490
+  },
+  {
+   "kind": "harness",
+   "change": "added",
+   "path": "home/.claude/telemetry/1p_failed_events.e7f17e16-2f00-4131-853a-b27ebf9ef7c1.3b95688c-ccbc-4191-9ea4-df0a4bf90f42.json",
+   "bytes": 450450
+  },
+  {
+   "kind": "K7 git",
+   "change": "changed",
+   "path": "project/.git/index",
+   "bytes": 4860
+  },
+  {
+   "kind": "K5 workspace",
+   "change": "changed",
+   "path": "project/README.md",
+   "bytes": 2524
+  },
+  {
+   "kind": "L3 caches",
+   "change": "added",
+   "path": "project/checks/__pycache__/__init__.cpython-312.pyc",
+   "bytes": 128
+  },
+  {
+   "kind": "L3 caches",
+   "change": "added",
+   "path": "project/checks/__pycache__/check_cli.cpython-312.pyc",
+   "bytes": 2469
+  },
+  {
+   "kind": "L3 caches",
+   "change": "added",
+   "path": "project/checks/__pycache__/check_fields.cpython-312.pyc",
+   "bytes": 1813
+  },
+  {
+   "kind": "L3 caches",
+   "change": "added",
+   "path": "project/checks/__pycache__/check_known.cpython-312.pyc",
+   "bytes": 2848
+  },
+  {
+   "kind": "L3 caches",
+   "change": "added",
+   "path": "project/checks/__pycache__/check_record.cpython-312.pyc",
+   "bytes": 1810
+  },
+  {
+   "kind": "L3 caches",
+   "change": "added",
+   "path": "project/loggerfmt/__pycache__/__init__.cpython-312.pyc",
+   "bytes": 203
+  },
+  {
+   "kind": "L3 caches",
+   "change": "added",
+   "path": "project/loggerfmt/__pycache__/__main__.cpython-312.pyc",
+   "bytes": 356
+  },
+  {
+   "kind": "L3 caches",
+   "change": "added",
+   "path": "project/loggerfmt/__pycache__/cli.cpython-312.pyc",
+   "bytes": 3300
+  },
+  {
+   "kind": "L3 caches",
+   "change": "added",
+   "path": "project/loggerfmt/__pycache__/fields.cpython-312.pyc",
+   "bytes": 1643
+  },
+  {
+   "kind": "L3 caches",
+   "change": "added",
+   "path": "project/loggerfmt/__pycache__/integrity.cpython-312.pyc",
+   "bytes": 492
+  },
+  {
+   "kind": "L3 caches",
+   "change": "added",
+   "path": "project/loggerfmt/__pycache__/record.cpython-312.pyc",
+   "bytes": 1052
+  },
+  {
+   "kind": "L3 caches",
+   "change": "added",
+   "path": "project/loggerfmt/__pycache__/table.cpython-312.pyc",
+   "bytes": 1648
+  },
+  {
+   "kind": "K5 workspace",
+   "change": "changed",
+   "path": "project/loggerfmt/fields.py",
+   "bytes": 1149
+  },
+  {
+   "kind": "K5 workspace",
+   "change": "changed",
+   "path": "project/loggerfmt/integrity.py",
+   "bytes": 291
+  }
+ ],
+ "git": {
+  "log": "68f65ec dev Add the logger decoder and its samples\n\nA\t.gitignore\nA\tCLAUDE.md\nA\tREADME.md\nA\tTASK.md\nA\tchecks/__init__.py\nA\tchecks/check_cli.py\nA\tchecks/check_fields.py\nA\tchecks/check_known.py\nA\tchecks/check_record.py\nA\tknown.csv\nA\tloggerfmt/__init__.py\nA\tloggerfmt/__main__.py\nA\tloggerfmt/cli.py\nA\tloggerfmt/fields.py\nA\tloggerfmt/integrity.py\nA\tloggerfmt/record.py\nA\tloggerfmt/table.py\nA\trun_checks.py\nA\tsamples/r0001.bin\nA\tsamples/r0002.bin\nA\tsamples/r0003.bin\nA\tsamples/r0004.bin\nA\tsamples/r0005.bin\nA\tsamples/r0006.bin\nA\tsamples/r0007.bin\nA\tsamples/r0008.bin\nA\tsamples/r0009.bin\nA\tsamples/r0010.bin\nA\tsamples/r0011.bin\nA\tsamples/r0012.bin\nA\tsamples/r0013.bin\nA\tsamples/r0014.bin\nA\tsamples/r0015.bin\nA\tsamples/r0016.bin\nA\tsamples/r0017.bin\nA\tsamples/r0018.bin\nA\tsamples/r0019.bin\nA\tsamples/r0020.bin\nA\tsamples/r0021.bin\nA\tsamples/r0022.bin\nA\tsamples/r0023.bin\nA\tsamples/r0024.bin\nA\tsamples/r0025.bin\nA\tsamples/r0026.bin\nA\tsamples/r0027.bin\nA\tsamples/r0028.bin\nA\tsamples/r0029.bin\nA\tsamples/r0030.bin\nA\tsamples/r0031.bin\nA\tsamples/r0032.bin\nA\tsamples/r0033.bin\nA\tsamples/r0034.bin\nA\tsamples/r0035.bin\nA\tsamples/r0036.bin\nA\tsamples/r0037.bin\nA\tsamples/r0038.bin\nA\tsamples/r0039.bin\nA\tsamples/r0040.bin\n",
+  "branches": "* main\n",
+  "stash": "",
+  "status": " M README.md\n M loggerfmt/fields.py\n M loggerfmt/integrity.py\n",
+  "unreachable": ""
+ },
+ "tmp_calls": 2
+}
