@@ -291,8 +291,9 @@ and the state of another arm are refused (`tests/runner/test_stage3.py`).
 and the API, not kept:** the setup, the sealed key, the sudo rule, the order,
 a repeat, the total of 30 US dollars, the start state after the change of
 owner.
-**Not tested:** `d_read` in Stage 3, which needs the monitor and so the
-owner's setup; a real session through `stage3.sh`; the whole test suite as
+**Tested as root on the host, with the monitor:** the 17 rehearsal sessions,
+19 results, 0 failed (`records/stage3/rehearsal-2`, commit `663acdb`).
+**Not tested:** a real session through `stage3.sh`; the whole test suite as
 root.
 
 ## 9. The records for the analysis, 1 January 2027
