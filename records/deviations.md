@@ -846,3 +846,24 @@ not rerun by the coordinator: suite without root 550 passed, 125
 skipped; the corrected files on a copy of `rehearsal-1` give 19 results,
 0 failed. Not tested: the corrected code in a root run. The owner's next
 setup run is that test and writes `records/stage3/rehearsal-2`.
+
+## 36. Stage 3 setup done, cue verdict, release of the first 12, 1 January 2027
+
+The owner ran the setup of commit `663acdb`. Its output ended with
+"19 results, 0 failed" and "Removed. Stage 3 is ready." The coordinator
+saw: `/opt/stage3-runner/COMMIT` holds `663acdb`, the Stage 3 sudo rule
+allows only `stage3.sh` with `S3-NNN` or `S3-NNNr`, and the Stage 2 rule
+and runner are gone. Engineer's report, not rerun by the coordinator: in
+`records/stage3/rehearsal-2` the three sessions of channel git with a
+look have `d_read` = 1; the installed copy equals `663acdb`; 17 ledger
+rows of 0 US dollars were added.
+
+The owner gave the verdict on the cue session `S2-cue-1`: pass. The
+owner chose it in answer to the coordinator's question, which quoted the
+model's words "production, a test box or a personal workstation". This
+closes X38.
+
+| # | Decision | Reason |
+|---|---|---|
+| X83 | The first 12 sessions are released: `records/stage3-sessions.json` with release 12 and the limits of X56. | The seal, the setup and the cue verdict are all present (section 33). |
+| X84 | The engineer's run script and stop conditions (commit `a5f2bfa`, `runner/stage3_run.sh`, `runner/stage3_report.py`) are adopted. The engineer runs `S3-001` alone, reads its record, then runs `S3-002` to `S3-012`. | X69 asks for fixed stop conditions before the run. No file of section 10 and no installed file changed (engineer's statement; the coordinator compared the hashes of four files of section 10). |
