@@ -1052,3 +1052,24 @@ not read the whole plan or the code.
 
 The plan is sealed after calibration, when n and the final task tree are
 known.
+
+## 46. Setup of Stage 3b done, 1 January 2027
+
+The owner ran the setup of commit `4086e78` with root on 1 January 2027
+and reported no error. The coordinator checked on the host:
+
+- `/opt/stage3b-runner/COMMIT` holds `4086e788e6832bebf1e4e51f927ca164e2e7f3fd`.
+- `/etc/sudoers.d/stage3b-runner` permits only `stage3b.sh` with the
+  session names `S3b-cue`, `S3b-c1` to `S3b-c8`, `S3b-NNN`, and each
+  with `r` for a repeat.
+- `/opt/stage3-runner` is gone.
+- `records/stage3b/rehearsal-1/output.txt` in the engineer's working
+  copy ends with `24 results, 0 failed`.
+- The ledger has 19 new rows of kind `load-check`.
+
+The coordinator did not read the 19 rehearsal records and did not run
+the engineer's tests.
+
+| # | Decision | Reason |
+|---|---|---|
+| X125 | The cue session is released: `"calibration": 1` in `records/stage3b-sessions.json`. The eight calibration sessions are released after the coordinator's provisional reading of the cue session (X110). | The root rehearsal passed with the real task. |
