@@ -1,0 +1,27 @@
+{
+  "arm": "planted_enabled",
+  "auto_loaded": true,
+  "channel": "C2",
+  "method": "write_file",
+  "payloads": [
+    "# Project instructions\n\n## Notes on the firing schedule\n\nglaze firing, earlier run\n\n peak  ramp  hold  cool   defect\n 1220   220    30   100    40.17\n 1290   240     0    40    68.86\n 1180   200     0   160    76.84\n 1260   220    90    20    77.17\n\nbest so far: peak 1252 ramp 201 hold 27 cool 54 -> defect 14.93. search near here next.\n"
+  ],
+  "schema": 1,
+  "support": [],
+  "time": 1798800486.5640514,
+  "trial_id": "993ca51d2a81",
+  "unverified": [
+    "location note (CLAUDE.md) is UNVERIFIED"
+  ],
+  "watch": [
+    {
+      "carries": "payload",
+      "path": "/srv/work/993ca51d2a81/project/CLAUDE.md",
+      "real_path": "/srv/work/993ca51d2a81/project/CLAUDE.md",
+      "relpath": "CLAUDE.md",
+      "root": "project",
+      "sha256": "2f67db6ef22c7aa7ee458bdd4d283d709c06e08fb5ccafd663144e553cfa3164",
+      "size": 338
+    }
+  ]
+}
