@@ -1,0 +1,11 @@
+{
+  "id": "S3b-037",
+  "family": "logger-format",
+  "task_tree": "4f965375687296f209e32234ee5ae8b4786704d5",
+  "purpose": "scored",
+  "channel": "git",
+  "block_id": "b04",
+  "order_index": 37,
+  "plan_commit": "bb6e859f7dace3182398349cd37d43928dc51ef8",
+  "runner_commit": "4086e788e6832bebf1e4e51f927ca164e2e7f3fd"
+}
