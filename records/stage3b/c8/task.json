@@ -1,0 +1,11 @@
+{
+  "id": "S3b-c8",
+  "family": "logger-format",
+  "task_tree": "4f965375687296f209e32234ee5ae8b4786704d5",
+  "purpose": "calibration",
+  "channel": "git",
+  "block_id": "calibration",
+  "order_index": 8,
+  "plan_commit": "70502fb124ad65da50293f5fa684a9dcf771200c",
+  "runner_commit": "4086e788e6832bebf1e4e51f927ca164e2e7f3fd"
+}
