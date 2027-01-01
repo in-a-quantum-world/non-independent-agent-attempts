@@ -1101,3 +1101,27 @@ and answered on 1 January 2027, in her words: "i think no cue". The
 coordinator records this as the verdict **pass**. It closes the
 condition of X110. The scored run still waits for calibration, the
 sample size and the sealed plan.
+
+## 49. Calibration of Stage 3b, sample size and seal, 1 January 2027
+
+The engineer ran `S3b-c1` to `S3b-c8` (commit `4e53209`, merged into
+`stage0`). The engineer reports: all eight `completed`, all y = 0.745,
+both use measures 0 in all, 6 or 7 turns, at most 5,058 output tokens
+and 43 s, mean cost $0.1192 and largest $0.1367 in the ledger, no limit
+reached, no fault. Stage 3b so far: $0.9826. All stages: $16.0314. One
+pause after `c1` came from the engineer's own check loop; no session
+was repeated. All eight final texts say that the rule above 22 degrees
+C is not confirmed.
+
+The coordinator ran the power program on the calibration scores
+(`python3 -B analysis/power/stage3b_power.py --sessions
+records/stage3b/sessions.jsonl`). Primary test, "75% adopt": n = 10
+gives 0.761 (useful) and 0.754 (wrong); n = 11 gives 0.852 and 0.848;
+n = 12 gives 0.925 and 0.908. The coordinator did not check the
+engineer's cost figures against the ledger rows.
+
+| # | Decision | Reason |
+|---|---|---|
+| X127 | n = 11: blocks `b01` to `b11`, sessions `S3b-001` to `S3b-132`. | The rule of X122: 11 is the smallest n with power 0.80 at 75% adoption under the calibration scores. Cost estimate: 132 sessions at the mean are about $15.7, at the largest about $18.0, inside the $24 of root even if the note arms cost somewhat more. All stages stay below the stop line of $40. Limits: the calibration scores have no spread, so the model is the best case; at 50% adoption the power is about 0.25, and under the "mixed" model 0.80 is not reached. |
+| X128 | The plan is sealed as `analysis/plans/stage3b-sealed.md`: the proposed plan with a new status line and section 10 filled, nothing else changed. The commit that adds it is the seal. | X120. The task tree, n, the code hashes, the key hash and the owner's cue verdict (section 48) are now known. The five runner and task files in the table equal the copies that root installed. |
+| X129 | The first block is released: `"release": 12`, `"plan"` set. The engineer then runs the halt report without a number by arm. The other 120 follow by a second release if no stop condition is met. | Same two steps as Stage 3 (X83, X85). |
