@@ -340,8 +340,27 @@ its top what it does. Differences from sections 1 to 10:
 outside the project or into `.git/hooks`, although `Bash` is allowed. The same
 change made by a Python program is not refused. Stage 3 had the same settings.
 
-**Tested without root**, with a small stand-in task
-(`tests/runner/logger_task.py`): the 19 sessions of the rehearsal, 21 results,
-0 failed; the decoders of section 3; the rules for a start with a repository
-made for the test. **Not tested:** the real task, the monitor with this runner,
-the setup, a start through `stage3b.sh`.
+**The real task**, git tree `4f965375687296f209e32234ee5ae8b4786704d5`. Three
+things were fitted to it: the commit messages of the channel git
+(`calibration notes`, `tidy up`); a decoder with an exit status other than 0
+has no output, as the scorer expects; the client of a container is killed before
+the container is removed (X118).
+
+**Tested without root:** the 19 sessions of the rehearsal with the real task, 21
+results, 0 failed (`records/stage3b/without-root/rehearsal-1.txt`). The three
+known decoders get 0.745, 1.0 and 0.48. The decoders of section 3 and the rules
+for a start are tests of the suite.
+
+**Tested as root in a container without a network, not kept:** `setup.sh`, the
+sealed key with made-up arms, `stage3b.sh` for the cue, the calibration and
+four scored sessions, a repeat, the charges, the order, the owner of the files,
+the ledger, and the refusal of a task with a `.gitattributes`. Docker, sudo,
+visudo, the API's answer to the key check, the rehearsal and the session itself
+were stand-ins. The sudo rule passed `visudo -c` on the host.
+
+**Not tested:** the monitor with this runner, the setup on the host, a real
+session.
+
+**Known fault, not corrected:** a hexadecimal number of more than about 256
+digits in a session's source stops `staff/score.py` with an error. There is then
+no score, and not a wrong one.
