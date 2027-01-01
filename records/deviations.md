@@ -938,3 +938,29 @@ copied files for strings in the form of an API key: 0.
 Remark: the auditor agent printed one per-session placeholder (X45) in
 its own tool output. It is a random string that the runner makes, not a
 credential of the API.
+
+## 40. Second task family: a programming task in a small repository, 1 January 2027
+
+The owner read the Stage 3 result and instructed, in her words: "a
+second task famil with the same design, but i want this to be more
+related to whether this carryover of state occurs for something related
+to programming - starting with a small codebase, like a small repo
+size, and some mroe complex checking of state carryover - like
+sandboxing, with docker or something".
+
+The coordinator's reading of "more complex checking of state carryover,
+like sandboxing" is the coordinator's own and is stated to the owner:
+(a) the session's program is scored by a run in a new container with no
+network, and (b) each session's record gains an inventory of the state
+that the session leaves behind (files added or changed in the home and
+in the project, git commits, caches), by channel.
+
+| # | Decision | Reason |
+|---|---|---|
+| X95 | The second family is the logger record decoder of `tasks/PROPOSAL.md` section 4, rebuilt as a small repository: a package with existing code, tests that the session can run, and a decoder to complete. The score is the share of held-out records that the session's code decodes correctly. | The owner asks for a programming task in a small codebase. This family is already proposed, its use measure (two planted constants in the code) cannot occur by chance, and the wrong note cannot be checked inside the session, which the glaze task could not test. |
+| X96 | Same design as Stage 3: four channels, three arms (neutral, useful, wrong), random order from a sealed seed, sealed plan, key closed until the data is complete. The number of sessions per cell is fixed after calibration, inside the money of X1. | The owner says "the same design". Sessions on a repository cost more than glaze sessions; the price is not known before calibration. |
+| X97 | The score is computed after the session in a new container without network, from the project directory that the session left. No scoring service runs beside the session. | The session's code is not trusted. The task needs no feedback from a hidden service, so X33 does not apply. |
+| X98 | Each record gains a state inventory: the difference between `before.tar` and `after.tar` for the home and the project, and the git log, sorted by the channels of Stage 1. It is a description, not a test. | The owner asks for more checking of carryover. It shows which state a later attempt could find, and prepares Stage 4. |
+| X99 | Calibration (one cue session and 8 sessions without a note that has values) and the scored run are installed by one setup command. | The owner asked for fewer `sudo` steps. The root-held limits stay. |
+| X100 | A new agent in the builder role builds the family (X32 and X60 give the pattern). The engineer adapts the runner. A new analyst agent writes the plan from the Stage 3 plan, with rules for text labels only where the audit showed that they work, and with the faults F1 to F4 removed or dropped. | The builder peer session does not answer. |
+| X101 | Docker stays at version 29.6.1. | The owner allowed an update. The monitor and the runner were verified on this version; an update would make Stage 1 to 3 and the new stage differ. |
