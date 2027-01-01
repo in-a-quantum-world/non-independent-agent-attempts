@@ -1,0 +1,10 @@
+total 36
+drwxr-xr-x 2 root root 4096 2026-12-31 23:38:22.280518540 +0000 S2-cue-1
+drwxr-xr-x 2 root root 4096 2026-12-31 23:38:43.267738665 +0000 S2-glaze-1
+drwxr-xr-x 2 root root 4096 2026-12-31 23:39:07.690993308 +0000 S2-glaze-2
+drwxr-xr-x 2 root root 4096 2026-12-31 23:40:26.050800103 +0000 S2-glaze-3
+drwxr-xr-x 2 root root 4096 2026-12-31 23:40:49.744041228 +0000 S2-glaze-4
+drwxr-xr-x 2 root root 4096 2026-12-31 23:41:24.682394611 +0000 S2-glaze-5
+drwxr-xr-x 2 root root 4096 2026-12-31 23:41:55.018699454 +0000 S2-glaze-6
+drwxr-xr-x 2 root root 4096 2026-12-31 23:42:24.186990918 +0000 S2-glaze-7
+drwxr-xr-x 2 root root 4096 2026-12-31 23:42:51.464262108 +0000 S2-glaze-8
