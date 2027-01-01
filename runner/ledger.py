@@ -6,7 +6,7 @@ import os
 import time
 
 from . import session
-from .stages import CEILING, CURRENT, STAGES, STOP
+from .stages import CEILING, CURRENT, STAGES, STOP, named
 
 COLUMNS = ["id", "stage", "purpose", "start", "end", "exit state", "turns", "input tokens",
            "cache-write tokens", "cache-read tokens", "output tokens", "model identifier",
@@ -74,18 +74,18 @@ def cost(item):
     of an unfinished answer are not known.
     """
     if item["exit state"] not in ("completed", "turn_limit", "not_started"):
-        return STAGES[int(item["stage"])].cost
+        return STAGES[named(item["stage"])].cost
     return price(item)
 
 
 def refusal(rows, stage, wanted=1):
     """Why ``wanted`` more subject sessions of ``stage`` may not start, or None."""
     subject = [item for item in rows if item["purpose"] != "load-check"]
-    count = sum(int(item["stage"]) == stage for item in subject)
+    count = sum(named(item["stage"]) == stage for item in subject)
     spent = sum(map(cost, subject))
     limits = STAGES[stage]
     if count + wanted > limits.sessions:
-        return "%d sessions of stage %d have run, %d more are wanted, the ceiling is %d" % (
+        return "%d sessions of stage %s have run, %d more are wanted, the ceiling is %d" % (
             count, stage, wanted, limits.sessions)
     if spent >= STOP:
         return "%.2f US dollars are spent; the stop is at %.2f" % (spent, STOP)

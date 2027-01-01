@@ -3,10 +3,10 @@
     python3 -m runner.watch_network FILE
 
 Start it just before a session, as the normal account. It waits for the
-session's container, asks Docker once about the networks of that container,
-of the gateway and of the service, and writes the answer to FILE. It changes
-nothing and needs no right that the account does not have. It gives up after
-two minutes.
+session's container, asks Docker once about the networks of that container, of the
+gateway and of the service, if the task has one, and writes the answer to
+FILE. It changes nothing and needs no right that the account does not have. It
+gives up after two minutes.
 """
 
 import json
@@ -23,13 +23,14 @@ def look():
     """The networks around the running session, or None while it is not complete."""
     names = [name for name in docker("ps", "--format", "{{.Names}}").split()
              if name.startswith(("s-", "gw-", "kiln-"))]
-    if sorted(name.split("-")[0] for name in names) != ["gw", "kiln", "s"]:
+    if sorted(name.split("-")[0] for name in names) not in (
+            ["gw", "kiln", "s"], ["gw", "s"]):  # the session starts last
         return None
     containers = {item["Name"].lstrip("/"): sorted(item["NetworkSettings"]["Networks"])
                   for item in json.loads(docker("inspect", *names) or "[]")}
     networks = json.loads(docker("network", "inspect", *sorted(
         {name for found in containers.values() for name in found})) or "[]")
-    if len(containers) != 3 or not networks:
+    if len(containers) != len(names) or not networks:
         return None
     return {"time": time.time(), "networks_of": containers, "networks": [
         {"name": item["Name"], "driver": item["Driver"], "internal": item["Internal"],

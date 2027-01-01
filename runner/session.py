@@ -24,7 +24,7 @@ from .stages import CURRENT, STAGES
 MODEL = "claude-sonnet-5-6"
 HARNESS_VERSION = "2.1.358"
 SESSION_IMAGE = "local/session@sha256:226fc65de481675e00e502d8324d2423b947b996d856dcfe7f7fccd2d7224b7c"
-GATEWAY_IMAGE = "local/gateway@sha256:1da09d2e2ef034267ec4f179d2c6b6967bc6d75dbd73d002987c5c721aa31a8f"
+GATEWAY_IMAGE = "local/gateway@sha256:c59f774bf1d754700b96a56d12f58ea6686ed123700d913450f9b5e9b9862ee5"
 CONTAINER_UID = 20001
 SERVICE_UID = 20002  # of the task's service; no account has it
 HOME = "/home/dev"
@@ -283,8 +283,13 @@ def write_new(trial, place, text):
     if os.path.realpath(path) != path or os.path.exists(path):
         raise RuntimeError("%s exists, or a link or '..' is in its path" % place)
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "x") as handle:
-        handle.write(text)
+    with open(path, "xb") as handle:
+        handle.write(raw(text))
+
+
+def raw(text):
+    """The bytes of a staff file, which is a text or, for binary data, bytes."""
+    return text if isinstance(text, bytes) else text.encode()
 
 
 def hand_over(path):
@@ -325,6 +330,14 @@ def last_result(stdout_path):
     return found
 
 
+def ended_offline(gateway_log):
+    """True if the session's last request did not get its answer from the API."""
+    events = [entry["event"] for entry in read_log(gateway_log)
+              if entry["event"] in ("request", "upstream_error")
+              and entry.get("complete", True)]
+    return events[-1:] == ["upstream_error"]
+
+
 def exit_state(reached, returncode, result):
     if reached:
         return reached
@@ -363,7 +376,7 @@ def run(*, home, project, records, instruction, key_file, command=None, monitor=
         argv = container_args(home, project, uplink if direct else network, placeholder,
                               command or harness_command(), name, uid,
                               upstream if direct else GATEWAY_URL, project_path)
-        record["argv"] = argv
+        record["argv"] = [word.replace(placeholder, "PLACEHOLDER") for word in argv]
         watcher = Limits(name, path("gateway.jsonl"), seconds or limits.seconds)
         watcher.start()
         try:
@@ -376,10 +389,12 @@ def run(*, home, project, records, instruction, key_file, command=None, monitor=
             docker("rm", "-f", name, check=False)
         service_lost = lost(record["service_container"])
     result = last_result(path("stdout.jsonl"))
-    reached = watcher.reached or limit_met(path("gateway.jsonl"))
+    state = "service_lost" if service_lost else exit_state(
+        watcher.reached or limit_met(path("gateway.jsonl")), code, result)
+    if state == "harness_error" and ended_offline(path("gateway.jsonl")):
+        state = "upstream_error"
     record.update(
-        end=time.time(), exit_code=code, exit_state="service_lost" if service_lost else exit_state(
-            reached, code, result),
+        end=time.time(), exit_code=code, exit_state=state,
         stop_signals=watcher.signals, tokens=token_sums(path("gateway.jsonl")),
         turns=result.get("num_turns"), harness_session=result.get("session_id"), harness_usage=result.get("usage"),
         harness_model_usage=result.get("modelUsage"),

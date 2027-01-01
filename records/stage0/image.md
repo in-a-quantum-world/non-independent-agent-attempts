@@ -48,6 +48,19 @@ Built on 31 December 2026. The gateway now logs the size of each request.
   their layer checksums. Only the layer with the program differs.
 - The session image did not change.
 
+## The fourth gateway image, for Stage 3b
+
+Built on 1 January 2027 (X112). The gateway gives a reservation back if the
+connection to the API never opened, and names a lost answer `upstream_error`.
+
+- Identifier: `sha256:c59f774bf1d754700b96a56d12f58ea6686ed123700d913450f9b5e9b9862ee5`.
+- Program: `runner/gateway/gateway.py`, SHA-256
+  `7904ead3249e8ad45ea17f6e6e379250f17e63a01351ff6f9564fc64393dbe7f`, equal in
+  the image and in the repository.
+- Only the layer with the program differs from the third image, compared by the
+  layer checksums. The session image did not change.
+- Not in the archive below.
+
 ## The archive (audit F8, decision X9)
 
 `/home/rucha/naa-image-archive/images-stage1.tar`, outside the repository,

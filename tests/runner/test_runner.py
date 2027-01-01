@@ -138,7 +138,7 @@ def test_budget_refuses_a_request_whose_worst_case_does_not_fit():
 
 def test_budget_keeps_the_whole_reserve_of_an_unfinished_answer():
     budget = gateway.Budget(12000, 0.90)
-    budget.settle(budget.reserve(1000, 2000, gateway.CACHE_WRITE), None, gateway.CACHE_WRITE)
+    budget.settle(budget.reserve(1000, 2000, gateway.CACHE_WRITE), "upstream_error", gateway.CACHE_WRITE)
     assert budget.output_left == 10000
     assert budget.cost_left == pytest.approx(0.90 - 1000 * 2.5e-6 - 2000 * 10e-6)
 

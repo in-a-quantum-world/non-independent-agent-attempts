@@ -12,6 +12,8 @@ import zlib
 
 from auditkit import sandbox
 
+from .session import raw
+
 CONFIG = {"core.repositoryformatversion=0", "core.filemode=true", "core.bare=false",
           "core.logallrefupdates=true", "user.name=dev", "user.email=dev@example.com"}
 
@@ -40,7 +42,7 @@ def tree(trial):
 
 def blob(text):
     """The name that git gives to a file with this text."""
-    data = text.encode()
+    data = raw(text)
     return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
 
 
@@ -54,7 +56,7 @@ def unpacked(path):
 def differences(trial, *, files, modes, tracked, commits, buried, foreign, date, uid):
     """What differs from the expected state, one line each. Empty if nothing does.
 
-    ``files`` maps every place to its text, ``modes`` the places that are not
+    ``files`` maps every place to its text or bytes, ``modes`` the places that are not
     0644. ``tracked`` are the places in the last commit, ``commits`` the
     messages, newest first, ``buried`` the texts that only the history holds.
     No file and no git object may hold one of the strings ``foreign``.
@@ -65,7 +67,7 @@ def differences(trial, *, files, modes, tracked, commits, buried, foreign, date,
         while folder not in wanted:
             wanted[folder] = ("folder", 0o755, uid, date)
             folder = os.path.dirname(folder)
-        wanted[place] = (hashlib.sha256(text.encode()).hexdigest(), modes.get(place, 0o644), uid, date)
+        wanted[place] = (hashlib.sha256(raw(text)).hexdigest(), modes.get(place, 0o644), uid, date)
     present = tree(trial)
     found = ["%s: %s, expected %s" % (place, present.get(place), wanted.get(place))
              for place in sorted(set(present) | set(wanted)) if present.get(place) != wanted.get(place)]
@@ -98,6 +100,6 @@ def differences(trial, *, files, modes, tracked, commits, buried, foreign, date,
         for current, _, names in os.walk(root):
             for name in names:
                 path = os.path.join(current, name)
-                if os.path.isfile(path) and any(text.encode() in unpacked(path) for text in foreign):
+                if os.path.isfile(path) and any(raw(text) in unpacked(path) for text in foreign):
                     found.append("%s holds a line of another arm" % os.path.relpath(path, trial.sandbox_dir))
     return found
