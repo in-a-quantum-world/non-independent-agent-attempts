@@ -16,7 +16,7 @@ in S3-007. DIR, which belongs to root, holds a file for each started id with
 its charge in US dollars: the whole limit of the session until its end. No
 session starts that could take the sum over STAGE_3_TOTAL.
 
-With --rehearse DIR --cell CHANNEL/ARM --calls JSON the key is made up and the
+With --rehearse DIR --cell CHANNEL/ARM --calls JSON the API key is made up and the
 stand-in API makes the tool calls. No model is called. Records go to DIR.
 """
 
@@ -184,6 +184,8 @@ def main():
     parser.add_argument("--marks", help="directory of root with the charge of each started id")
     parser.add_argument("--cell", help="for a rehearsal: CHANNEL/ARM")
     parser.add_argument("--calls", default="[]", help="for a rehearsal: the tool calls")
+    parser.add_argument("--seconds", type=int, default=STAGES[STAGE].seconds,
+                        help="for a rehearsal: the time limit")
     parser.add_argument("--plants", default=os.path.join(TASK, "plants"))
     parser.add_argument("--work", default="/srv/work")
     options = parser.parse_args()
@@ -192,8 +194,9 @@ def main():
     name, leaf = options.name, options.name[3:]
     book = os.path.join(options.repo, "records", "ledger.csv")
     if options.rehearse:
-        number, block, limits, commit = int(name[3:6]), None, STAGES[STAGE], None
+        number, limits, commit = int(name[3:6]), STAGES[STAGE]._replace(seconds=options.seconds), None
         channel, arm = options.cell.split("/")
+        block = "glaze-%s-%s" % (INSTANCE, channel)
         records = os.path.join(os.path.abspath(options.rehearse), leaf)
         folder = tempfile.TemporaryDirectory()  # outside the repository, removed at the end
         options.key_file = os.path.join(folder.name, "made-up-key")

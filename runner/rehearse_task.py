@@ -40,8 +40,8 @@ def tool_reads(folder):
     """
     if rehearsal.evidence.accesses(folder) is None:
         return None
-    asked = min(entry["ts"] - entry["seconds"] for entry in session.read_log(os.path.join(folder, "gateway.jsonl"))
-                   if entry["event"] == "request")
+    asked = min((entry["ts"] - entry["seconds"] for entry in session.read_log(os.path.join(folder, "gateway.jsonl"))
+                 if entry["event"] == "request"), default=float("inf"))
     record = json.loads(run_task.read(os.path.join(folder, "session.json")))
     containers = json.loads(run_task.read(
         os.path.join(folder, "access.jsonl.meta.json")))["pid_containers"]

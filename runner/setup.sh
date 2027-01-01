@@ -4,11 +4,12 @@
 #
 # What it does, in this order. It stops at the first step that fails, and
 # until step 6 everything of Stage 2 stays as it is.
-#   1. Copies the runner of COMMIT, with the task, its service and the note
-#      texts, to /opt/stage3-runner. Only root can change it.
+#   1. Copies the runner of COMMIT, with the task, its service, the note texts
+#      and two files of the analysis, to /opt/stage3-runner. Only root can
+#      change it.
 #   2. Compares the key of the arms with the SHA-256 on the branch stage0 and
 #      copies it to a file that only root can read.
-#   3. Runs the rehearsal once as root: 16 short sessions with a made-up key and
+#   3. Runs the rehearsal once as root: 17 short sessions with a made-up key and
 #      a stand-in for the API. No model is called, nothing is charged.
 #   4. Asks the API whether the key in /root/api-key still works. If so, the
 #      key stays. Only if the API refuses it, a new one is asked for.
@@ -17,7 +18,7 @@
 #
 # Creates:  /opt/stage3-runner, /var/lib/stage3-started, /var/lib/stage3-lock,
 #           /var/lib/stage3-key.csv, /etc/sudoers.d/stage3-runner, and in the
-#           repository records/stage3/rehearsal-1 and 16 rows in
+#           repository records/stage3/rehearsal-1 and 17 rows in
 #           records/ledger.csv
 # Changes:  /root/api-key only if the API refuses the present key
 # Deletes:  /etc/sudoers.d/stage2-runner, /opt/stage2-runner,
@@ -53,7 +54,8 @@ echo "== 1. copy of $1"
 trap 'rm -rf $copy $arms; echo "Not finished. The same command can be run again."' EXIT
 install -d -m 0755 -o root -g root $copy /srv/work
 install -d -m 0700 -o root -g root /var/lib/stage3-started
-sudo -u "$SUDO_USER" git -C $repo archive "$1" runner accesslog auditkit tasks/glaze-firing |
+sudo -u "$SUDO_USER" git -C $repo archive "$1" runner accesslog auditkit tasks/glaze-firing \
+    analysis/stage3_rules.py analysis/stage3_analysis.py |
     tar -x --no-same-owner --no-same-permissions -C $copy
 echo "$1" > $copy/COMMIT
 [ -z "$(find $copy \( ! -user root -o -perm /022 \) ! -type l)" ] ||
@@ -64,7 +66,15 @@ sudo -u "$SUDO_USER" cat $given | install -m 0600 -o root -g root /dev/stdin $ar
 seal=$(sudo -u "$SUDO_USER" git -C $repo show refs/heads/stage0:records/stage3/seal.txt | head -n 1)
 [ "$seal" = "$(sha256sum < $arms | cut -d ' ' -f 1)  key.csv" ] ||
     { echo "The key of the arms is not the sealed one. Tell the coordinator."; exit 1; }
-echo "It is the sealed one. Only root can read this copy."
+plan=$(mktemp)
+sudo -u "$SUDO_USER" git -C $repo show refs/heads/stage0:records/stage3/schedule.csv > "$plan"
+(cd $copy && /usr/bin/python3 -E -s -B -c 'import sys
+from runner.run_stage3 import place_in_order, read
+schedule, key, seal = read(sys.argv[1]), read(sys.argv[2]), sys.argv[3]
+place_in_order("S3-001", schedule, key, seal)
+print("It is the sealed one and fits the schedule: %d sessions." % (len(schedule.splitlines()) - 1))
+' "$plan" $arms "$seal")
+rm "$plan"
 
 echo "== 3. rehearsal, about two minutes"
 n=1; while [ -e $out-$n ]; do n=$((n + 1)); done

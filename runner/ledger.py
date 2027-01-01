@@ -62,6 +62,11 @@ def row(record, stage, purpose, record_directory):
         os.environ.get("SUDO_USER", "")]))
 
 
+def price(item):
+    """US dollars of the tokens of a ledger row."""
+    return sum(int(item[name]) * dollars for name, dollars in PRICES.items()) / 1e6
+
+
 def cost(item):
     """US dollars of a session.
 
@@ -70,7 +75,7 @@ def cost(item):
     """
     if item["exit state"] not in ("completed", "turn_limit", "not_started"):
         return STAGES[int(item["stage"])].cost
-    return sum(int(item[name]) * price for name, price in PRICES.items()) / 1e6
+    return price(item)
 
 
 def refusal(rows, stage, wanted=1):

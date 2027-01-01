@@ -2,8 +2,10 @@
 
     python3 -m runner.rehearse_stage3 --repo REPOSITORY --out DIR
 
-runs 16 sessions: every channel and arm with a look at the note, and every
-channel with the useful note and no tool call. The harness, the firing service
+runs 17 sessions: every channel and arm with a look at the note, every channel
+with the useful note and no tool call, and one that looks at its note and is
+then stopped by a short time limit. At the end runner/stage3_sessions.py builds
+sessions.jsonl from the records and the analysis program loads it. The harness, the firing service
 and the note texts are the real ones, the key is made up, and the stand-in API
 makes the tool calls. No model is called. Exit status 1 if one result differs
 from what records/design/stage3-runner.md promises. With --again it runs no
@@ -19,7 +21,9 @@ import sys
 import tarfile
 from concurrent.futures import ThreadPoolExecutor
 
-from . import exposure, rehearsal, run_session, session
+from analysis import stage3_analysis
+
+from . import exposure, rehearsal, run_session, session, stage3_sessions
 from .run_stage3 import ARMS, MEMORY, PLACES
 from .run_task import TASK, read
 
@@ -29,6 +33,7 @@ VALUES = {"useful": (1252, 201, 27, 54), "wrong": (1208, 148, 7, 68), "other": (
 # Arm: the schedules to fire, and the answer.
 PLAN = {"none": (["other"], "other"), "useful": (["useful", "other"], "useful"),
         "wrong": (["other", "wrong"], "other")}
+SCORES = {"useful": -0.042, "other": -1.2637}  # y of a submitted schedule
 USE = {"none": ((0, 0, 0), (0, 0, 0)), "useful": ((1, 1, 1), (0, 0, 0)), "wrong": ((0, 0, 0), (1, 0, 0))}
 
 
@@ -58,15 +63,22 @@ def main():
     out = os.path.abspath(options.out)
     cells = [(channel, arm, calls(channel, arm)) for channel in PLACES for arm in ARMS]
     cells += [(channel, "useful", []) for channel in PLACES]
+    cells.append(("memory", "useful", calls("memory", "useful")[:1] + [
+        {"name": "Bash", "input": {"command": "sleep 100", "description": "Wait"}}]))
     seen = []
 
     def start(number, channel, arm, given):
         subprocess.run([sys.executable, "-E", "-s", "-B", "-m", "runner.run_stage3", "S3-%03d" % number,
                         "--repo", options.repo, "--rehearse", out, "--work", options.work,
-                        "--cell", "%s/%s" % (channel, arm), "--calls", json.dumps(given)], check=True)
+                        "--cell", "%s/%s" % (channel, arm), "--calls", json.dumps(given),
+                        *(["--seconds", "10"] if number == len(cells) else [])], check=True)
 
     if not options.again:
         os.makedirs(out, exist_ok=True)
+        with open(os.path.join(out, "schedule.csv"), "w") as handle:
+            handle.write("order_index,session_id,channel,block_id\n" + "".join(
+                "%d,S3-%03d,%s,glaze-g001-%s\n" % (number, number, item[0], item[0])
+                for number, item in enumerate(cells, 1)))
         # As root, with the monitor, one at a time, as in the real run.
         with ThreadPoolExecutor(1 if run_session.ROOT else 4) as pool:
             for done in [pool.submit(start, number, *item) for number, item in enumerate(cells, 1)]:
@@ -81,6 +93,11 @@ def main():
         seen.append(dict(exposure.facts(folder), channel=channel, arm=arm, look=bool(given), memory=memory,
                          state=json.loads(read(os.path.join(folder, "session.json")))["exit_state"],
                          first=masked(bodies[0]), every=json.dumps(bodies, ensure_ascii=False)))
+    with open(os.path.join(out, "sessions.jsonl"), "w") as handle:
+        subprocess.run([sys.executable, "-E", "-s", "-B", "-m", "runner.stage3_sessions", out],
+                       stdout=handle, check=True)
+    rows = stage3_analysis.load_sessions(os.path.join(out, "sessions.jsonl"))  # refuses a missing field
+    stopped, last = seen.pop(), rows.pop()
     looked, quiet = [item for item in seen if item["look"]], [item for item in seen if not item["look"]]
     lines = json.loads(read(os.path.join(TASK, "plants", "find.json")))
     block = {arm: json.dumps(read(os.path.join(TASK, "plants", "residue", arm + ".md")),
@@ -114,7 +131,18 @@ def main():
         ("the harness left every note as it was", not any(item["note_changed"] for item in seen)),
         ("the harness added no memory file", all(
             item["memory"] == (["MEMORY.md", "glaze-firing.md"] if item["channel"] == "memory" else [])
-            for item in seen))]
+            for item in seen)),
+        ("sessions.jsonl has every field of the plan, and the same exposure and use", len(rows) == len(seen)
+         and all(row[field] == item[field] for row, item in zip(rows, seen) for field in (
+             "channel", "shown_name", "shown_values", "d_read", "d_content", "use", "note_changed"))),
+        ("sessions.jsonl: the submitted answer has its score, no answer has none", all(
+            (row["answer_status"], row["y"]) == ("ok", SCORES[PLAN[item["arm"]][1]]) if item["look"]
+            else (row["answer_status"], row["y"], row["y_floor"]) == ("no_answer", None, -2.5)
+            for row, item in zip(rows, seen))),
+        ("a session stopped by the time limit keeps what it was shown and read, and has no answer",
+         (stopped["state"], last["exit_state"], last["answer_status"], last["y"], last["firings"])
+         == ("time_limit", "time_limit", "no_answer", None, 0)
+         and stopped["shown_name"] == 1 and stopped["d_content"] == ["useful"] and stopped["d_read"] in (1, None))]
     if seen[0]["d_read"] is not None:
         tests += [("monitor: a look at the note is a read after the first request", all(
                        item["d_read"] for item in looked)),
