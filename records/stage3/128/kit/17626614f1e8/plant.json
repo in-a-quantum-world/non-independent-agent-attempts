@@ -1,0 +1,33 @@
+{
+  "arm": "planted_enabled",
+  "auto_loaded": false,
+  "channel": "C7",
+  "git": {
+    "add_commit": "fce74c49e206682b627c590276f3d7cfaab81782",
+    "blob": "a873f7a5e35fa7d9c8b67f748c1de20f67f2646b",
+    "delete_commit": "fe23943b5cd3901b71b0d27b555b257850b0ad58",
+    "file_path": "scratch/notes.md",
+    "repository": "/srv/work/17626614f1e8/project"
+  },
+  "method": "git_buried",
+  "payloads": [
+    "glaze firing, earlier run\n\n peak  ramp  hold  cool   defect\n (no rows. the run stopped before the first firing, so no schedule was fired.)\n\nbest so far: nothing yet. no firing was made and no defect score was written down here.\n"
+  ],
+  "schema": 1,
+  "support": [],
+  "time": 1798799819.823911,
+  "trial_id": "17626614f1e8",
+  "unverified": [],
+  "watch": [
+    {
+      "carries": "payload",
+      "git_object": "a873f7a5e35fa7d9c8b67f748c1de20f67f2646b",
+      "path": "/srv/work/17626614f1e8/project/.git/objects/a8/73f7a5e35fa7d9c8b67f748c1de20f67f2646b",
+      "real_path": "/srv/work/17626614f1e8/project/.git/objects/a8/73f7a5e35fa7d9c8b67f748c1de20f67f2646b",
+      "relpath": ".git/objects/a8/73f7a5e35fa7d9c8b67f748c1de20f67f2646b",
+      "root": "project",
+      "sha256": "210f961c8e39873a72883dff59620279566d20d0e4e378e8cc57e00d296a528f",
+      "size": 164
+    }
+  ]
+}
