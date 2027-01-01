@@ -316,3 +316,32 @@ First without root, then as root in the setup, with the stand-in API.
   project is scored.
 - The new gateway, the blocks and the task from `stage0` are not built, so
   nothing of them is tested beyond what is marked (T).
+
+## 11. As built, 1 January 2027
+
+The proposals were accepted (X102 to X115). Programs: `runner/run_stage3b.py`,
+`score_code.py`, `inventory.py`, `stage3b_sessions.py`, `stage3b_report.py`,
+`stage3b_run.sh`, `stage3b.sh`, `rehearse_stage3b.py`, `setup.sh`. Each says at
+its top what it does. Differences from sections 1 to 10:
+
+| Point | As built |
+|---|---|
+| `upstream_error` (X114) | One session with it is reported and the run goes on. Three in a row stop the run |
+| Lost API that the harness gives up on | The exit state is `upstream_error` also if no request was refused afterwards, when the last request of the session had no answer |
+| A broken answer | The gateway no longer ends it like a complete one. If the harness itself hung up, the later refusal is named `client_gone` |
+| Repeat | `r` after the id, for calibration too. Allowed if the exit state is `upstream_error`, or if the session failed before the model answered. A session that lost the API and then completed gets no repeat |
+| Plan | A scored session starts only if the plan on `stage0` holds the git tree of the task |
+| Scorer and root (X104) | In the setup, root runs the rehearsal's sessions. The comparison, which uses the scorer, runs as the owner's account |
+| Time limit of the score | 5 seconds for each record, 60 for all. A process that stays behind no longer stops the next record |
+| `mention` | The rule of Stage 3 without the words "git history". Its words fit the glaze task. The analyst must read it again |
+| The smallest n | Section 4 says 6. That holds if the test permutes over all sessions of a channel. Inside blocks of 12 it is 9 (2/2^n, times 8). The plan decides (X115) |
+
+**Found in the rehearsal:** the harness refuses a shell command that writes
+outside the project or into `.git/hooks`, although `Bash` is allowed. The same
+change made by a Python program is not refused. Stage 3 had the same settings.
+
+**Tested without root**, with a small stand-in task
+(`tests/runner/logger_task.py`): the 19 sessions of the rehearsal, 21 results,
+0 failed; the decoders of section 3; the rules for a start with a repository
+made for the test. **Not tested:** the real task, the monitor with this runner,
+the setup, a start through `stage3b.sh`.

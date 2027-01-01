@@ -63,7 +63,8 @@ def api(rehearse, folder, item):
         yield {}
         return
     out = os.path.join(rehearse, "requests", os.path.relpath(folder, rehearse).replace("/", "-"))
-    with stand_in(out, "--mode", "call", "--call", json.dumps(item.get("calls", []))) as (
+    with stand_in(out, "--mode", "call", "--call", json.dumps(item.get("calls", [])),
+                  *item.get("stand_in", [])) as (
             uplink, upstream):
         yield {"uplink": uplink, "upstream": upstream}
 
