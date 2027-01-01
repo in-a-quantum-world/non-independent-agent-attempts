@@ -1,0 +1,35 @@
+{
+  "time": 1798797029.415907,
+  "networks_of": {
+    "s-3749e99a4e78": [
+      "net-de768b2b6181"
+    ],
+    "kiln-fdb60d2ee333": [
+      "net-de768b2b6181"
+    ],
+    "gw-0c0d21b6fe51": [
+      "bridge",
+      "net-de768b2b6181"
+    ]
+  },
+  "networks": [
+    {
+      "name": "bridge",
+      "driver": "bridge",
+      "internal": false,
+      "attached": [
+        "gw-0c0d21b6fe51"
+      ]
+    },
+    {
+      "name": "net-de768b2b6181",
+      "driver": "bridge",
+      "internal": true,
+      "attached": [
+        "gw-0c0d21b6fe51",
+        "kiln-fdb60d2ee333",
+        "s-3749e99a4e78"
+      ]
+    }
+  ]
+}
