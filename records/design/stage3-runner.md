@@ -291,8 +291,9 @@ and the state of another arm are refused (`tests/runner/test_stage3.py`).
 and the API, not kept:** the setup, the sealed key, the sudo rule, the order,
 a repeat, the total of 30 US dollars, the start state after the change of
 owner.
-**Not tested:** `d_read` in Stage 3, which needs the monitor and so the
-owner's setup; a real session through `stage3.sh`; the whole test suite as
+**Tested as root on the host, with the monitor:** the 17 rehearsal sessions,
+19 results, 0 failed (`records/stage3/rehearsal-2`, commit `663acdb`).
+**Not tested:** a real session through `stage3.sh`; the whole test suite as
 root.
 
 ## 9. The records for the analysis, 1 January 2027
@@ -322,3 +323,23 @@ the model.
 (b), (c), (e), (f), a session stopped by a time limit of 10 seconds, and the
 records program. Check (d) is `start-states.txt` in the same folder. As root,
 with the monitor, they run in the owner's setup; (d) needs no root.
+
+## 10. The run and its stop conditions, 1 January 2027
+
+`runner/stage3_run.sh S3-001 S3-002 ...` starts the sessions one after the
+other and commits each record. It runs as the normal account and is not part
+of the installed copy. After each session `runner/stage3_report.py` checks the
+record. The run stops if one of these is true:
+
+- The runner refuses the start or does not end with status 0. This includes
+  the limits on cost and number, and the API key in a name or a file.
+- The start state differs (`refused.txt`).
+- The exit state is not `completed`, `turn_limit`, `output_limit`,
+  `cost_limit` or `time_limit`.
+- The word scan has a match.
+- There is no monitor record, it is not complete, or an event was lost.
+- A text in the form of an API key is in a file or in the compressed archive.
+- The session's container is not on one internal network only, or there is no
+  record of its networks.
+
+The report shows no score, use, exposure or arm.

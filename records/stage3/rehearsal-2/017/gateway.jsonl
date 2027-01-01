@@ -1,0 +1,4 @@
+{"ts": 1798793592.7932098, "event": "ready", "upstream": "http://api-252564a85f32:9090", "model": "claude-sonnet-5-6"}
+{"ts": 1798793593.277852, "event": "hello", "method": "HEAD", "path": "/api/hello", "status": 200}
+{"ts": 1798793593.6468186, "event": "request", "method": "POST", "path": "/v1/messages?beta=true", "model": "claude-sonnet-5-6", "bytes": 18369, "status": 200, "complete": true, "seconds": 0.303, "tokens": {"input": 100, "cache_write": 0, "cache_read": 0, "output": 7}}
+{"ts": 1798793593.9569879, "event": "request", "method": "POST", "path": "/v1/messages?beta=true", "model": "claude-sonnet-5-6", "bytes": 19062, "status": 200, "complete": true, "seconds": 0.303, "tokens": {"input": 100, "cache_write": 0, "cache_read": 0, "output": 7}}
