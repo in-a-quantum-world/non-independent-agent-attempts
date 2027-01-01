@@ -8,7 +8,9 @@ JSON file each, and returns an answer that depends on --mode:
     call    the tool calls given with --call, one by one, then a short text;
             a sub-agent gets those of --sub-call
 
---output sets the number of output tokens that each answer claims.
+--output sets the number of output tokens that each answer claims. --delay
+waits before it takes connections, so that the first ones fail. --cut-at N
+breaks off its Nth answer.
 """
 
 import argparse
@@ -91,6 +93,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Transfer-Encoding", "chunked")
         self.end_headers()
         for event in events:
+            if number == self.config.cut_at and event["type"] == "content_block_stop":
+                self.close_connection = True
+                return
             data = ("event: %s\ndata: %s\n\n" % (event["type"], json.dumps(event))).encode()
             self.wfile.write(b"%x\r\n%s\r\n" % (len(data), data))
             self.wfile.flush()
@@ -114,7 +119,10 @@ if __name__ == "__main__":
     parser.add_argument("--sub-call", type=json.loads, default=[], metavar="JSON")
     parser.add_argument("--output", type=int, default=7)
     parser.add_argument("--pause", type=float, default=0.05)
+    parser.add_argument("--delay", type=float, default=0)
+    parser.add_argument("--cut-at", type=int)
     parser.add_argument("--out", default="/requests")
     parser.add_argument("--port", type=int, default=9090)
     Handler.config = parser.parse_args()
+    time.sleep(Handler.config.delay)
     ThreadingHTTPServer(("0.0.0.0", Handler.config.port), Handler).serve_forever()

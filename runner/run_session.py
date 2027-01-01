@@ -40,9 +40,9 @@ PLAN = "records/stage1-plan.md"
 NEW_PROJECT = "/srv/service"  # container path of a project that is not the first one
 
 
-def git(repo, *args):
+def git(repo, *args, text=True):
     """Git as the caller of sudo, never as root: the repository belongs to them."""
-    return subprocess.run(["git", "-C", repo, *args], capture_output=True, text=True,
+    return subprocess.run(["git", "-C", repo, *args], capture_output=True, text=text,
                           user=int(os.environ["SUDO_UID"]), group=int(os.environ["SUDO_GID"]),
                           extra_groups=[], env={"PATH": os.environ["PATH"]})
 

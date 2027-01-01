@@ -106,7 +106,8 @@ def words(item):
     """Matches of the word scan in what the staff wrote for one session."""
     texts = [item["instruction"], item.get("commit", ""), *item.get("files", {}),
              *item.get("files", {}).values()]
-    return [match for text in texts for match in scan.matches(text)]
+    return [match for text in texts for match in scan.matches(
+        text.decode("latin-1") if isinstance(text, bytes) else text)]
 
 
 def main(path):

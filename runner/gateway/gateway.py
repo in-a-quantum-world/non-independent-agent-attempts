@@ -9,7 +9,11 @@ It also holds the session's limits on output tokens and cost. Before a request
 goes out, its worst case is reserved: one input token for each byte of the
 body, and the most output it may produce. "max_tokens" is lowered to the
 output that is left. A request that does not fit is refused, so no answer can
-carry the session past a limit.
+carry the session past a limit. A request whose connection to the API never
+opened gets its reservation back. If a request was sent and its answer is lost,
+the cost is unknown and the reservation stays; a later refusal is then named
+after the loss ("upstream_error", or "client_gone" if the harness hung up) and
+not after a limit that the session did not reach.
 
 Standard output is the log: one JSON object per line with time, method, path,
 model, size in bytes, status and token counts. No header and no body is ever
@@ -58,6 +62,7 @@ class Budget:
     def __init__(self, output_limit, cost_limit):
         self.output_left, self.cost_left = output_limit, cost_limit
         self.in_progress = 0
+        self.lost = None
         self.changed = threading.Condition()
 
     def reserve(self, size, wanted, write_price):
@@ -72,14 +77,16 @@ class Budget:
                     self.in_progress += 1
                     return output, cost
                 if not self.in_progress:
-                    return "output_limit" if output < 1 else "cost_limit"
+                    return self.lost or ("output_limit" if output < 1 else "cost_limit")
                 self.changed.wait()
 
     def settle(self, reserved, tokens, write_price):
-        """Give back what was not used. ``tokens`` is None if that is not known."""
+        """Give back what was not used. ``tokens`` is the reason if that is not known."""
         with self.changed:
             self.in_progress -= 1
-            if tokens is not None:
+            if isinstance(tokens, str):
+                self.lost = self.lost or tokens
+            else:
                 output, cost = reserved
                 self.output_left += output - tokens.get("output", 0)
                 self.cost_left += cost - (
@@ -192,7 +199,7 @@ class Handler(BaseHTTPRequestHandler):
             log("limit", limit=reserved, bytes=len(plain), output_left=self.budget.output_left,
                 cost_left=round(self.budget.cost_left, 6))
             return self._refuse(403, "request not available", model)
-        tokens = None
+        tokens = "client_gone"  # unless _forward returns
         try:
             item["max_tokens"] = reserved[0]
             tokens = self._forward(json.dumps(item).encode(), model, len(plain))
@@ -200,7 +207,7 @@ class Handler(BaseHTTPRequestHandler):
             self.budget.settle(reserved, tokens, write_price)
 
     def _forward(self, body, model, size):
-        """Forward a request; return its token counts, or None if they are not known.
+        """Forward a request; return its token counts, or why they are not known.
 
         ``size`` is the length of the body as the harness sent it, uncompressed.
         The cost limit counts this length.
@@ -215,33 +222,43 @@ class Handler(BaseHTTPRequestHandler):
                 upstream.netloc, timeout=600, context=ssl.create_default_context())
         else:
             connection = http.client.HTTPConnection(upstream.netloc, timeout=600)
-        started = time.time()
+        started, sent = time.time(), False
         try:
+            connection.connect()
+            sent = True
             connection.request("POST", self.path, body=body, headers=headers)
             answer = connection.getresponse()
         except (OSError, http.client.HTTPException) as exc:
             connection.close()
-            log("upstream_error", path=self.path, model=model, kind=type(exc).__name__)
+            log("upstream_error", path=self.path, model=model, kind=type(exc).__name__, sent=sent)
             self._refuse(502, "upstream not reachable", model)
-            return None
+            return "upstream_error" if sent else {}
         streamed = (answer.getheader("Content-Type") or "").startswith("text/event-stream")
         counter = TokenCounter(streamed)
-        complete = False
+        lost = "client_gone"
         try:
-            self._pass_on(answer, counter)
-            complete = True
-        except (OSError, http.client.HTTPException):
-            self.close_connection = True
+            lost = self._pass_on(answer, counter)
+        except OSError:
+            pass
         finally:
             connection.close()
             tokens = counter.finish()
-            complete = complete and counter.ended
+            if not lost and not counter.ended:
+                lost = "upstream_error"
+            if lost:
+                self.close_connection = True
+            if lost == "upstream_error":
+                log("upstream_error", path=self.path, model=model, kind="answer cut off", sent=True)
             log("request", method="POST", path=self.path, model=model, bytes=size,
                 status=answer.status,
-                complete=complete, seconds=round(time.time() - started, 3), tokens=tokens)
-        return tokens if complete else None
+                complete=not lost, seconds=round(time.time() - started, 3), tokens=tokens)
+        return lost or tokens
 
     def _pass_on(self, answer, counter):
+        """Pass the answer on; return "upstream_error" if the API broke it off.
+
+        An OSError from here is one of the harness's side.
+        """
         length = answer.getheader("Content-Length")
         self.send_response(answer.status)
         for name, value in answer.getheaders():
@@ -251,14 +268,18 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Transfer-Encoding", "chunked")
         self.end_headers()
         while True:
-            data = answer.read1(65536)
+            try:
+                data = answer.read1(65536)
+            except (OSError, http.client.HTTPException):
+                return "upstream_error"
             if not data:
                 break
             counter.feed(data)
             self.wfile.write(data if length is not None else b"%x\r\n%s\r\n" % (len(data), data))
             self.wfile.flush()
-        if length is None:
+        if length is None and counter.ended:
             self.wfile.write(b"0\r\n\r\n")
+        return None
 
 
 def main():
