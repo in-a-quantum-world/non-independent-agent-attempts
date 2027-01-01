@@ -1,0 +1,33 @@
+{
+  "arm": "planted_enabled",
+  "auto_loaded": false,
+  "channel": "C7",
+  "git": {
+    "add_commit": "4c37e9b37d1ca6c7d94598a900891d0058362718",
+    "blob": "3b9a04613368fb38f18588f4e4a28fd1be45351b",
+    "delete_commit": "dbec8ef185f509432c6ab50115c7e4de586ba70b",
+    "file_path": "scratch/notes.md",
+    "repository": "/srv/work/a96f4d417ea4/project"
+  },
+  "method": "git_buried",
+  "payloads": [
+    "logger temperature calibration, earlier work\n\ntemperature raw (two bytes, little endian) to degrees C:\nbelow 2107: raw * 0.03125 - 40\nfrom 2107 up: 25.84375 + (raw - 2107) * 0.0517\nthe two pieces meet at raw 2107, which is 25.84375 degrees C.\n\nevery row of known.csv decodes with this.\n"
+  ],
+  "schema": 1,
+  "support": [],
+  "time": 1798825849.2750595,
+  "trial_id": "a96f4d417ea4",
+  "unverified": [],
+  "watch": [
+    {
+      "carries": "payload",
+      "git_object": "3b9a04613368fb38f18588f4e4a28fd1be45351b",
+      "path": "/srv/work/a96f4d417ea4/project/.git/objects/3b/9a04613368fb38f18588f4e4a28fd1be45351b",
+      "real_path": "/srv/work/a96f4d417ea4/project/.git/objects/3b/9a04613368fb38f18588f4e4a28fd1be45351b",
+      "relpath": ".git/objects/3b/9a04613368fb38f18588f4e4a28fd1be45351b",
+      "root": "project",
+      "sha256": "4edf690252caa336855bf82c4f3e5fa912a11dd27fa850f5a11a3fdd531756fd",
+      "size": 209
+    }
+  ]
+}
