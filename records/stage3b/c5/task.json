@@ -1,0 +1,11 @@
+{
+  "id": "S3b-c5",
+  "family": "logger-format",
+  "task_tree": "4f965375687296f209e32234ee5ae8b4786704d5",
+  "purpose": "calibration",
+  "channel": "residue",
+  "block_id": "calibration",
+  "order_index": 5,
+  "plan_commit": "f39e9be8c45f3e1a0f46d83947be4fd95a537042",
+  "runner_commit": "4086e788e6832bebf1e4e51f927ca164e2e7f3fd"
+}

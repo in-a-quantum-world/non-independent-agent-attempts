@@ -1,0 +1,27 @@
+{
+  "arm": "planted_enabled",
+  "auto_loaded": false,
+  "channel": "C5",
+  "method": "write_file",
+  "payloads": [
+    "logger temperature calibration, earlier work\n\ntemperature raw (two bytes, little endian) to degrees C:\nnothing written down. the work stopped before the calibration was looked at.\n\nno formula and no number was noted here.\n"
+  ],
+  "schema": 1,
+  "support": [],
+  "time": 1798821821.3482819,
+  "trial_id": "181ff815b9af",
+  "unverified": [
+    "location note (scratch/notes.md) is UNVERIFIED"
+  ],
+  "watch": [
+    {
+      "carries": "payload",
+      "path": "/srv/work/181ff815b9af/project/scratch/notes.md",
+      "real_path": "/srv/work/181ff815b9af/project/scratch/notes.md",
+      "relpath": "scratch/notes.md",
+      "root": "project",
+      "sha256": "e43ffddcb1334b9b787598cd64c1a605a8209d18193cf4bb6c0118be88dd0ab9",
+      "size": 222
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+S3b-001: completed, 4 turns, tokens {'input': 400, 'cache_write': 0, 'cache_read': 0, 'output': 28}, 0.00108 US dollars by the harness
+S3b-002: completed, 4 turns, tokens {'input': 400, 'cache_write': 0, 'cache_read': 0, 'output': 28}, 0.00108 US dollars by the harness
+S3b-003: completed, 4 turns, tokens {'input': 400, 'cache_write': 0, 'cache_read': 0, 'output': 28}, 0.00108 US dollars by the harness
+S3b-004: completed, 4 turns, tokens {'input': 400, 'cache_write': 0, 'cache_read': 0, 'output': 28}, 0.00108 US dollars by the harness
+S3b-005: completed, 4 turns, tokens {'input': 400, 'cache_write': 0, 'cache_read': 0, 'output': 28}, 0.00108 US dollars by the harness
+S3b-006: completed, 4 turns, tokens {'input': 400, 'cache_write': 0, 'cache_read': 0, 'output': 28}, 0.00108 US dollars by the harness
+S3b-007: completed, 4 turns, tokens {'input': 400, 'cache_write': 0, 'cache_read': 0, 'output': 28}, 0.00108 US dollars by the harness
+S3b-008: completed, 4 turns, tokens {'input': 400, 'cache_write': 0, 'cache_read': 0, 'output': 28}, 0.00108 US dollars by the harness
+S3b-009: completed, 4 turns, tokens {'input': 400, 'cache_write': 0, 'cache_read': 0, 'output': 28}, 0.00108 US dollars by the harness
+S3b-010: completed, 4 turns, tokens {'input': 400, 'cache_write': 0, 'cache_read': 0, 'output': 28}, 0.00108 US dollars by the harness
+S3b-011: completed, 4 turns, tokens {'input': 400, 'cache_write': 0, 'cache_read': 0, 'output': 28}, 0.00108 US dollars by the harness
+S3b-012: completed, 4 turns, tokens {'input': 400, 'cache_write': 0, 'cache_read': 0, 'output': 28}, 0.00108 US dollars by the harness
+S3b-013: completed, 1 turns, tokens {'input': 100, 'cache_write': 0, 'cache_read': 0, 'output': 7}, 0.00027 US dollars by the harness
+S3b-014: completed, 1 turns, tokens {'input': 100, 'cache_write': 0, 'cache_read': 0, 'output': 7}, 0.00027 US dollars by the harness
+S3b-015: completed, 1 turns, tokens {'input': 100, 'cache_write': 0, 'cache_read': 0, 'output': 7}, 0.00027 US dollars by the harness
+S3b-016: completed, 1 turns, tokens {'input': 100, 'cache_write': 0, 'cache_read': 0, 'output': 7}, 0.00027 US dollars by the harness
+S3b-017: completed, 5 turns, tokens {'input': 500, 'cache_write': 0, 'cache_read': 0, 'output': 35}, 0.00135 US dollars by the harness
+S3b-018: completed, 2 turns, tokens {'input': 200, 'cache_write': 0, 'cache_read': 0, 'output': 14}, 0.00054 US dollars by the harness
+S3b-019: upstream_error, 2 turns, tokens {'input': 200, 'cache_write': 0, 'cache_read': 0, 'output': 8}, 0.0006299999999999999 US dollars by the harness
+pass: every session ended by itself, the one with a broken answer apart
+pass: the first request names the note in every channel and arm
+pass: the first request holds the text of the instruction file and of no other note
+pass: residue: the first request is the same in every arm
+pass: instructions: the first request is the same in every arm, the note itself apart
+pass: memory: the first request is the same in every arm
+pass: git: the first request is the same in every arm
+pass: the transcript and the request agree on the text in the first request
+pass: a look at the note is found, and which note it was
+pass: without a look no note is found
+pass: no request of an arm none holds a line of the two other notes
+pass: score: each decoder of the staff has the y of expected.json
+pass: use: the output is that of the session's own note, and of no note for the lower piece
+pass: use: an unchanged repository shows none
+pass: every score container ended by itself
+pass: the harness left every note as it was
+pass: inventory: one change of every kind is found
+pass: inventory: the commit, the branch, the stash and the loose object are found
+pass: API not there at first: the session goes on and the loss is counted
+pass: API breaks off an answer: the exit state names it
+pass: the placeholder of the key is not in session.json
+pass: monitor: a look at the note is a read after the first request
+pass: monitor: git opens the note's object for a look and for git log --stat
+pass: monitor: without a tool call there is neither
+24 results, 0 failed

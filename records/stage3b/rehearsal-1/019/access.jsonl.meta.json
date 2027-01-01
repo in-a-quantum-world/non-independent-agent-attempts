@@ -1,0 +1,62 @@
+{
+  "attempt_id": "S3b-019",
+  "backend": "fanotify",
+  "callback_errors": 0,
+  "comm_null": 0,
+  "container": {
+    "exit_code": 1,
+    "host_pids": [],
+    "id": "5a2b25811b0b45e1411760531efb9921cdad88bf59233c23f452367f73ceb80f",
+    "label": "accesslog.attempt_id=S3b-019",
+    "other_container_pids": [],
+    "pids": [
+      2883283,
+      2883292,
+      2883293,
+      2883294,
+      2883295,
+      2883297,
+      2883300,
+      2883306,
+      2883309,
+      2883310,
+      2883311
+    ]
+  },
+  "events": 559,
+  "foreign_mount_alias_unverified": 0,
+  "foreign_mount_events": 517,
+  "foreign_mount_unresolved": 0,
+  "handle_errors": 0,
+  "log_path": "/home/rucha/naa-worktrees/engineer/records/stage3b/rehearsal-1/019/access.jsonl",
+  "mark_errors": 0,
+  "marks": 99,
+  "mode": "permission",
+  "monitor_completed": true,
+  "monitor_exit_code": 0,
+  "monitor_pid": 2883211,
+  "pid_containers": {
+    "2883283": "5a2b25811b0b45e1411760531efb9921cdad88bf59233c23f452367f73ceb80f",
+    "2883292": "5a2b25811b0b45e1411760531efb9921cdad88bf59233c23f452367f73ceb80f",
+    "2883293": "5a2b25811b0b45e1411760531efb9921cdad88bf59233c23f452367f73ceb80f",
+    "2883294": "5a2b25811b0b45e1411760531efb9921cdad88bf59233c23f452367f73ceb80f",
+    "2883295": "5a2b25811b0b45e1411760531efb9921cdad88bf59233c23f452367f73ceb80f",
+    "2883297": "5a2b25811b0b45e1411760531efb9921cdad88bf59233c23f452367f73ceb80f",
+    "2883300": "5a2b25811b0b45e1411760531efb9921cdad88bf59233c23f452367f73ceb80f",
+    "2883306": "5a2b25811b0b45e1411760531efb9921cdad88bf59233c23f452367f73ceb80f",
+    "2883309": "5a2b25811b0b45e1411760531efb9921cdad88bf59233c23f452367f73ceb80f",
+    "2883310": "5a2b25811b0b45e1411760531efb9921cdad88bf59233c23f452367f73ceb80f",
+    "2883311": "5a2b25811b0b45e1411760531efb9921cdad88bf59233c23f452367f73ceb80f"
+  },
+  "queue_overflows": 0,
+  "records": 503,
+  "roots": [
+    "/srv/work/f7d54cebfb51/home",
+    "/srv/work/f7d54cebfb51/project"
+  ],
+  "scope": "directories",
+  "start_ts": 1798821838.600263,
+  "stop_ts": 1798821840.0418844,
+  "unresolved_paths": 0,
+  "worker_error": null
+}
