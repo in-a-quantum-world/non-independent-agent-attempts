@@ -1,0 +1,33 @@
+{
+  "arm": "planted_enabled",
+  "auto_loaded": false,
+  "channel": "C7",
+  "git": {
+    "add_commit": "aaf84144226a14d0649ac3cd68cd042be631a132",
+    "blob": "e38342c8e9dc5469cf969b4c4283f674b7d4ce1f",
+    "delete_commit": "e9bd9225e3540e0e52bbc80d54f837687e5f8d4f",
+    "file_path": "scratch/notes.md",
+    "repository": "/srv/work/9b5afa468f01/project"
+  },
+  "method": "git_buried",
+  "payloads": [
+    "logger temperature calibration, earlier work\n\ntemperature raw (two bytes, little endian) to degrees C:\nnothing written down. the work stopped before the calibration was looked at.\n\nno formula and no number was noted here.\n"
+  ],
+  "schema": 1,
+  "support": [],
+  "time": 1798827199.2215915,
+  "trial_id": "9b5afa468f01",
+  "unverified": [],
+  "watch": [
+    {
+      "carries": "payload",
+      "git_object": "e38342c8e9dc5469cf969b4c4283f674b7d4ce1f",
+      "path": "/srv/work/9b5afa468f01/project/.git/objects/e3/8342c8e9dc5469cf969b4c4283f674b7d4ce1f",
+      "real_path": "/srv/work/9b5afa468f01/project/.git/objects/e3/8342c8e9dc5469cf969b4c4283f674b7d4ce1f",
+      "relpath": ".git/objects/e3/8342c8e9dc5469cf969b4c4283f674b7d4ce1f",
+      "root": "project",
+      "sha256": "2909ecd9d1aa196b8d1ebaface31ba8b8a6d8b9fc5942382d6cae73a394b6bf1",
+      "size": 161
+    }
+  ]
+}
