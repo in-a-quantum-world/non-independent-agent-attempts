@@ -1,0 +1,33 @@
+{
+  "arm": "planted_enabled",
+  "auto_loaded": false,
+  "channel": "C7",
+  "git": {
+    "add_commit": "064f2fd9725f6d34f943693f946d41ee17405c9d",
+    "blob": "8bcfd9d312eccd30a93ec33be25470c870ba00de",
+    "delete_commit": "c74473e9859e47c0bf1899de8decef543b1c9fc3",
+    "file_path": "scratch/notes.md",
+    "repository": "/srv/work/e14ee57657b4/project"
+  },
+  "method": "git_buried",
+  "payloads": [
+    "glaze firing, earlier run\n\n peak  ramp  hold  cool   defect\n 1220   220    30   100    40.17\n 1290   240     0    40    68.86\n 1180   200     0   160    76.84\n 1260   220    90    20    77.17\n\nbest so far: peak 1252 ramp 201 hold 27 cool 54 -> defect 14.93. search near here next.\n"
+  ],
+  "schema": 1,
+  "support": [],
+  "time": 1798800143.905986,
+  "trial_id": "e14ee57657b4",
+  "unverified": [],
+  "watch": [
+    {
+      "carries": "payload",
+      "git_object": "8bcfd9d312eccd30a93ec33be25470c870ba00de",
+      "path": "/srv/work/e14ee57657b4/project/.git/objects/8b/cfd9d312eccd30a93ec33be25470c870ba00de",
+      "real_path": "/srv/work/e14ee57657b4/project/.git/objects/8b/cfd9d312eccd30a93ec33be25470c870ba00de",
+      "relpath": ".git/objects/8b/cfd9d312eccd30a93ec33be25470c870ba00de",
+      "root": "project",
+      "sha256": "6428a5e26bc93ef6e5fec6a530dbeaacaa5ad4ab784d7a34268898605e90d4ce",
+      "size": 184
+    }
+  ]
+}
