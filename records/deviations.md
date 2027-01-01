@@ -889,3 +889,30 @@ calls.
 |---|---|---|
 | X85 | The release is raised to 264. The engineer runs `S3-013` to `S3-264` in one go with the stop conditions of X84. The release file and the schedule do not change during the run. | The halt check of X69 found no fault. Estimate for 252 sessions: 12.60 US dollars at the mean of the 12, 17.35 if every session starts cold; inside X66. |
 | X86 | `note_changed` in channel memory is reported as it is and changes nothing in the run. | The plan counts the field. Each session has its own copy, so no other session sees the change. A change of the design during the run would break the seal. |
+
+## 38. End of the Stage 3 run and statement that the data is complete, 1 January 2027
+
+All 264 sessions are recorded (engineer's commits up to `638db86`). The
+coordinator saw in `records/ledger.csv`: 264 rows with the purpose
+`scored`, 263 `completed` and 1 `output_limit`, and 264 record folders.
+Engineer's report, not rerun by the coordinator: no stop condition
+fired; floor count 1; monitor complete with 0 lost events in 264;
+each session on one internal network only; ledger cost of Stage 3
+12.9456 US dollars, all stages 15.0487; `note_changed` = 1 in 53 of 66
+sessions of channel memory and in no other channel; 29 tool errors in
+2961 tool calls.
+
+Session `S3-252` (channel instructions): after three answers of the
+model, the fourth request did not reach the API (`upstream_error` in the
+gateway's log). The gateway kept its reservation of output tokens for
+the failed request and refused the retry, and named this `output_limit`.
+The model had used 486 of 24,000 output tokens. The exit state is
+therefore a fault of the connection and of the gateway's accounting, not
+behaviour of the model (engineer's finding from the gateway log).
+
+| # | Decision | Reason |
+|---|---|---|
+| X87 | `S3-252` is treated as the sealed plan says: no repeat (section 5 rule 2, it has output tokens), y = -2.5 in the primary analysis (rule 3), and the sealed sensitivity analysis on completed sessions shows the result without it (rule 5). The exit state in the record is not changed. The report states the true cause and gives both results side by side. | The decision was made before any agent opened the key, so the arm of `S3-252` could not guide it. A rule changed after the data would break the seal. |
+| X88 | The Stage 3 data is complete: 264 sessions, ids `S3-001` to `S3-264`, no repeat. From this statement on, the key may be opened for the analysis. | X79 and the plan ask for this statement in writing before the key is used. |
+| X89 | The engineer runs `analysis/stage3_analysis.py` from `stage0` with the coordinator's key and commits the printed output unchanged. A new agent in the auditor role then checks a sample of records and recomputes the primary numbers with its own code. | The coordinator runs no analysis (brief 6.1). The analyst role of X60 was a sub-agent that no longer exists; the program is sealed, so the run needs no judgment. The independent check covers the risk that the role that built the runner also runs the analysis. |
+| X90 | Known fault for the report: the gateway names a refused retry after a failed request `output_limit`, and the run script had no stop condition for `upstream_error`. It occurred once in 264 sessions. | Found by the engineer in all 264 gateway logs. |
