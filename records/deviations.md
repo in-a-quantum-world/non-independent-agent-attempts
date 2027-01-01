@@ -831,3 +831,18 @@ maps an object into memory. The monitor shows that as `open` without
 | X80 | The correction is accepted. For channel git, an `open` or a `read` of the note's object by a process of the session's container, after the start of the first request, gives `d_read` = 1. The other channels keep the old rule. | The sealed definition of `d_read` does not change, only its computation. No scored session exists, so no result can have guided the change. D, `d_content`, `shown_values` and `use` do not depend on `d_read`. |
 | X81 | The sealed plan file is not edited. This section amends its section 10: `runner/exposure.py` has the SHA-256 `b87aed8fd391a79fbf2b7314a0077b286df330c094a277788be16e631949e042`; `runner/stage3_sessions.py` is unchanged. The new setup commit is named below when it exists. | An edited seal is no seal. An amendment with its date and reason shows what changed and when. |
 | X82 | `d_read` stays a secondary field with these known errors, to be stated in the report. In channel git, `git log --stat`, `git diff --stat`, `git fsck` and `git gc` open the object and give 1 with no text shown. In the other channels a program that maps the file (`rg PATTERN FILE`) gives 0 although the session read it; opens are not counted there, because a write that appends also opens the file. | Engineer's tests in the session image, not checked by the coordinator. The plan's count "content_without_recorded_read" shows the second case where the find line was printed. |
+
+The engineer committed the correction as
+`663acdb4fd37ce8947ff6832af1f48edd50e2c8e` on `role/engineer`. This is
+the setup commit; it replaces `2920182` in X77 and in section 10 of the
+sealed plan. It also holds the corrected analysis program (`ccd6b7f`),
+so the remark in X77 about the older copy no longer applies.
+
+Checked by the coordinator on the commit: author and committer,
+no trailer, the SHA-256 of `runner/exposure.py` (equal to X81) and of
+`runner/stage3_sessions.py` (equal to section 10), and the difference of
+`runner/setup.sh` to `2920182` (one comment line). Engineer's report,
+not rerun by the coordinator: suite without root 550 passed, 125
+skipped; the corrected files on a copy of `rehearsal-1` give 19 results,
+0 failed. Not tested: the corrected code in a root run. The owner's next
+setup run is that test and writes `records/stage3/rehearsal-2`.
