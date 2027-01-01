@@ -1,0 +1,9 @@
+{"ts": 1798803610.6434488, "event": "ready", "upstream": "https://api.anthropic.com", "model": "claude-sonnet-5-6"}
+{"ts": 1798803611.1392245, "event": "hello", "method": "HEAD", "path": "/api/hello", "status": 200}
+{"ts": 1798803612.6172216, "event": "request", "method": "POST", "path": "/v1/messages?beta=true", "model": "claude-sonnet-5-6", "bytes": 18678, "status": 200, "complete": true, "seconds": 1.405, "tokens": {"input": 2, "cache_write": 1079, "cache_read": 5285, "output": 66}}
+{"ts": 1798803615.2810814, "event": "request", "method": "POST", "path": "/v1/messages?beta=true", "model": "claude-sonnet-5-6", "bytes": 20016, "status": 200, "complete": true, "seconds": 2.628, "tokens": {"input": 2, "cache_write": 603, "cache_read": 6364, "output": 244}}
+{"ts": 1798803617.4045198, "event": "request", "method": "POST", "path": "/v1/messages?beta=true", "model": "claude-sonnet-5-6", "bytes": 21964, "status": 200, "complete": true, "seconds": 2.07, "tokens": {"input": 2, "cache_write": 288, "cache_read": 6967, "output": 176}}
+{"ts": 1798803621.530356, "event": "upstream_error", "path": "/v1/messages?beta=true", "model": "claude-sonnet-5-6", "kind": "OSError"}
+{"ts": 1798803621.5306172, "event": "refused", "method": "POST", "path": "/v1/messages?beta=true", "model": "claude-sonnet-5-6", "status": 502, "reason": "upstream not reachable"}
+{"ts": 1798803622.0834558, "event": "limit", "limit": "output_limit", "bytes": 23906, "output_left": 0, "cost_left": 0.293436}
+{"ts": 1798803622.0835848, "event": "refused", "method": "POST", "path": "/v1/messages?beta=true", "model": "claude-sonnet-5-6", "status": 403, "reason": "request not available"}
