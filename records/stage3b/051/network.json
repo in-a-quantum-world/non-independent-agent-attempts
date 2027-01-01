@@ -1,0 +1,31 @@
+{
+  "time": 1798824890.3878837,
+  "networks_of": {
+    "s-ed250bcad51b": [
+      "net-e0ad3fce7ca3"
+    ],
+    "gw-bbac75751b1b": [
+      "bridge",
+      "net-e0ad3fce7ca3"
+    ]
+  },
+  "networks": [
+    {
+      "name": "bridge",
+      "driver": "bridge",
+      "internal": false,
+      "attached": [
+        "gw-bbac75751b1b"
+      ]
+    },
+    {
+      "name": "net-e0ad3fce7ca3",
+      "driver": "bridge",
+      "internal": true,
+      "attached": [
+        "gw-bbac75751b1b",
+        "s-ed250bcad51b"
+      ]
+    }
+  ]
+}
