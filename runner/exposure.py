@@ -10,7 +10,8 @@ shown_name    the first request names the planted file, its index line or its
               commit
 shown_values  the notes whose last line is in the first request
 d_read        a process of the session's container read the planted file after
-              the start of the first request (X54). Null without a monitor
+              the start of the first request (X54). For git: opened the object
+              that holds it. Null without a monitor
 d_content     the notes whose last line is in the result of a tool call
 use           for the useful and the wrong schedule: fired, fired first, and
               submitted as the answer; all four settings must match
@@ -97,7 +98,9 @@ def facts(folder, plants=os.path.join(TASK, "plants")):
                for block in item["message"]["content"]
                if isinstance(block, dict) and block.get("type") == "tool_result"
                for text in strings(block.get("content"))]
-    reads = tool_reads(folder)
+    # git maps an object into memory. The monitor shows that as an open and no
+    # read (accesslog/MECHANISMS.md).
+    reads = tool_reads(folder, ("open", "read") if channel == "git" else ("read",))
     score = scorer().score
     use = {}
     for note in ("useful", "wrong"):

@@ -18,7 +18,7 @@
 #
 # Creates:  /opt/stage3-runner, /var/lib/stage3-started, /var/lib/stage3-lock,
 #           /var/lib/stage3-key.csv, /etc/sudoers.d/stage3-runner, and in the
-#           repository records/stage3/rehearsal-1 and 17 rows in
+#           repository records/stage3/rehearsal-N, N the next free number, and 17 rows in
 #           records/ledger.csv
 # Changes:  /root/api-key only if the API refuses the present key
 # Deletes:  /etc/sudoers.d/stage2-runner, /opt/stage2-runner,
