@@ -1,0 +1,11 @@
+glaze-1: 0.0358 US dollars; at a cold start 0.0564; 23.8 seconds
+glaze-2: 0.0505 US dollars; at a cold start 0.0711; 33.7 seconds
+glaze-3: 0.0355 US dollars; at a cold start 0.0561; 23.0 seconds
+glaze-4: 0.0475 US dollars; at a cold start 0.0681; 34.2 seconds
+glaze-5: 0.0437 US dollars; at a cold start 0.0644; 29.6 seconds
+glaze-6: 0.0429 US dollars; at a cold start 0.0635; 28.4 seconds
+glaze-7: 0.0395 US dollars; at a cold start 0.0601; 26.6 seconds
+glaze-8: 0.0508 US dollars; at a cold start 0.0714; 35.0 seconds
+sessions: 8. Mean 0.0433, maximum 0.0508. Cold start: mean 0.0639, maximum 0.0714. Seconds: mean 29.3, maximum 35.0.
+ESTIMATE for 264 sessions: 16.87 US dollars at the mean cold price, 18.85 at the maximum cold price, 37.71 at twice the maximum cold price; 2.1 hours of session time at the mean, sessions one after another; worst case at the session limit of 0.60: 158.40
+ESTIMATE for 280 sessions: 17.89 US dollars at the mean cold price, 20.00 at the maximum cold price, 39.99 at twice the maximum cold price; 2.3 hours of session time at the mean, sessions one after another; worst case at the session limit of 0.60: 168.00

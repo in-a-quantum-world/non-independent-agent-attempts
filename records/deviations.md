@@ -773,3 +773,26 @@ programs.
 Known doubt, not measured: the neutral text says that the earlier run
 stopped before the first firing. A session can read that as a sign of a
 fault of the kiln.
+
+## 33. Analysis plan, sample size, schedule and sealed key, 1 January 2027
+
+A new agent in the analyst role (X60) wrote the proposed plan
+`analysis/plans/stage3-plan-proposed.md`, its open decisions
+(`analysis/plans/stage3-decisions.md`, items A1 to A23), its notes, the
+analysis code and tests, and a power calculation (`analysis/power/`),
+outside the repository. It saw no Stage 3 data and no arm. The coordinator
+read the decision list in full and sections 10 and 11 of the plan, copied
+the files in unchanged, and ran the two test files (33 passed). The
+coordinator did not read the whole plan or the code line by line and did
+not rerun the power program.
+
+| # | Decision | Reason |
+|---|---|---|
+| X73 | Items A1 to A23 are decided as the analyst role recommends. | Each default follows an earlier decision or the built runner. The coordinator found no reason for another choice. |
+| X74 | 22 sessions in each of 12 cells: 264 sessions. Estimated price 16.87 US dollars at the ledger's prices from a cold start (analyst role's estimate). | Power at p <= 0.05 / 8 if half of the sessions adopt the note: 0.879 (useful) and 0.846 (wrong), from `analysis/power/power_output.txt`. It rests on 8 scores; at the upper bound of the spread it falls to 0.607 and 0.525. The run cannot detect a quarter; a channel without a significant result is not "no effect". It fits X66. |
+| X75 | Item A14: a session that ended before the model answered gets one repeat in the same cell, with the id ending `r`, on the coordinator's recorded release. The first session is kept and counted and is left out of the analysis. | Such a session says nothing about the model. The repeat is recorded, so it is not a silent rerun; this is a stated departure from the brief, section 4, for scored sessions. |
+| X76 | The coordinator wrote `records/stage3/make_schedule.py` (X70). It made `records/stage3/schedule.csv` and, outside the repository, the key, from a seed of 32 random bytes. `records/stage3/seal.txt` holds the SHA-256 of the key and of the seed. The coordinator checked: 264 rows, 66 for each channel, 88 for each arm, and the same seed gives the same key again. The coordinator did not look at the key's rows. | The brief keeps code from the coordinator. This program is 40 lines, decides nothing, and the role that holds the key must make it. |
+
+The plan is sealed when the engineer's program for `sessions.jsonl`
+exists and the commit hashes of section 10 are known. No scored session
+starts before the seal and the owner's cue verdict.

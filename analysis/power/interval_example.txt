@@ -1,0 +1,5 @@
+Clopper-Pearson 95% interval for 2 of 22: 0.011 to 0.292
+Clopper-Pearson 95% interval for 5 of 22: 0.078 to 0.454
+Clopper-Pearson 95% interval for 11 of 22: 0.282 to 0.718
+Clopper-Pearson 95% interval for 22 of 22: 0.846 to 1.000
+shift of a cell mean of 22 sessions if 2 of them score -2.5 in place of the Stage 2 mean -0.8691: -0.148
